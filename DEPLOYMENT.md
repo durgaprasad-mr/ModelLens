@@ -3,7 +3,7 @@
 ModelLens includes a one-command Docker Compose setup for a production-style deployment with:
 - Django + Gunicorn web server
 - PostgreSQL database
-- Redis for caching / job broker
+- Redis for a shared generation rate limit
 - health endpoint
 - secure production settings
 
@@ -28,7 +28,7 @@ curl http://localhost:8000/health/
 - Set `DJANGO_SECRET_KEY` to a long random secret.
 - Set `DJANGO_ALLOWED_HOSTS` to your real hostnames.
 - Keep `REPLICATE_API_TOKEN` on the server only.
-- Put a TLS reverse proxy in front of the app before public exposure.
+- Put a TLS reverse proxy in front of the app before public exposure. Configure it to overwrite `X-Forwarded-Proto` and set `DJANGO_TRUST_PROXY_SSL_HEADER=1` in `.env`. Restrict access to the application port to the trusted proxy.
 - Do not expose PostgreSQL or Redis to the internet.
 
 ## Production hardening checklist
@@ -36,5 +36,5 @@ curl http://localhost:8000/health/
 - set `DJANGO_DEBUG=0`
 - configure HTTPS and a real domain
 - enable backups for Postgres
-- monitor worker queue and provider cost
+- monitor provider cost and request latency
 - keep `.env` out of version control

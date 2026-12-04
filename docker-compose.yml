@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   web:
     build: .
@@ -8,10 +6,9 @@ services:
       - .env
     environment:
       DJANGO_DEBUG: "0"
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_ALLOWED_HOSTS: 127.0.0.1,${DJANGO_ALLOWED_HOSTS:-localhost}
       DATABASE_URL: postgres://modellens:${POSTGRES_PASSWORD}@db:5432/modellens
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-      REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN}
     command: sh -c "python manage.py migrate --noinput && gunicorn model_lens_project.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60"
     ports:
       - "${PORT:-8000}:8000"
@@ -26,23 +23,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-
-  worker:
-    build: .
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      DJANGO_DEBUG: "0"
-      DATABASE_URL: postgres://modellens:${POSTGRES_PASSWORD}@db:5432/modellens
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-      REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN}
-    command: celery -A model_lens_project worker --loglevel=INFO --concurrency=2
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
 
   db:
     image: postgres:16-alpine
