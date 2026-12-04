@@ -91,6 +91,7 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 REPLICATE_API_TOKEN = os.environ.get("REPLICATE_API_TOKEN", "")
+DEEPSEEK_API_TOKEN = os.environ.get("DEEPSEEK_API_TOKEN", "")
 RATE_LIMIT_PER_HOUR = int(os.environ.get("RATE_LIMIT_PER_HOUR", "10"))
 
 REDIS_URL = os.environ.get("REDIS_URL")

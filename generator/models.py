@@ -3,6 +3,7 @@ import uuid
 
 
 class GenerationRequest(models.Model):
+    KIND_CHOICES = [("image", "Image"), ("text", "Text")]
     STATUS_CHOICES = [
         ("queued", "Queued"),
         ("processing", "Processing"),
@@ -11,6 +12,7 @@ class GenerationRequest(models.Model):
     ]
 
     prompt = models.TextField()
+    kind = models.CharField(max_length=5, choices=KIND_CHOICES, default="image")
     selected_models = models.JSONField(default=list, blank=True)
     image_count = models.PositiveIntegerField(default=3)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -48,7 +50,10 @@ class ModelGeneration(models.Model):
     prediction_id = models.CharField(max_length=128, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="queued")
     output_urls = models.JSONField(default=list, blank=True)
+    output_text = models.TextField(blank=True)
     error = models.TextField(blank=True)
+    retry_at = models.DateTimeField(null=True, blank=True)
+    start_attempts = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

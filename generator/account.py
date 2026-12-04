@@ -12,7 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
-from .credentials import get_replicate_token, save_replicate_token
+from .credentials import get_provider_token, save_provider_token
 
 
 class OwnerSetupForm(SetPasswordForm):
@@ -38,6 +38,16 @@ class ReplicateForm(forms.Form):
         max_length=123,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "autocapitalize": "off", "spellcheck": "false"}),
         error_messages={"invalid": "Enter the full Replicate API key."},
+    )
+
+
+class DeepSeekForm(forms.Form):
+    token = forms.RegexField(
+        regex=r"\Ask-[A-Za-z0-9_-]{16,120}\Z",
+        label="DeepSeek API key",
+        max_length=123,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "autocapitalize": "off", "spellcheck": "false"}),
+        error_messages={"invalid": "Enter the full DeepSeek API key."},
     )
 
 
@@ -71,14 +81,23 @@ def setup_owner(request):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def provider_settings(request):
-    configured_by_host = bool(settings.REPLICATE_API_TOKEN)
-    form = None if configured_by_host else ReplicateForm(request.POST if request.method == "POST" else None)
-    if form is not None and request.method == "POST" and form.is_valid():
-        save_replicate_token(form.cleaned_data["token"])
-        return redirect("provider_settings")
+    provider_forms = []
+    for provider, label, form_class in (
+        ("replicate", "Replicate", ReplicateForm),
+        ("deepseek", "DeepSeek", DeepSeekForm),
+    ):
+        submitted = request.method == "POST" and request.POST.get("provider", "replicate") == provider
+        configured_by_host = bool(getattr(settings, f"{provider.upper()}_API_TOKEN"))
+        # Keep the existing Replicate field name available to older forms.
+        prefix = "deepseek" if provider == "deepseek" else None
+        form = None if configured_by_host else form_class(request.POST if submitted else None, prefix=prefix)
+        if submitted and form is not None and form.is_valid():
+            save_provider_token(provider, form.cleaned_data["token"])
+            return redirect("provider_settings")
+        provider_forms.append({
+            "key": provider, "name": label, "form": form, "configured": bool(get_provider_token(provider)),
+        })
     return render(request, "generator/account.html", {
-        "title": "Replicate settings",
-        "button": "Save API key",
-        "form": form,
-        "configured": bool(get_replicate_token()),
+        "title": "Provider settings",
+        "provider_forms": provider_forms,
     })

@@ -18,7 +18,23 @@
   <main class="account-page">
     <h1>{{ title }}</h1>
     {% if login_page %}<p>Use <strong>owner</strong> as the username.</p>{% endif %}
-    {% if configured %}<p role="status">A Replicate key is configured.</p>{% endif %}
+    {% for provider in provider_forms %}
+      <section aria-labelledby="{{ provider.key }}-title">
+        <h2 id="{{ provider.key }}-title">{{ provider.name }}</h2>
+        {% if provider.configured %}<p role="status">A {{ provider.name }} key is configured.</p>{% endif %}
+        {% if provider.key == "deepseek" and not provider.configured %}
+          <p>Add a key to compare DeepSeek with other text models. <a class="settings-link" href="https://platform.deepseek.com/api_keys" rel="noreferrer">Create a DeepSeek API key ↗</a></p>
+        {% endif %}
+        {% if provider.form %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="provider" value="{{ provider.key }}">
+            {{ provider.form.as_div }}
+            <button type="submit" class="primary-button">Save {{ provider.name }} key</button>
+          </form>
+        {% endif %}
+      </section>
+    {% endfor %}
     {% if form %}
       <form method="post">
         {% csrf_token %}

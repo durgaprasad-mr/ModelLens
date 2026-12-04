@@ -1,23 +1,60 @@
 (() => {
   const models = JSON.parse(document.getElementById('model-catalog').textContent);
-  const selected = new Set(['sdxl-lightning', 'flux-pro']);
+  const selections = {
+    image: new Set(['sdxl-lightning', 'flux-pro']),
+    text: new Set(['gpt-5-mini', 'claude-haiku']),
+  };
+  const drafts = { image: { prompt: '', experiment: '' }, text: { prompt: '', experiment: '' } };
+  const modeDetails = {
+    image: {
+      title: 'Describe your image',
+      placeholder: 'A quiet alpine observatory beneath a sky full of aurora, editorial photography, intricate detail…',
+    },
+    text: {
+      title: 'Write a text prompt',
+      placeholder: 'Explain why the sky changes color at sunset in three sentences for a curious ten-year-old…',
+    },
+  };
   const maxModels = 4;
   const experiments = {
-    lettering: {
-      prompt: 'An editorial photograph of a midnight blue storefront with a single warm neon sign reading "OPEN AFTER DARK". The exact phrase appears once, in three legible words. A thin fog rolls down the empty pavement.',
-      goal: 'Check whether the image spells the sign correctly and avoids extra lettering.',
+    image: {
+      lettering: {
+        label: 'Lettering accuracy',
+        prompt: 'An editorial photograph of a midnight blue storefront with a single warm neon sign reading "OPEN AFTER DARK". The exact phrase appears once, in three legible words. A thin fog rolls down the empty pavement.',
+        goal: 'Check whether the image spells the sign correctly and avoids extra lettering.',
+      },
+      composition: {
+        label: 'Spatial instructions',
+        prompt: 'A studio image with exactly three objects on a pale table. Put a red ceramic cube on the left, a taller blue glass cylinder in the center, and a small brass sphere on the right. Leave space between the objects. Straight-on view.',
+        goal: 'Check object count, left-to-right order, relative size, and color.',
+      },
+      materials: {
+        label: 'Materials and light',
+        prompt: 'A close-up photograph of a handmade glazed ceramic mug on a brushed aluminum tray. Soft morning light from the upper left. Show the fine cracks in the glaze, the rough linen beneath the tray, and a faint reflection in the aluminum.',
+        goal: 'Compare how clearly the image distinguishes ceramic, metal, and linen under the same light.',
+      },
+      storytelling: {
+        label: 'Visual storytelling',
+        prompt: 'A single illustration from a silent graphic novel. A bicycle courier in a yellow raincoat waits outside a locked greenhouse at dusk with a small plant wrapped in paper. One room glows warmly inside. Show anticipation through body language and lighting. No lettering.',
+        goal: 'Look for a readable story, deliberate lighting, and a clear focal point.',
+      },
     },
-    composition: {
-      prompt: 'A studio image with exactly three objects on a pale table. Put a red ceramic cube on the left, a taller blue glass cylinder in the center, and a small brass sphere on the right. Leave space between the objects. Straight-on view.',
-      goal: 'Check object count, left-to-right order, relative size, and color.',
-    },
-    materials: {
-      prompt: 'A close-up photograph of a handmade glazed ceramic mug on a brushed aluminum tray. Soft morning light from the upper left. Show the fine cracks in the glaze, the rough linen beneath the tray, and a faint reflection in the aluminum.',
-      goal: 'Compare how clearly the image distinguishes ceramic, metal, and linen under the same light.',
-    },
-    storytelling: {
-      prompt: 'A single illustration from a silent graphic novel. A bicycle courier in a yellow raincoat waits outside a locked greenhouse at dusk with a small plant wrapped in paper. One room glows warmly inside. Show anticipation through body language and lighting. No lettering.',
-      goal: 'Look for a readable story, deliberate lighting, and a clear focal point.',
+    text: {
+      explanation: {
+        label: 'Explain an idea',
+        prompt: 'Explain why bridges have expansion joints to a ten-year-old. Use an everyday analogy, answer in four sentences, and avoid the phrase “thermal expansion”.',
+        goal: 'Compare factual accuracy, the analogy, and whether each answer follows the constraints.',
+      },
+      structure: {
+        label: 'Follow a strict format',
+        prompt: 'Extract the event details from this sentence as a JSON object with exactly three keys: event, date, and city. Use an ISO date and no Markdown. “The robotics fair is in Chennai on March 14, 2027.”',
+        goal: 'Check whether the result parses as JSON and captures all three values.',
+      },
+      reasoning: {
+        label: 'Explain a trade-off',
+        prompt: 'A library can extend evening hours or open on Sundays, but cannot afford both. List one benefit and one drawback for each option, then recommend one and name a fact that could change your recommendation. Use fewer than 150 words.',
+        goal: 'Compare the trade-offs, the recommendation, and the evidence each model asks for.',
+      },
     },
   };
   const prompt = document.getElementById('prompt-input');
@@ -25,6 +62,10 @@
   const experimentGoal = document.getElementById('experiment-goal');
   const modelSearch = document.getElementById('model-search');
   const modelSelection = document.getElementById('model-selection');
+  const modelPicker = document.getElementById('model-picker');
+  const modelSummary = document.getElementById('model-summary');
+  const modelSummaryLabel = document.getElementById('model-summary-label');
+  const deepseekSetup = document.getElementById('deepseek-setup');
   const blindComparison = document.getElementById('blind-comparison');
   const revealModels = document.getElementById('reveal-models');
   const form = document.getElementById('generation-form');
@@ -34,40 +75,76 @@
   const historyList = document.getElementById('history-list');
   const modelOrder = new Map();
   const revealed = new Set();
+  let kind = 'image';
   let activeComparison;
-  let pollTimer = null;
 
   function renderSelectionCount() {
-    modelSelection.textContent = `${selected.size} selected · up to ${maxModels} of ${models.length} models`;
+    const selected = selections[kind];
+    const names = models.filter(model => selected.has(model.key)).map(model => model.name);
+    modelSelection.textContent = `${selected.size} of ${maxModels} selected`;
+    modelSummaryLabel.textContent = selected.size ? names.join(', ') : 'Select models';
   }
 
-  function renderModelCards() {
+  function renderModelOptions() {
     const grid = document.getElementById('model-grid');
     const query = modelSearch.value.toLowerCase().trim();
-    const matches = models.filter(model => `${model.name} ${model.category} ${model.description}`.toLowerCase().includes(query));
+    const selected = selections[kind];
+    const matches = models.filter(model => model.kind === kind &&
+      `${model.name} ${model.category} ${model.description}`.toLowerCase().includes(query));
     grid.replaceChildren(...matches.map(model => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `model-card${selected.has(model.key) ? ' selected' : ''}`;
-      button.setAttribute('aria-pressed', selected.has(model.key));
-      button.dataset.key = model.key;
-      button.innerHTML = `<span class="model-check" aria-hidden="true">✓</span><span class="model-category">${escapeHtml(model.category)}</span><strong>${escapeHtml(model.name)}</strong><span class="model-description">${escapeHtml(model.description)}</span>`;
-      button.addEventListener('click', () => {
-        if (selected.has(model.key)) selected.delete(model.key);
+      const row = document.createElement('label');
+      row.className = 'model-option';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = model.key;
+      checkbox.checked = selected.has(model.key);
+      checkbox.disabled = !model.available;
+      checkbox.setAttribute('aria-label', model.name);
+      const copy = document.createElement('span');
+      copy.className = 'model-option-copy';
+      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(model.category)} · ${escapeHtml(model.available ? model.description : 'API key required')}</span>`;
+      row.append(checkbox, copy);
+      checkbox.addEventListener('change', () => {
+        if (!checkbox.checked) selected.delete(model.key);
         else if (selected.size < maxModels) selected.add(model.key);
-        else return showToast('Compare up to four models at a time.');
-        button.classList.toggle('selected', selected.has(model.key));
-        button.setAttribute('aria-pressed', selected.has(model.key));
+        else {
+          checkbox.checked = false;
+          showToast('Compare up to four models at a time.');
+        }
         renderSelectionCount();
       });
-      return button;
+      return row;
     }));
+    deepseekSetup.hidden = !matches.some(model => !model.available);
     if (!matches.length) {
       const empty = document.createElement('p');
       empty.className = 'hint';
       empty.textContent = 'No models match your search.';
       grid.append(empty);
     }
+  }
+
+  function renderMode() {
+    const { title, placeholder } = modeDetails[kind];
+    document.getElementById('prompt-title').textContent = title;
+    document.getElementById('prompt-label').textContent = kind === 'image' ? 'Image prompt' : 'Text prompt';
+    prompt.placeholder = placeholder;
+    prompt.value = drafts[kind].prompt;
+    promptExperiment.replaceChildren(new Option('Choose an experiment', ''), ...Object.entries(experiments[kind])
+      .map(([key, experiment]) => new Option(experiment.label, key)));
+    promptExperiment.value = drafts[kind].experiment;
+    renderExperimentGoal();
+    renderPromptCount();
+    modelSearch.value = '';
+    modelPicker.open = false;
+    renderModelOptions();
+    renderSelectionCount();
+  }
+
+  function renderExperimentGoal() {
+    const experiment = experiments[kind][promptExperiment.value];
+    experimentGoal.hidden = !experiment;
+    experimentGoal.textContent = experiment?.goal || '';
   }
 
   function orderModels(data, blind) {
@@ -96,6 +173,7 @@
     const blind = blindComparison.checked && !revealed.has(data.id);
     revealModels.hidden = !blind;
     comparison.hidden = false;
+    comparison.classList.toggle('text-comparison', data.kind === 'text');
     renderStatus(document.getElementById('overall-status'), data);
     document.getElementById('run-prompt').textContent = data.prompt;
     resultGrid.replaceChildren(...orderModels(data, blind).map((model, index) => {
@@ -111,7 +189,12 @@
       status.textContent = model.status;
       heading.append(title, status);
       card.append(heading);
-      if (model.images.length) {
+      if (model.status === 'succeeded' && model.text) {
+        const answer = document.createElement('div');
+        answer.className = 'text-answer';
+        answer.textContent = model.text;
+        card.append(answer);
+      } else if (model.images.length) {
         const images = document.createElement('div');
         images.className = 'images';
         model.images.forEach((url, index) => {
@@ -126,7 +209,10 @@
       } else {
         const placeholder = document.createElement('div');
         placeholder.className = `image-placeholder ${model.status}`;
-        placeholder.textContent = model.status === 'failed' || model.status === 'canceled' ? (model.error || 'This model did not return an image.') : 'Generating image…';
+        const stopped = model.status === 'failed' || model.status === 'canceled';
+        const running = data.kind === 'text' ? 'Generating answer…' : 'Generating image…';
+        placeholder.textContent = model.error || (stopped ? 'This model returned no result.' :
+          (model.status === 'queued' ? 'Waiting to start…' : running));
         card.append(placeholder);
       }
       if (model.can_retry && (data.status === 'succeeded' || data.status === 'failed')) {
@@ -148,6 +234,16 @@
     resultGrid.querySelectorAll('.retry-model').forEach(button => { button.disabled = busy; });
   }
 
+  async function readResponse(response, fallback) {
+    if (response.redirected && new URL(response.url).pathname === '/account/login/') {
+      window.location.assign(response.url);
+      throw new Error('Sign in again to continue.');
+    }
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) throw new Error(data?.error || fallback);
+    return data;
+  }
+
   async function retryModel(id, modelKey) {
     if (generateButton.disabled) return;
     setGenerationBusy(true);
@@ -157,8 +253,7 @@
         method: 'POST',
         headers: { 'X-CSRFToken': getCookie('csrftoken') },
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not retry this model.');
+      const data = await readResponse(response, 'Could not retry this model.');
       renderResults(data);
       if (data.status === 'processing') await pollGeneration(id);
       await loadHistory();
@@ -171,22 +266,23 @@
 
   async function submitGeneration(event) {
     event.preventDefault();
+    const selected = selections[kind];
     const text = prompt.value.trim();
     if (text.length < 5) return showToast('Add a prompt with at least 5 characters.');
     if (selected.size < 1) return showToast('Select at least one model.');
     setGenerationBusy(true);
+    modelPicker.open = false;
     generateButton.innerHTML = 'Starting models…';
     try {
       const response = await fetch('/api/generations/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
-        body: JSON.stringify({ prompt: text, models: [...selected] }),
+        body: JSON.stringify({ kind, prompt: text, models: [...selected] }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+      const data = await readResponse(response, `Request failed (${response.status})`);
       renderResults(data);
       comparison.scrollIntoView({ block: 'start' });
-      await pollGeneration(data.id);
+      if (data.status === 'processing' || data.status === 'queued') await pollGeneration(data.id);
       await loadHistory();
     } catch (error) {
       showToast(error.message || 'Could not start generation.');
@@ -197,17 +293,23 @@
   }
 
   async function pollGeneration(id) {
-    clearTimeout(pollTimer);
     const deadline = Date.now() + 6 * 60 * 1000;
+    const url = `/api/generations/${encodeURIComponent(id)}/`;
+    const failureMessage = 'Could not refresh generation status. Reopen this comparison from Recent runs.';
+    let temporaryFailures = 0;
     while (Date.now() < deadline) {
-      const response = await fetch(`/api/generations/${encodeURIComponent(id)}/`, { cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not refresh generation status.');
-      renderResults(data);
-      if (data.status === 'succeeded' || data.status === 'failed') return;
-      await new Promise(resolve => { pollTimer = setTimeout(resolve, 2000); });
+      const response = await fetch(url, { cache: 'no-store' }).catch(() => null);
+      if (!response || response.status >= 500) {
+        if (++temporaryFailures >= 3) throw new Error(failureMessage);
+      } else {
+        const data = await readResponse(response, failureMessage);
+        temporaryFailures = 0;
+        renderResults(data);
+        if (data.status === 'succeeded' || data.status === 'failed') return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 2000));
     }
-    showToast('Generation is taking longer than expected. This page can continue checking from history.');
+    showToast('Still waiting. Reopen this comparison from Recent runs to resume.');
   }
 
   async function loadHistory() {
@@ -228,14 +330,23 @@
         button.type = 'button';
         button.className = 'history-item';
         const copy = document.createElement('span');
-        copy.textContent = item.prompt;
+        copy.textContent = `${item.kind === 'text' ? 'Text' : 'Image'} · ${item.prompt}`;
         const status = document.createElement('span');
         renderStatus(status, item);
         button.append(copy, status);
         button.addEventListener('click', async () => {
-          const response = await fetch(`/api/generations/${encodeURIComponent(item.id)}/`);
-          const result = await response.json();
-          if (response.ok) { renderResults(result); comparison.scrollIntoView({ block: 'start' }); }
+          if (generateButton.disabled) return;
+          try {
+            renderResults(item);
+            comparison.scrollIntoView({ block: 'start' });
+            setGenerationBusy(true);
+            await pollGeneration(item.id);
+            await loadHistory();
+          } catch (error) {
+            showToast(error.message || 'Could not open this comparison.');
+          } finally {
+            setGenerationBusy(false);
+          }
         });
         historyList.append(button);
       });
@@ -268,6 +379,7 @@
   function showToast(message) {
     const toast = document.createElement('div');
     toast.className = 'toast';
+    toast.setAttribute('role', 'status');
     toast.textContent = message;
     document.body.append(toast);
     setTimeout(() => toast.remove(), 4000);
@@ -278,11 +390,9 @@
   }
 
   promptExperiment.addEventListener('change', () => {
-    const experiment = experiments[promptExperiment.value];
-    experimentGoal.hidden = !experiment;
-    if (!experiment) return;
-    prompt.value = experiment.prompt;
-    experimentGoal.textContent = experiment.goal;
+    const experiment = experiments[kind][promptExperiment.value];
+    if (experiment) prompt.value = experiment.prompt;
+    renderExperimentGoal();
     renderPromptCount();
   });
   revealModels.addEventListener('click', () => {
@@ -292,11 +402,25 @@
   blindComparison.addEventListener('change', () => {
     if (activeComparison) renderResults(activeComparison);
   });
-  modelSearch.addEventListener('input', renderModelCards);
+  form.querySelectorAll('input[name="kind"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      drafts[kind] = { prompt: prompt.value, experiment: promptExperiment.value };
+      kind = radio.value;
+      renderMode();
+    });
+  });
+  modelSearch.addEventListener('input', renderModelOptions);
+  modelPicker.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target === modelSearch) event.preventDefault();
+    if (event.key === 'Escape' && modelPicker.open) {
+      modelPicker.open = false;
+      modelSummary.focus();
+    }
+  });
   prompt.addEventListener('input', renderPromptCount);
   form.addEventListener('submit', submitGeneration);
   document.getElementById('refresh-history').addEventListener('click', loadHistory);
-  renderModelCards();
-  renderSelectionCount();
+  kind = form.querySelector('input[name="kind"]:checked').value;
+  renderMode();
   loadHistory();
 })();
