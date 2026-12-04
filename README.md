@@ -21,6 +21,17 @@
 - SQLite for development; configure PostgreSQL and a shared cache for production
 - Docker / Docker Compose
 
+## How a comparison works
+
+```mermaid
+flowchart TD
+    Prompt["One prompt and up to four selected models"] --> Create["Django saves the new comparison"]
+    Create --> Predict["Replicate runs one prediction per model in parallel"]
+    Predict --> Poll["Django fetches prediction status when the browser polls"]
+    Poll --> Results["The browser displays model outputs side by side"]
+    Poll --> History["Django saves statuses and image URLs in the comparison history"]
+```
+
 ## Run locally
 
 1. Create a Replicate API token at [Replicate](https://replicate.com/account/api-tokens).
