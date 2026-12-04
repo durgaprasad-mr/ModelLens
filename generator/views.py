@@ -2,7 +2,7 @@ import json
 import time
 from uuid import UUID
 
-from django.conf import settings
+from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.core.exceptions import RequestDataTooBig
 from django.db import transaction
@@ -10,6 +10,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
+from .credentials import get_replicate_token
 from .forms import GenerationForm
 from .models import GeneratedImage, GenerationRequest, ModelGeneration
 from .providers import MODEL_CATALOG, ProviderError
@@ -30,6 +31,7 @@ def home(request: HttpRequest) -> HttpResponse:
     return render(request, "generator/home.html", {"model_catalog": models})
 
 
+@login_not_required
 def health(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"status": "ok"})
 
@@ -52,7 +54,7 @@ def _consume_generation_slot(request: HttpRequest) -> bool:
 
 @require_POST
 def create_generation(request: HttpRequest) -> JsonResponse:
-    if not settings.REPLICATE_API_TOKEN:
+    if not get_replicate_token():
         return JsonResponse({"error": "Image generation is not configured on this server."}, status=503)
 
     try:

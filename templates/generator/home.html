@@ -11,7 +11,8 @@
 <body>
   <header class="topbar">
     <a class="wordmark" href="{% url 'home' %}" aria-label="ModelLens home"><span class="brand-mark">M</span> ModelLens</a>
-    <nav><a href="#models">Models</a><a href="#history">Recent runs</a><a href="https://github.com/Josh-Ruben/ModelLens" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+    {% url 'provider_settings' as provider_settings_url %}
+    <nav><a href="#models">Models</a><a href="#history">Recent runs</a>{% if provider_settings_url %}<a href="{{ provider_settings_url }}">Replicate settings</a>{% else %}<a href="https://github.com/Josh-Ruben/ModelLens" target="_blank" rel="noreferrer">GitHub ↗</a>{% endif %}</nav>
   </header>
   <main class="shell">
     <section class="intro">

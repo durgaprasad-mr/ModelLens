@@ -4,7 +4,8 @@ from typing import Any
 from urllib.parse import urlparse
 
 import requests
-from django.conf import settings
+
+from .credentials import get_replicate_token
 
 
 class ProviderError(Exception):
@@ -49,7 +50,7 @@ class ReplicateProvider:
     API_URL = "https://api.replicate.com/v1/predictions"
 
     def __init__(self, token: str | None = None, timeout: int = 25):
-        self.token = token or getattr(settings, "REPLICATE_API_TOKEN", "")
+        self.token = token or get_replicate_token()
         self.timeout = timeout
 
     def _headers(self) -> dict[str, str]:

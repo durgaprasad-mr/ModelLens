@@ -7,3 +7,4 @@ redis>=5,<9
 dj-database-url>=2.2,<3
 psycopg[binary]>=3.2,<4
 whitenoise>=6.8,<7
+cryptography>=45,<50
