@@ -9,7 +9,7 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from .credentials import get_provider_token
 from .forms import GenerationForm
@@ -53,6 +53,12 @@ def _missing_provider(models: list[str]) -> str | None:
 @login_not_required
 def health(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"status": "ok"})
+
+
+@login_not_required
+@require_safe
+def terms(request: HttpRequest) -> HttpResponse:
+    return render(request, "generator/terms.html")
 
 
 def _consume_generation_slot(request: HttpRequest) -> bool:

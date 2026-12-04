@@ -12,7 +12,7 @@
   <header class="topbar">
     <a class="wordmark" href="{% url 'home' %}" aria-label="ModelLens home"><span class="brand-mark">M</span> ModelLens</a>
     {% url 'provider_settings' as provider_settings_url %}
-    <nav><a href="#models">Models</a><a href="#history">Recent runs</a>{% if provider_settings_url %}<a href="{{ provider_settings_url }}">Provider settings</a>{% else %}<a href="https://github.com/Josh-Ruben/ModelLens" target="_blank" rel="noreferrer">GitHub ↗</a>{% endif %}</nav>
+    <nav><a href="#models">Models</a><a href="#history">Recent runs</a>{% if provider_settings_url %}<a href="{{ provider_settings_url }}">Provider settings</a>{% endif %}</nav>
   </header>
   <main class="shell">
     <section class="intro">
@@ -71,6 +71,7 @@
     </section>
     <p class="disclaimer">Prompts go to the providers for your selected models. Runs may incur costs on the configured accounts.</p>
   </main>
+  {% include "generator/footer.html" %}
   {{ model_catalog|json_script:"model-catalog" }}
   <script src="{% static 'generator/app.js' %}" defer></script>
 </body>

@@ -112,3 +112,39 @@
 }
 .text-comparison .image-placeholder { min-height: 100px; }
 .run-prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.site-footer {
+  padding: 12px 5vw 30px;
+  color: var(--muted);
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 22px;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer a:hover { color: var(--lime); }
+.terms-page {
+  width: min(42rem, 90vw);
+  margin: clamp(2rem, 7vw, 5rem) auto 2rem;
+  line-height: 1.65;
+}
+.terms-page h1 {
+  margin: 2rem 0 1rem;
+  font: 700 clamp(1.8rem, 5vw, 2.75rem)/1.18 var(--display);
+}
+.terms-page h2 { margin: 1.6rem 0 0.35rem; font: 650 1.15rem var(--display); }
+.terms-page p { margin: 0 0 0.8rem; color: var(--muted); }
+.terms-page p a { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
