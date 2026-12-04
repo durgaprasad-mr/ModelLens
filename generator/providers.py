@@ -12,8 +12,7 @@ class ProviderError(Exception):
     """A safe, user-displayable provider failure."""
 
 
-# Version-pinned Replicate models. The UI only sends these allowlisted keys;
-# users cannot submit an arbitrary model or API URL.
+# Each allowlisted model uses either a pinned version or Replicate's official model endpoint.
 MODEL_CATALOG: dict[str, dict[str, str]] = {
     "sdxl-lightning": {
         "name": "SDXL Lightning 4-Step",
@@ -43,11 +42,42 @@ MODEL_CATALOG: dict[str, dict[str, str]] = {
         "description": "Detailed outputs with strong composition and typography.",
         "category": "Open weights",
     },
+    "flux-schnell": {
+        "name": "FLUX.1 Schnell",
+        "id": "black-forest-labs/flux-schnell",
+        "description": "A fast FLUX model for testing early compositions and prompt variations.",
+        "category": "Fast",
+    },
+    "flux-2-pro": {
+        "name": "FLUX.2 Pro",
+        "id": "black-forest-labs/flux-2-pro",
+        "description": "Detailed scenes with multiple subjects and precise color instructions.",
+        "category": "Photoreal",
+    },
+    "ideogram-v3-turbo": {
+        "name": "Ideogram 3.0 Turbo",
+        "id": "ideogram-ai/ideogram-v3-turbo",
+        "description": "Compare lettering, posters, and layouts that depend on legible text.",
+        "category": "Typography",
+    },
+    "seedream-4-5": {
+        "name": "Seedream 4.5",
+        "id": "bytedance/seedream-4.5",
+        "description": "Compare structured scenes, editorial images, and detailed visual briefs.",
+        "category": "Design",
+    },
+    "nano-banana": {
+        "name": "Nano Banana",
+        "id": "google/nano-banana",
+        "description": "Explore how Google's model interprets layered instructions and visual concepts.",
+        "category": "General",
+    },
 }
 
 
 class ReplicateProvider:
-    API_URL = "https://api.replicate.com/v1/predictions"
+    API_ROOT = "https://api.replicate.com/v1"
+    API_URL = f"{API_ROOT}/predictions"
 
     def __init__(self, token: str | None = None, timeout: int = 25):
         self.token = token or get_replicate_token()
@@ -60,11 +90,17 @@ class ReplicateProvider:
 
     def create_prediction(self, model_key: str, prompt: str) -> dict[str, Any]:
         model = MODEL_CATALOG[model_key]
+        payload = {"input": {"prompt": prompt}}
+        if "version" in model:
+            url = self.API_URL
+            payload["version"] = model["version"]
+        else:
+            url = f"{self.API_ROOT}/models/{model['id']}/predictions"
         try:
             response = requests.post(
-                self.API_URL,
+                url,
                 headers={**self._headers(), "Prefer": "wait=1"},
-                json={"version": model["version"], "input": {"prompt": prompt}},
+                json=payload,
                 timeout=self.timeout,
             )
         except requests.RequestException as exc:
