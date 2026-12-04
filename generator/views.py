@@ -8,6 +8,7 @@ from django.core.exceptions import RequestDataTooBig
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .credentials import get_replicate_token
@@ -15,9 +16,12 @@ from .forms import GenerationForm
 from .models import GeneratedImage, GenerationRequest, ModelGeneration
 from .providers import MODEL_CATALOG, ProviderError
 from .services import (
+    RETRYABLE_STATES,
+    TERMINAL_STATES,
     generate_model_images,
     rate_limit_per_hour,
     refresh_generation,
+    refresh_request_status,
     serialize_generation,
     start_generation,
 )
@@ -95,6 +99,30 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         record.save(update_fields=["status"])
         return JsonResponse({"error": str(exc)}, status=502)
     return JsonResponse(serialize_generation(record), status=201)
+
+
+@require_POST
+def retry_model(request: HttpRequest, public_id: UUID, model_key: str) -> JsonResponse:
+    item = get_object_or_404(ModelGeneration.objects.select_related("request"), request__public_id=public_id, model_key=model_key)
+    record = item.request
+    if record.status not in TERMINAL_STATES or item.status not in RETRYABLE_STATES or model_key not in MODEL_CATALOG:
+        return JsonResponse({"error": "Only a failed or canceled model in a finished comparison can be retried."}, status=409)
+    if not get_replicate_token():
+        return JsonResponse({"error": "Image generation is not configured on this server."}, status=503)
+    if not _consume_generation_slot(request):
+        limit = rate_limit_per_hour()
+        return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
+
+    claimed = record.model_generations.filter(pk=item.pk, status=item.status, updated_at=item.updated_at).update(
+        status="starting", prediction_id="", output_urls=[], error="", updated_at=timezone.now(),
+    )
+    if not claimed:
+        return JsonResponse({"error": "This model has already been updated. Open the comparison again to see its status."}, status=409)
+
+    item.refresh_from_db()
+    refresh_request_status(record)
+    start_generation(record, [item])
+    return JsonResponse(serialize_generation(record))
 
 
 @require_GET

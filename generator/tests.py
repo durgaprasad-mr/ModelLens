@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from uuid import uuid4
 
 from django.conf import settings
 from django.core.cache import cache
@@ -33,6 +34,19 @@ class ReplicateProviderTests(TestCase):
     def test_missing_token_is_reported_without_network_call(self):
         with self.assertRaises(ProviderError):
             ReplicateProvider().create_prediction("flux-pro", "A quiet mountain lake")
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.providers.requests.post")
+    def test_official_catalog_models_use_model_endpoints(self, post):
+        post.return_value.ok = True
+        post.return_value.json.return_value = {"id": "prediction-123", "status": "starting"}
+        models = {key: model for key, model in MODEL_CATALOG.items() if "version" not in model}
+        self.assertTrue(models)
+        for key, model in models.items():
+            with self.subTest(model=key):
+                ReplicateProvider().create_prediction(key, "A cloudy mountain lake")
+                self.assertEqual(post.call_args.args[0], f"{ReplicateProvider.API_ROOT}/models/{model['id']}/predictions")
+                self.assertEqual(post.call_args.kwargs["json"], {"input": {"prompt": "A cloudy mountain lake"}})
 
     def test_normalize_rejects_non_https_output_urls(self):
         result = ReplicateProvider._normalize({
@@ -132,6 +146,58 @@ class GenerationApiTests(TestCase):
         self.assertEqual(result["models"][0]["images"], poll.return_value["output_urls"])
         self.assertEqual(self.client.get(reverse("generation_history")).json(), {"items": [result]})
 
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.services.ReplicateProvider.get_prediction")
+    @patch("generator.services.ReplicateProvider.create_prediction")
+    def test_retry_replaces_only_the_failed_prediction(self, create, poll):
+        prompt = "An alpine observatory beneath the aurora"
+        flux_image = "https://images.example/flux.png"
+
+        def first_attempt(model, prompt):
+            if model == "sdxl-lightning":
+                raise ProviderError("Replicate rate limited this model.")
+            return {"id": "original-flux", "status": "succeeded", "output_urls": [flux_image], "error": ""}
+
+        create.side_effect = first_attempt
+        created = self.client.post(reverse("create_generation"), {"prompt": prompt, "models": ["sdxl-lightning", "flux-pro"]}, content_type="application/json")
+        self.assertEqual(created.status_code, 201)
+        job = created.json()
+        self.assertTrue(job["models"][0]["can_retry"])
+        self.assertFalse(job["models"][1]["can_retry"])
+
+        create.reset_mock(side_effect=True)
+        create.return_value = {"id": "retry-sdxl", "status": "starting", "output_urls": [], "error": ""}
+        retry_url = reverse("retry_model", args=[job["id"], "sdxl-lightning"])
+        retried = self.client.post(retry_url)
+        self.assertEqual(retried.status_code, 200)
+        self.assertEqual(retried.json()["status"], "processing")
+        self.assertEqual(retried.json()["models"][1]["images"], [flux_image])
+        self.assertEqual(self.client.post(retry_url).status_code, 409)
+        create.assert_called_once_with("sdxl-lightning", prompt)
+
+        poll.return_value = {"id": "retry-sdxl", "status": "succeeded", "output_urls": ["https://images.example/retry.png"], "error": ""}
+        finished = self.client.get(reverse("generation_status", args=[job["id"]])).json()
+        self.assertEqual(finished["status"], "succeeded")
+        self.assertEqual([model["images"] for model in finished["models"]], [poll.return_value["output_urls"], [flux_image]])
+        poll.assert_called_once_with("retry-sdxl")
+        self.assertEqual(GenerationRequest.objects.count(), 1)
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.services.ReplicateProvider.get_prediction")
+    def test_slow_poll_cannot_revert_a_finished_model(self, poll):
+        record = GenerationRequest.objects.create(prompt="An alpine observatory", status="processing")
+        item = ModelGeneration.objects.create(request=record, model_key="flux-pro", model_name="FLUX", prediction_id="flux", status="starting")
+        image = "https://images.example/flux.png"
+
+        def late_poll(prediction_id):
+            ModelGeneration.objects.filter(pk=item.pk).update(status="succeeded", output_urls=[image])
+            return {"id": prediction_id, "status": "processing", "output_urls": [], "error": ""}
+
+        poll.side_effect = late_poll
+        result = self.client.get(reverse("generation_status", args=[record.public_id])).json()
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual(result["models"][0]["images"], [image])
+
 
 @override_settings(
     ROOT_URLCONF="model_lens_project.hosted_urls",
@@ -150,6 +216,9 @@ class HostedAccessTests(TestCase):
                 self.assertTrue(response.url.startswith(reverse("login")))
         self.assertEqual(self.client.get(reverse("health")).status_code, 200)
         self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+        response = self.client.post(reverse("retry_model", args=[uuid4(), "flux-pro"]))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("login")))
 
     def test_one_time_owner_setup_and_private_provider_key(self):
         setup = reverse("setup_owner")

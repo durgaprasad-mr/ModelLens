@@ -1,14 +1,17 @@
 # ModelLens
 
-**ModelLens** is a multi-model text-to-image comparison workbench. Submit one prompt to several version-pinned image models in parallel, follow each prediction independently, and inspect the outputs in a side-by-side board.
+**ModelLens** is a multi-model text-to-image comparison workbench. Submit one prompt to several image models in parallel, follow each prediction independently, and inspect the outputs in a side-by-side board.
 
 > ModelLens is an independent project. ModelLens is not affiliated with or endorsed by MIRAGE or the authors of the linked research project. This implementation follows its own Django-based architecture and does not copy MIRAGE's source code or model catalog wholesale.
 
 ## What works
 
 - Real Replicate prediction creation and status polling; the API token stays on the server.
-- Four allowlisted, version-pinned models; at most four models per comparison.
+- Nine allowlisted models and up to four per comparison.
+- Prompt experiments for lettering, spatial instructions, materials, and visual storytelling.
+- Blind comparison with shuffled results and a button to reveal model names.
 - Parallel model starts and independent per-model success/failure states.
+- Retry a failed model from the comparison board and keep the completed results.
 - Persisted prompt/comparison history in Django's database.
 - Responsive comparison board, image lightbox, and recent-run browsing.
 - Prompt validation, per-IP hourly request throttling, HTTPS-only output URLs, and request-size limits.
@@ -84,7 +87,7 @@ Never expose the Replicate token in browser JavaScript or commit it to the repos
 
 ## Models
 
-The model catalog is maintained in `generator/providers.py`, where each entry pins a Replicate model/version pair. Change the allowlist there after checking the provider's current model schema and version. The app submits only a `prompt` to each model and relies on that version's defaults; model-specific parameters and batching should only be added with schema-aware validation.
+The model catalog lives in `generator/providers.py`. Four entries use pinned Replicate versions and five use Replicate's official model endpoints. ModelLens sends the same `prompt` to each model and uses the provider's default settings. Official endpoints can change versions over time.
 
 ## Architecture
 

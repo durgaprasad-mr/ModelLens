@@ -16,34 +16,53 @@
   </header>
   <main class="shell">
     <section class="intro">
-      <p class="eyebrow">MULTI-MODEL IMAGE RESEARCH</p>
       <h1>One prompt.<br><span>Different perspectives.</span></h1>
-      <p class="intro-copy">Compare how leading image-generation models interpret the same prompt. Generate in parallel, inspect outputs side by side, and keep a local history of your experiments.</p>
+      <p class="intro-copy">Test how image models handle lettering, composition, and visual detail. Use the same prompt across models and compare the outputs side by side.</p>
     </section>
 
     <section class="workspace" aria-labelledby="prompt-title">
       <form id="generation-form">
         {% csrf_token %}
-        <div class="section-heading"><div><p class="eyebrow">01 / PROMPT</p><h2 id="prompt-title">Describe your image</h2></div><span class="hint">5–2,000 characters</span></div>
+        <div class="section-heading"><h2 id="prompt-title">Describe your image</h2><span class="hint">5–2,000 characters</span></div>
+        <div class="experiment-picker">
+          <label for="prompt-experiment">Prompt experiment</label>
+          <select id="prompt-experiment" aria-describedby="experiment-goal">
+            <option value="">Choose an experiment</option>
+            <option value="lettering">Lettering accuracy</option>
+            <option value="composition">Spatial instructions</option>
+            <option value="materials">Materials and light</option>
+            <option value="storytelling">Visual storytelling</option>
+          </select>
+          <p id="experiment-goal" class="experiment-goal" hidden></p>
+        </div>
         <label class="sr-only" for="prompt-input">Image prompt</label>
         <textarea id="prompt-input" maxlength="2000" minlength="5" placeholder="A quiet alpine observatory beneath a sky full of aurora, editorial photography, intricate detail…" required></textarea>
+        <label class="blind-control"><input type="checkbox" id="blind-comparison"> Hide model names until I reveal them</label>
         <div class="prompt-footer"><span id="prompt-count">0 / 2,000</span><button id="generate-button" class="primary-button" type="submit">Generate comparison <span aria-hidden="true">↗</span></button></div>
       </form>
 
       <div id="models" class="model-section">
-        <div class="section-heading"><div><p class="eyebrow">02 / MODEL SET</p><h2>Choose models to compare</h2></div><span class="hint">Choose up to 4</span></div>
+        <div class="section-heading"><h2>Choose models to compare</h2><span id="model-selection" class="hint" role="status"></span></div>
+        <label class="sr-only" for="model-search">Search models</label>
+        <input id="model-search" class="model-search" type="search" placeholder="Search by model or strength">
         <div id="model-grid" class="model-grid"></div>
       </div>
     </section>
 
     <section id="comparison" class="comparison" aria-live="polite" hidden>
-      <div class="section-heading result-heading"><div><p class="eyebrow">03 / RESULTS</p><h2>Comparison board</h2></div><span id="overall-status" class="status-pill">Starting</span></div>
+      <div class="section-heading result-heading">
+        <h2>Comparison board</h2>
+        <div class="result-controls">
+          <button id="reveal-models" class="quiet-button" type="button" hidden>Reveal model names</button>
+          <span id="overall-status" class="status-pill">Starting</span>
+        </div>
+      </div>
       <p id="run-prompt" class="run-prompt"></p>
       <div id="result-grid" class="result-grid"></div>
     </section>
 
     <section id="history" class="history-section">
-      <div class="section-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Recent comparisons</h2></div><button id="refresh-history" class="quiet-button" type="button">Refresh history</button></div>
+      <div class="section-heading"><h2>Recent comparisons</h2><button id="refresh-history" class="quiet-button" type="button">Refresh history</button></div>
       <div id="history-list" class="history-list"><p class="hint">Loading saved runs…</p></div>
     </section>
     <p class="disclaimer">ModelLens is an independent research/demo tool. Generations are sent to Replicate and may incur costs on the configured provider account.</p>

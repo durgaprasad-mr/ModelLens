@@ -4,11 +4,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
 from django.conf import settings
+from django.db.models import Case, Exists, OuterRef, Value, When
+from django.utils import timezone
 
 from .models import GenerationRequest, ModelGeneration
 from .providers import MODEL_CATALOG, ProviderError, ReplicateProvider
 
 TERMINAL_STATES = {"succeeded", "failed", "canceled"}
+RETRYABLE_STATES = {"failed", "canceled"}
 
 
 def generate_model_images(prompt: str, selected_models: list[str], image_count: int = 3) -> list[dict[str, str]]:
@@ -46,10 +49,11 @@ def generate_model_images(prompt: str, selected_models: list[str], image_count: 
     return generated
 
 
-def start_generation(record: GenerationRequest) -> None:
-    """Start one provider prediction per selected model concurrently."""
+def start_generation(record: GenerationRequest, generations: list[ModelGeneration] | None = None) -> None:
+    """Start provider predictions for the given models, or all models in a new comparison."""
     provider = ReplicateProvider()
-    generations = list(record.model_generations.all())
+    if generations is None:
+        generations = list(record.model_generations.all())
     with ThreadPoolExecutor(max_workers=min(len(generations), 4) or 1) as pool:
         futures = {
             pool.submit(provider.create_prediction, item.model_key, record.prompt): item
@@ -87,19 +91,21 @@ def refresh_generation(record: GenerationRequest) -> None:
             item.status = prediction["status"]
             item.output_urls = prediction["output_urls"]
             item.error = prediction["error"]
-        item.save(update_fields=["status", "output_urls", "error", "updated_at"])
+        # A slower poll cannot undo a terminal result or update a replacement prediction.
+        record.model_generations.filter(pk=item.pk, prediction_id=item.prediction_id).exclude(
+            status__in=TERMINAL_STATES
+        ).update(status=item.status, output_urls=item.output_urls, error=item.error, updated_at=timezone.now())
     refresh_request_status(record)
 
 
 def refresh_request_status(record: GenerationRequest) -> None:
-    states = list(record.model_generations.values_list("status", flat=True))
-    if states and all(state in TERMINAL_STATES for state in states):
-        record.status = "succeeded" if any(state == "succeeded" for state in states) else "failed"
-    elif states:
-        record.status = "processing"
-    else:
-        record.status = "failed"
-    record.save(update_fields=["status"])
+    models = ModelGeneration.objects.filter(request_id=OuterRef("pk"))
+    GenerationRequest.objects.filter(pk=record.pk).update(status=Case(
+        When(Exists(models.exclude(status__in=TERMINAL_STATES)), then=Value("processing")),
+        When(Exists(models.filter(status="succeeded")), then=Value("succeeded")),
+        default=Value("failed"),
+    ))
+    record.refresh_from_db(fields=["status"])
 
 
 def serialize_generation(record: GenerationRequest) -> dict[str, Any]:
@@ -115,6 +121,7 @@ def serialize_generation(record: GenerationRequest) -> dict[str, Any]:
                 "status": item.status,
                 "images": item.output_urls,
                 "error": item.error,
+                "can_retry": item.status in RETRYABLE_STATES and item.model_key in MODEL_CATALOG,
             }
             for item in record.model_generations.all()
         ],
