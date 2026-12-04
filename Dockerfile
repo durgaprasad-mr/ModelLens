@@ -11,7 +11,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=app:app . .
-RUN python manage.py collectstatic --noinput
+RUN DJANGO_DEBUG=1 python manage.py collectstatic --noinput
 
 USER app
 EXPOSE 8000

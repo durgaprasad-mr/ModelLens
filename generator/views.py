@@ -1,18 +1,112 @@
+import json
+import time
+from uuid import UUID
+
+from django.conf import settings
+from django.core.cache import cache
+from django.core.exceptions import RequestDataTooBig
+from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import GenerationForm
-from .models import GeneratedImage, GenerationRequest
-from .services import generate_model_images
+from .models import GeneratedImage, GenerationRequest, ModelGeneration
+from .providers import MODEL_CATALOG, ProviderError
+from .services import (
+    generate_model_images,
+    rate_limit_per_hour,
+    refresh_generation,
+    serialize_generation,
+    start_generation,
+)
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    form = GenerationForm()
-    return render(request, "generator/home.html", {"form": form})
+    models = [
+        {"key": key, "name": model["name"], "description": model["description"], "category": model["category"]}
+        for key, model in MODEL_CATALOG.items()
+    ]
+    return render(request, "generator/home.html", {"model_catalog": models})
 
 
 def health(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"status": "ok"})
+
+
+def _consume_generation_slot(request: HttpRequest) -> bool:
+    client_ip = request.META.get("REMOTE_ADDR", "unknown")
+    hour = int(time.time() // 3600)
+    key = f"modellens:generation-rate:{client_ip}:{hour}"
+    if cache.add(key, 1, timeout=3700):
+        return True
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        # The key can expire or be evicted between add() and incr().
+        if cache.add(key, 1, timeout=3700):
+            return True
+        count = cache.incr(key)
+    return count <= rate_limit_per_hour()
+
+
+@require_POST
+def create_generation(request: HttpRequest) -> JsonResponse:
+    if not settings.REPLICATE_API_TOKEN:
+        return JsonResponse({"error": "Image generation is not configured on this server."}, status=503)
+
+    try:
+        payload = json.loads(request.body)
+    except RequestDataTooBig:
+        return JsonResponse({"error": "Request body is too large."}, status=413)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Request body must be valid JSON."}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({"error": "Request body must be a JSON object."}, status=400)
+
+    prompt = payload.get("prompt")
+    if not isinstance(prompt, str) or not 5 <= len(prompt.strip()) <= 2000:
+        return JsonResponse({"error": "Prompt must contain between 5 and 2,000 characters."}, status=400)
+    selected_models = payload.get("models")
+    if not isinstance(selected_models, list) or not 1 <= len(selected_models) <= 4:
+        return JsonResponse({"error": "Select between 1 and 4 models."}, status=400)
+    if any(not isinstance(key, str) or key not in MODEL_CATALOG for key in selected_models):
+        return JsonResponse({"error": "One or more selected models are invalid."}, status=400)
+    if len(set(selected_models)) != len(selected_models):
+        return JsonResponse({"error": "Select each model only once."}, status=400)
+
+    if not _consume_generation_slot(request):
+        limit = rate_limit_per_hour()
+        return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
+
+    with transaction.atomic():
+        record = GenerationRequest.objects.create(prompt=prompt.strip(), selected_models=selected_models, image_count=1)
+        ModelGeneration.objects.bulk_create([
+            ModelGeneration(request=record, model_key=key, model_name=MODEL_CATALOG[key]["name"])
+            for key in selected_models
+        ])
+    try:
+        start_generation(record)
+    except ProviderError as exc:
+        record.model_generations.filter(status="queued").update(status="failed", error=str(exc))
+        record.status = "failed"
+        record.save(update_fields=["status"])
+        return JsonResponse({"error": str(exc)}, status=502)
+    return JsonResponse(serialize_generation(record), status=201)
+
+
+@require_GET
+def generation_status(request: HttpRequest, public_id: UUID) -> JsonResponse:
+    record = get_object_or_404(GenerationRequest, public_id=public_id)
+    if record.status not in ("succeeded", "failed"):
+        refresh_generation(record)
+    return JsonResponse(serialize_generation(record))
+
+
+@require_GET
+def history(request: HttpRequest) -> JsonResponse:
+    records = GenerationRequest.objects.order_by("-created_at", "-id").prefetch_related("model_generations")[:20]
+    return JsonResponse({"items": [serialize_generation(record) for record in records]})
 
 
 def generate(request: HttpRequest) -> HttpResponse:
@@ -47,6 +141,6 @@ def generate(request: HttpRequest) -> HttpResponse:
 
 
 def results(request: HttpRequest, request_id: int) -> HttpResponse:
-    record = GenerationRequest.objects.get(pk=request_id)
+    record = get_object_or_404(GenerationRequest, pk=request_id)
     images = record.images.all().order_by("model_name", "created_at")
     return render(request, "generator/results.html", {"record": record, "images": images})

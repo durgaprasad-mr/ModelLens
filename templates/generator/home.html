@@ -47,7 +47,7 @@
     </section>
     <p class="disclaimer">ModelLens is an independent research/demo tool. Generations are sent to Replicate and may incur costs on the configured provider account.</p>
   </main>
-  <script id="model-catalog" type="application/json">{{ models_json|safe }}</script>
+  {{ model_catalog|json_script:"model-catalog" }}
   <script src="{% static 'generator/app.js' %}" defer></script>
 </body>
 </html>

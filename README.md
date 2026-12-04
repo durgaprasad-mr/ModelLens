@@ -36,6 +36,7 @@
    ```bash
    export REPLICATE_API_TOKEN="your-token"
    export DJANGO_SECRET_KEY="replace-with-a-long-random-secret"
+   export DJANGO_DEBUG=1
    ```
 4. Apply migrations and run the development server:
 
@@ -45,17 +46,17 @@
    ```
 5. Visit http://127.0.0.1:8000/.
 
-On Windows PowerShell, use `$env:REPLICATE_API_TOKEN="your-token"` and `$env:DJANGO_SECRET_KEY="..."`.
+On Windows PowerShell, use `$env:REPLICATE_API_TOKEN="your-token"`, `$env:DJANGO_SECRET_KEY="..."`, and `$env:DJANGO_DEBUG="1"`.
 
 ## Docker
 
-Set `REPLICATE_API_TOKEN` and `DJANGO_SECRET_KEY` in the environment, then run:
+Copy `.env.example` to `.env` and fill in `REPLICATE_API_TOKEN`, `DJANGO_SECRET_KEY`, and the database and Redis passwords. Then run:
 
 ```bash
 docker compose up --build
 ```
 
-The development compose setup uses SQLite and mounts the source tree. Do not use Django's development server or the checked-in development defaults as a production deployment configuration.
+Compose runs Gunicorn with PostgreSQL and Redis. See [deployment setup](DEPLOYMENT.md) for the health check and HTTPS configuration.
 
 ## Configuration
 
@@ -63,9 +64,10 @@ The development compose setup uses SQLite and mounts the source tree. Do not use
 | --- | --- | --- |
 | `REPLICATE_API_TOKEN` | Server-side Replicate credential (required for generation) | unset |
 | `DJANGO_SECRET_KEY` | Django signing secret | development-only value |
-| `DJANGO_DEBUG` | Django debug mode | `1` |
+| `DJANGO_DEBUG` | Django debug mode | `0` |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed hosts | localhost addresses |
 | `RATE_LIMIT_PER_HOUR` | Soft per-IP generation start limit | `10` |
+| `REDIS_URL` | Shared cache for the generation rate limit | unset |
 
 Never expose the Replicate token in browser JavaScript or commit it to the repository. Each selected model incurs provider usage/cost. The app warns users about provider costs; deployment owners should set billing limits and operate a shared cache (such as Redis) for effective rate limiting across processes. The default local-memory cache is not a distributed limiter.
 
@@ -95,8 +97,8 @@ Generation is asynchronous at the provider level: the POST endpoint starts predi
 ## Tests
 
 ```bash
-python manage.py test
-python manage.py check
+DJANGO_DEBUG=1 python manage.py test
+DJANGO_DEBUG=1 python manage.py check
 ```
 
 ## License

@@ -1,6 +1,10 @@
+import json
+import re
+from unittest.mock import patch
+
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from unittest.mock import patch
 
 from .models import GenerationRequest, ModelGeneration
 from .providers import MODEL_CATALOG, ProviderError, ReplicateProvider
@@ -34,6 +38,17 @@ class ReplicateProviderTests(TestCase):
 
 
 class GenerationApiTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+    def test_home_renders_the_model_catalog(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        catalog = re.search(r'<script id="model-catalog" type="application/json">(.*?)</script>', response.content.decode())
+        self.assertIsNotNone(catalog)
+        self.assertEqual([model["key"] for model in json.loads(catalog.group(1))], list(MODEL_CATALOG))
+
     @override_settings(REPLICATE_API_TOKEN="test-token", RATE_LIMIT_PER_HOUR=10)
     @patch("generator.views.start_generation")
     def test_create_validates_models_and_returns_async_job(self, start):
@@ -75,3 +90,39 @@ class GenerationApiTests(TestCase):
         response = self.client.get(reverse("generation_history"))
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("secret-provider-id", response.content.decode())
+
+    @override_settings(REPLICATE_API_TOKEN="test-token", RATE_LIMIT_PER_HOUR=1)
+    @patch("generator.views.start_generation")
+    def test_only_valid_comparisons_reach_the_provider_and_count_against_the_limit(self, start):
+        url = reverse("create_generation")
+        for payload in ([1, 2], {"prompt": "A quiet mountain lake", "models": [{"key": "flux-pro"}]}):
+            with self.subTest(payload=payload):
+                response = self.client.post(url, json.dumps(payload), content_type="application/json")
+                self.assertEqual(response.status_code, 400)
+        self.assertFalse(GenerationRequest.objects.exists())
+
+        valid = {"prompt": "A quiet mountain lake", "models": ["flux-pro"]}
+        self.assertEqual(self.client.post(url, valid, content_type="application/json").status_code, 201)
+        self.assertEqual(self.client.post(url, valid, content_type="application/json").status_code, 429)
+        start.assert_called_once()
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.services.ReplicateProvider.get_prediction")
+    @patch("generator.services.ReplicateProvider.create_prediction")
+    def test_comparison_starts_polls_and_appears_in_history(self, create, poll):
+        create.return_value = {"id": "prediction-123", "status": "starting", "output_urls": [], "error": ""}
+        poll.return_value = {
+            "id": "prediction-123", "status": "succeeded", "output_urls": ["https://images.example/result.png"], "error": "",
+        }
+        response = self.client.post(
+            reverse("create_generation"),
+            {"prompt": "A quiet mountain lake", "models": ["flux-pro"]},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        job = response.json()
+        self.assertEqual(job["status"], "processing")
+        result = self.client.get(reverse("generation_status", args=[job["id"]])).json()
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual(result["models"][0]["images"], poll.return_value["output_urls"])
+        self.assertEqual(self.client.get(reverse("generation_history")).json(), {"items": [result]})

@@ -1,10 +1,13 @@
 from django.urls import path
 
-from .views import generate, health, home, results
+from . import views
 
 urlpatterns = [
-    path("", home, name="home"),
-    path("health/", health, name="health"),
-    path("generate/", generate, name="generate"),
-    path("results/<int:request_id>/", results, name="results"),
+    path("", views.home, name="home"),
+    path("health/", views.health, name="health"),
+    path("api/generations/", views.create_generation, name="create_generation"),
+    path("api/generations/<uuid:public_id>/", views.generation_status, name="generation_status"),
+    path("api/history/", views.history, name="generation_history"),
+    path("generate/", views.generate, name="generate"),
+    path("results/<int:request_id>/", views.results, name="results"),
 ]

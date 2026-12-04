@@ -2,11 +2,25 @@ from django.db import migrations, models
 import uuid
 
 
+def populate_public_ids(apps, schema_editor):
+    requests = apps.get_model("generator", "GenerationRequest").objects.using(schema_editor.connection.alias)
+    for record in requests.filter(public_id__isnull=True).iterator():
+        record.public_id = uuid.uuid4()
+        record.save(update_fields=["public_id"], using=schema_editor.connection.alias)
+
+
 class Migration(migrations.Migration):
     dependencies = [("generator", "0001_initial")]
 
     operations = [
+        # A single AddField with a unique default would reuse one UUID for existing rows.
         migrations.AddField(
+            model_name="generationrequest",
+            name="public_id",
+            field=models.UUIDField(editable=False, null=True),
+        ),
+        migrations.RunPython(populate_public_ids, migrations.RunPython.noop),
+        migrations.AlterField(
             model_name="generationrequest",
             name="public_id",
             field=models.UUIDField(default=uuid.uuid4, editable=False, unique=True),
