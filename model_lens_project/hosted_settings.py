@@ -15,6 +15,7 @@ LOGOUT_REDIRECT_URL = "login"
 MODELLENS_OWNER_SETUP_HASH = os.environ.get("MODELLENS_OWNER_SETUP_HASH", "")
 private_data = Path(os.environ["MODELLENS_DATA_DIR"])
 REPLICATE_TOKEN_FILE = private_data / "replicate.enc"
+DEEPSEEK_TOKEN_FILE = private_data / "deepseek.enc"
 if not DATABASE_URL:
     DATABASES["default"]["NAME"] = private_data / "modellens.sqlite3"
 

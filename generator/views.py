@@ -11,28 +11,43 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from .credentials import get_replicate_token
+from .credentials import get_provider_token
 from .forms import GenerationForm
 from .models import GeneratedImage, GenerationRequest, ModelGeneration
-from .providers import MODEL_CATALOG, ProviderError
+from .providers import MODEL_CATALOG
 from .services import (
     RETRYABLE_STATES,
     TERMINAL_STATES,
     generate_model_images,
     rate_limit_per_hour,
     refresh_generation,
-    refresh_request_status,
     serialize_generation,
     start_generation,
 )
 
 
 def home(request: HttpRequest) -> HttpResponse:
+    deepseek_configured = bool(get_provider_token("deepseek"))
     models = [
-        {"key": key, "name": model["name"], "description": model["description"], "category": model["category"]}
+        {
+            "key": key,
+            "name": model["name"],
+            "description": model["description"],
+            "category": model["category"],
+            "kind": model.get("kind", "image"),
+            "available": model.get("provider") != "deepseek" or deepseek_configured,
+        }
         for key, model in MODEL_CATALOG.items()
     ]
     return render(request, "generator/home.html", {"model_catalog": models})
+
+
+def _missing_provider(models: list[str]) -> str | None:
+    providers = dict.fromkeys(MODEL_CATALOG[key].get("provider", "replicate") for key in models)
+    for provider in providers:
+        if not get_provider_token(provider):
+            return "DeepSeek" if provider == "deepseek" else "Replicate"
+    return None
 
 
 @login_not_required
@@ -58,9 +73,6 @@ def _consume_generation_slot(request: HttpRequest) -> bool:
 
 @require_POST
 def create_generation(request: HttpRequest) -> JsonResponse:
-    if not get_replicate_token():
-        return JsonResponse({"error": "Image generation is not configured on this server."}, status=503)
-
     try:
         payload = json.loads(request.body)
     except RequestDataTooBig:
@@ -70,6 +82,9 @@ def create_generation(request: HttpRequest) -> JsonResponse:
     if not isinstance(payload, dict):
         return JsonResponse({"error": "Request body must be a JSON object."}, status=400)
 
+    kind = payload.get("kind", "image")
+    if kind not in ("image", "text"):
+        return JsonResponse({"error": "Choose an image or text comparison."}, status=400)
     prompt = payload.get("prompt")
     if not isinstance(prompt, str) or not 5 <= len(prompt.strip()) <= 2000:
         return JsonResponse({"error": "Prompt must contain between 5 and 2,000 characters."}, status=400)
@@ -78,26 +93,27 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Select between 1 and 4 models."}, status=400)
     if any(not isinstance(key, str) or key not in MODEL_CATALOG for key in selected_models):
         return JsonResponse({"error": "One or more selected models are invalid."}, status=400)
+    if any(MODEL_CATALOG[key].get("kind", "image") != kind for key in selected_models):
+        return JsonResponse({"error": "Choose models that match the comparison type."}, status=400)
     if len(set(selected_models)) != len(selected_models):
         return JsonResponse({"error": "Select each model only once."}, status=400)
+    missing_provider = _missing_provider(selected_models)
+    if missing_provider:
+        return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
 
     if not _consume_generation_slot(request):
         limit = rate_limit_per_hour()
         return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
 
     with transaction.atomic():
-        record = GenerationRequest.objects.create(prompt=prompt.strip(), selected_models=selected_models, image_count=1)
+        record = GenerationRequest.objects.create(
+            prompt=prompt.strip(), kind=kind, selected_models=selected_models, image_count=1,
+        )
         ModelGeneration.objects.bulk_create([
             ModelGeneration(request=record, model_key=key, model_name=MODEL_CATALOG[key]["name"])
             for key in selected_models
         ])
-    try:
-        start_generation(record)
-    except ProviderError as exc:
-        record.model_generations.filter(status="queued").update(status="failed", error=str(exc))
-        record.status = "failed"
-        record.save(update_fields=["status"])
-        return JsonResponse({"error": str(exc)}, status=502)
+    start_generation(record)
     return JsonResponse(serialize_generation(record), status=201)
 
 
@@ -107,28 +123,28 @@ def retry_model(request: HttpRequest, public_id: UUID, model_key: str) -> JsonRe
     record = item.request
     if record.status not in TERMINAL_STATES or item.status not in RETRYABLE_STATES or model_key not in MODEL_CATALOG:
         return JsonResponse({"error": "Only a failed or canceled model in a finished comparison can be retried."}, status=409)
-    if not get_replicate_token():
-        return JsonResponse({"error": "Image generation is not configured on this server."}, status=503)
+    missing_provider = _missing_provider([model_key])
+    if missing_provider:
+        return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
     if not _consume_generation_slot(request):
         limit = rate_limit_per_hour()
         return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
 
     claimed = record.model_generations.filter(pk=item.pk, status=item.status, updated_at=item.updated_at).update(
-        status="starting", prediction_id="", output_urls=[], error="", updated_at=timezone.now(),
+        status="queued", prediction_id="", output_urls=[], output_text="", error="",
+        retry_at=None, start_attempts=0, updated_at=timezone.now(),
     )
     if not claimed:
         return JsonResponse({"error": "This model has already been updated. Open the comparison again to see its status."}, status=409)
 
-    item.refresh_from_db()
-    refresh_request_status(record)
-    start_generation(record, [item])
+    start_generation(record)
     return JsonResponse(serialize_generation(record))
 
 
 @require_GET
 def generation_status(request: HttpRequest, public_id: UUID) -> JsonResponse:
     record = get_object_or_404(GenerationRequest, public_id=public_id)
-    if record.status not in ("succeeded", "failed"):
+    if record.status not in TERMINAL_STATES:
         refresh_generation(record)
     return JsonResponse(serialize_generation(record))
 

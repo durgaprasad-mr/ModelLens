@@ -1,5 +1,6 @@
 import json
 import re
+from datetime import timedelta
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,10 +11,13 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+from requests import Response
 
-from .credentials import get_replicate_token
+from .credentials import get_provider_token, get_replicate_token
 from .models import GenerationRequest, ModelGeneration
-from .providers import MODEL_CATALOG, ProviderError, ReplicateProvider
+from .providers import DeepSeekProvider, MODEL_CATALOG, ProviderError, ProviderRateLimited, ReplicateProvider
+from .services import POLL_COOLDOWN_KEY, START_COOLDOWN_KEY, START_SLOT_KEY
 
 
 class ReplicateProviderTests(TestCase):
@@ -40,13 +44,46 @@ class ReplicateProviderTests(TestCase):
     def test_official_catalog_models_use_model_endpoints(self, post):
         post.return_value.ok = True
         post.return_value.json.return_value = {"id": "prediction-123", "status": "starting"}
-        models = {key: model for key, model in MODEL_CATALOG.items() if "version" not in model}
+        models = {
+            key: model for key, model in MODEL_CATALOG.items()
+            if "version" not in model and model.get("provider", "replicate") == "replicate"
+        }
         self.assertTrue(models)
         for key, model in models.items():
             with self.subTest(model=key):
                 ReplicateProvider().create_prediction(key, "A cloudy mountain lake")
                 self.assertEqual(post.call_args.args[0], f"{ReplicateProvider.API_ROOT}/models/{model['id']}/predictions")
-                self.assertEqual(post.call_args.kwargs["json"], {"input": {"prompt": "A cloudy mountain lake"}})
+                inputs = {"prompt": "A cloudy mountain lake"}
+                if model.get("kind") == "text":
+                    inputs[model["token_limit"]] = 2048
+                self.assertEqual(post.call_args.kwargs["json"], {"input": inputs})
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.providers.requests.post")
+    def test_rate_limit_preserves_provider_wait(self, post):
+        response = Response()
+        response.status_code = 429
+        response.headers["Retry-After"] = "6"
+        response._content = b'{"detail":"Request was throttled. Your rate limit resets in ~30s."}'
+        post.return_value = response
+        with self.assertRaises(ProviderRateLimited) as error:
+            ReplicateProvider().create_prediction("flux-pro", "A quiet mountain lake")
+        self.assertEqual(error.exception.retry_after, 30)
+
+    @override_settings(DEEPSEEK_API_TOKEN="test-deepseek-token")
+    @patch("generator.providers.requests.post")
+    def test_deepseek_uses_chat_completions_and_returns_final_answer(self, post):
+        post.return_value.ok = True
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {
+            "id": "chat-test",
+            "choices": [{"message": {"content": "The answer", "reasoning_content": "Not part of the answer"}}],
+        }
+        result = DeepSeekProvider().create_prediction("deepseek-flash", "A prompt")
+        self.assertEqual(result["output_text"], "The answer")
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual(post.call_args.args[0], "https://api.deepseek.com/chat/completions")
+        self.assertEqual(post.call_args.kwargs["json"]["model"], "deepseek-flash")
 
     def test_normalize_rejects_non_https_output_urls(self):
         result = ReplicateProvider._normalize({
@@ -100,6 +137,92 @@ class GenerationApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 503)
+
+    @override_settings(REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="")
+    def test_rejects_mismatched_modes_and_identifies_the_missing_provider(self):
+        url = reverse("create_generation")
+        for kind, keys, status in (
+            ("image", ["claude-haiku"], 400),
+            ("text", ["flux-pro", "claude-haiku"], 400),
+            ("text", ["deepseek-flash"], 503),
+        ):
+            with self.subTest(kind=kind, keys=keys):
+                result = self.client.post(url, {"kind": kind, "prompt": "Explain the water cycle", "models": keys},
+                                          content_type="application/json")
+                self.assertEqual(result.status_code, status)
+        self.assertIn("DeepSeek", result.json()["error"])
+        self.assertFalse(GenerationRequest.objects.exists())
+
+    @override_settings(REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="test-deepseek-token")
+    @patch("generator.providers.requests.get")
+    @patch("generator.providers.requests.post")
+    def test_text_answer_is_saved_for_models_from_both_providers(self, post, get):
+        post.side_effect = [
+            self._provider_response({"id": "claude", "status": "processing"}),
+            self._provider_response({"id": "deepseek", "choices": [{"message": {"content": "DeepSeek answer"}}]}),
+        ]
+        get.return_value = self._provider_response({"id": "claude", "status": "succeeded", "output": ["One", " answer."]})
+        created = self.client.post(reverse("create_generation"), {
+            "kind": "text", "prompt": "Explain the water cycle", "models": ["claude-haiku", "deepseek-flash"],
+        }, content_type="application/json").json()
+        url = reverse("generation_status", args=[created["id"]])
+        self.client.get(url)
+        result = self.client.get(url).json()
+        self.assertEqual(result["kind"], "text")
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual([item["text"] for item in result["models"]], ["One answer.", "DeepSeek answer"])
+        self.assertEqual(self.client.get(reverse("generation_history")).json()["items"], [result])
+
+    @staticmethod
+    def _provider_response(payload):
+        response = Response()
+        response.status_code = 200
+        response._content = json.dumps(payload).encode()
+        return response
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.services.ReplicateProvider.get_prediction")
+    @patch("generator.services.ReplicateProvider.create_prediction")
+    def test_two_models_survive_start_and_status_throttling(self, create, poll):
+        image = "https://images.example/generated.png"
+        create.side_effect = [
+            ProviderRateLimited(30),
+            {"id": "original", "status": "processing", "output_urls": [], "error": ""},
+            {"id": "second", "status": "succeeded", "output_urls": [image], "error": ""},
+        ]
+        poll.side_effect = [
+            ProviderRateLimited(10),
+            {"id": "original", "status": "succeeded", "output_urls": [image], "error": ""},
+        ]
+        response = self.client.post(reverse("create_generation"), {
+            "prompt": "A quiet mountain lake", "models": ["flux-pro", "sdxl-lightning"],
+        }, content_type="application/json")
+        job = response.json()
+        url = reverse("generation_status", args=[job["id"]])
+        self.assertEqual([item["status"] for item in job["models"]], ["queued", "queued"])
+        self.assertIn("retry automatically", job["models"][0]["error"])
+        self.client.get(url)
+        create.assert_called_once()
+
+        models = ModelGeneration.objects.filter(request__public_id=job["id"])
+        models.filter(model_key="flux-pro").update(retry_at=timezone.now() - timedelta(seconds=1))
+        cache.delete_many([START_COOLDOWN_KEY, START_SLOT_KEY])
+        self.client.get(url)
+        cache.delete(START_SLOT_KEY)
+        self.client.get(url)
+        self.assertEqual(create.call_count, 3)
+
+        processing = self.client.get(url).json()
+        self.assertEqual(processing["models"][0]["status"], "processing")
+        self.assertEqual(models.get(model_key="flux-pro").prediction_id, "original")
+        self.client.get(url)
+        poll.assert_called_once_with("original", kind="image")
+        models.filter(model_key="flux-pro").update(retry_at=timezone.now() - timedelta(seconds=1))
+        cache.delete(POLL_COOLDOWN_KEY)
+        final = self.client.get(url).json()
+        self.assertEqual(final["status"], "succeeded")
+        self.assertEqual([item["images"] for item in final["models"]], [[image], [image]])
+        self.assertEqual(create.call_count, 3)
 
     def test_history_does_not_expose_provider_prediction_ids(self):
         record = GenerationRequest.objects.create(prompt="A mountain scene", selected_models=["flux-pro"])
@@ -162,11 +285,14 @@ class GenerationApiTests(TestCase):
         created = self.client.post(reverse("create_generation"), {"prompt": prompt, "models": ["sdxl-lightning", "flux-pro"]}, content_type="application/json")
         self.assertEqual(created.status_code, 201)
         job = created.json()
+        cache.delete(START_SLOT_KEY)
+        job = self.client.get(reverse("generation_status", args=[job["id"]])).json()
         self.assertTrue(job["models"][0]["can_retry"])
         self.assertFalse(job["models"][1]["can_retry"])
 
         create.reset_mock(side_effect=True)
         create.return_value = {"id": "retry-sdxl", "status": "starting", "output_urls": [], "error": ""}
+        cache.delete(START_SLOT_KEY)
         retry_url = reverse("retry_model", args=[job["id"], "sdxl-lightning"])
         retried = self.client.post(retry_url)
         self.assertEqual(retried.status_code, 200)
@@ -179,7 +305,7 @@ class GenerationApiTests(TestCase):
         finished = self.client.get(reverse("generation_status", args=[job["id"]])).json()
         self.assertEqual(finished["status"], "succeeded")
         self.assertEqual([model["images"] for model in finished["models"]], [poll.return_value["output_urls"], [flux_image]])
-        poll.assert_called_once_with("retry-sdxl")
+        poll.assert_called_once_with("retry-sdxl", kind="image")
         self.assertEqual(GenerationRequest.objects.count(), 1)
 
     @override_settings(REPLICATE_API_TOKEN="test-token")
@@ -189,7 +315,7 @@ class GenerationApiTests(TestCase):
         item = ModelGeneration.objects.create(request=record, model_key="flux-pro", model_name="FLUX", prediction_id="flux", status="starting")
         image = "https://images.example/flux.png"
 
-        def late_poll(prediction_id):
+        def late_poll(prediction_id, kind):
             ModelGeneration.objects.filter(pk=item.pk).update(status="succeeded", output_urls=[image])
             return {"id": prediction_id, "status": "processing", "output_urls": [], "error": ""}
 
@@ -206,6 +332,7 @@ class GenerationApiTests(TestCase):
     STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}},
     MODELLENS_OWNER_SETUP_HASH=sha256(b"one-time-test-code").hexdigest(),
     REPLICATE_API_TOKEN="",
+    DEEPSEEK_API_TOKEN="",
 )
 class HostedAccessTests(TestCase):
     def test_public_requests_are_blocked_except_for_health_and_login(self):
@@ -234,10 +361,16 @@ class HostedAccessTests(TestCase):
         with TemporaryDirectory() as data_dir:
             token_file = Path(data_dir) / "replicate.enc"
             token = "r8_" + "a" * 40
-            with self.settings(REPLICATE_TOKEN_FILE=token_file):
+            deepseek_file = Path(data_dir) / "deepseek.enc"
+            deepseek_token = "sk-" + "b" * 32
+            with self.settings(REPLICATE_TOKEN_FILE=token_file, DEEPSEEK_TOKEN_FILE=deepseek_file):
                 self.assertRedirects(self.client.post(provider, {"token": token}), provider)
                 self.assertEqual(get_replicate_token(), token)
                 self.assertNotIn(token.encode(), token_file.read_bytes())
                 self.assertNotContains(self.client.get(provider), token)
+                self.assertRedirects(self.client.post(provider, {"provider": "deepseek", "deepseek-token": deepseek_token}), provider)
+                self.assertEqual(get_provider_token("deepseek"), deepseek_token)
+                self.assertNotIn(deepseek_token.encode(), deepseek_file.read_bytes())
+                self.assertNotContains(self.client.get(provider), deepseek_token)
                 self.client.post(reverse("logout"))
                 self.assertEqual(self.client.get(provider).status_code, 302)
