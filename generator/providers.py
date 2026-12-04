@@ -16,6 +16,10 @@ class ProviderError(Exception):
     """A safe, user-displayable provider failure."""
 
 
+class ProviderRequestRejected(ProviderError):
+    """A provider response that requires a change before another attempt."""
+
+
 class ProviderRateLimited(ProviderError):
     def __init__(self, retry_after: int, provider: str = "Replicate"):
         self.retry_after = retry_after
@@ -163,13 +167,13 @@ class ReplicateProvider:
     API_URL = f"{API_ROOT}/predictions"
 
     def __init__(self, token: str | None = None, timeout: int = 25):
-        self.token = token or get_replicate_token()
+        self.token = get_replicate_token() if token is None else token
         self.timeout = timeout
 
     def _headers(self) -> dict[str, str]:
         if not self.token:
-            raise ProviderError("Replicate is not configured. Add a Replicate API key to run comparisons.")
-        return {"Authorization": f"Token {self.token}", "Content-Type": "application/json"}
+            raise ProviderRequestRejected("Add a Replicate API key in Provider settings to run comparisons.")
+        return {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}
 
     def create_prediction(self, model_key: str, prompt: str) -> dict[str, Any]:
         model = MODEL_CATALOG[model_key]
@@ -226,9 +230,11 @@ class ReplicateProvider:
         if response.status_code == 429:
             raise ProviderRateLimited(cls._retry_delay(response))
         if response.status_code in (401, 403):
-            raise ProviderError("Replicate rejected the server's API key.")
+            raise ProviderRequestRejected("Replicate rejected the API key or its permissions. Check the key in Provider settings.")
         if response.status_code == 402:
-            raise ProviderError("Replicate requires credits or billing to run this model.")
+            raise ProviderRequestRejected("Replicate requires credits or billing to run this model. Check your Replicate account.")
+        if response.status_code in (404, 410):
+            raise ProviderRequestRejected("Replicate could not find this model or prediction. Try another model or retry this run.")
         raise ProviderError(f"Replicate could not process this request (HTTP {response.status_code}).")
 
     @staticmethod
@@ -291,14 +297,16 @@ class ReplicateProvider:
 class DeepSeekProvider:
     API_URL = "https://api.deepseek.com/chat/completions"
 
+    def __init__(self, token: str | None = None):
+        self.token = get_provider_token("deepseek") if token is None else token
+
     def create_prediction(self, model_key: str, prompt: str) -> dict[str, Any]:
-        token = get_provider_token("deepseek")
-        if not token:
+        if not self.token:
             raise ProviderError("Add a DeepSeek API key in Provider settings to run this model.")
         try:
             response = requests.post(
                 self.API_URL,
-                headers={"Authorization": f"Bearer {token}"},
+                headers={"Authorization": f"Bearer {self.token}"},
                 json={
                     "model": MODEL_CATALOG[model_key]["id"],
                     "messages": [{"role": "user", "content": prompt}],

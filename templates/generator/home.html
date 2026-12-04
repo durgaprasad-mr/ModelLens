@@ -12,30 +12,53 @@
   <header class="topbar">
     <a class="wordmark" href="{% url 'home' %}" aria-label="ModelLens home"><span class="brand-mark">M</span> ModelLens</a>
     {% url 'provider_settings' as provider_settings_url %}
-    <nav><a href="#models">Models</a><a href="#history">Recent runs</a>{% if provider_settings_url %}<a href="{{ provider_settings_url }}">Provider settings</a>{% endif %}</nav>
+    <nav>
+      <a href="#models">Models</a>
+      {% if demo_examples %}
+        <a href="{% url 'login' %}">Sign in</a>
+      {% else %}
+        <a href="#history">Recent runs</a>
+        {% if provider_settings_url %}<a href="{{ provider_settings_url }}">Provider settings</a>{% endif %}
+      {% endif %}
+    </nav>
   </header>
   <main class="shell">
     <section class="intro">
       <h1>One prompt.<br><span>Different perspectives.</span></h1>
       <p class="intro-copy">Give image or text models the same prompt and compare their outputs side by side.</p>
+      {% if demo_examples %}
+        <div class="demo-actions">
+          <a class="primary-button" href="#workbench">Try the demo</a>
+          <a class="quiet-button" href="{% url 'signup' %}">Create an account</a>
+        </div>
+        <p class="demo-note">Try sample comparisons without an account. For live runs, create an account and connect your own provider key.</p>
+      {% elif provider_settings_url and not replicate_configured %}
+        <p class="demo-note"><a class="settings-link" href="{{ provider_settings_url }}">Add a Replicate API key</a> to run image models and most text models.</p>
+      {% endif %}
     </section>
 
-    <section class="workspace" aria-labelledby="prompt-title">
+    <section id="workbench" class="workspace" aria-labelledby="prompt-title">
       <form id="generation-form">
-        {% csrf_token %}
+        {% if not demo_examples %}{% csrf_token %}{% endif %}
         <fieldset class="comparison-modes">
           <legend class="sr-only">Comparison type</legend>
           <label><input type="radio" name="kind" value="image" checked><span>Image</span></label>
           <label><input type="radio" name="kind" value="text"><span>Text</span></label>
         </fieldset>
-        <div class="section-heading"><h2 id="prompt-title">Describe your image</h2><span class="hint">5–2,000 characters</span></div>
-        <div class="experiment-picker">
-          <label for="prompt-experiment">Prompt experiment</label>
-          <select id="prompt-experiment" aria-describedby="experiment-goal"></select>
-          <p id="experiment-goal" class="experiment-goal" hidden></p>
+        <div class="section-heading">
+          <h2 id="prompt-title">{% if demo_examples %}Sample image prompt{% else %}Describe your image{% endif %}</h2>
+          {% if not demo_examples %}<span class="hint">5–2,000 characters</span>{% endif %}
         </div>
         <label id="prompt-label" class="sr-only" for="prompt-input">Image prompt</label>
-        <textarea id="prompt-input" maxlength="2000" minlength="5" placeholder="A quiet alpine observatory beneath a sky full of aurora, editorial photography, intricate detail…" required></textarea>
+        <textarea id="prompt-input" maxlength="2000" minlength="5" placeholder="A quiet alpine observatory beneath a sky full of aurora, editorial photography, intricate detail…" required{% if demo_examples %} readonly{% endif %}>{% if demo_examples %}{{ demo_examples.image.prompt }}{% endif %}</textarea>
+        <details class="experiment-picker"{% if demo_examples %} hidden{% endif %}>
+          <summary>Prompt examples</summary>
+          <div>
+            <label for="prompt-experiment">Choose a prompt example</label>
+            <select id="prompt-experiment" aria-describedby="experiment-goal"></select>
+            <p id="experiment-goal" class="experiment-goal" hidden></p>
+          </div>
+        </details>
         <label class="blind-control"><input type="checkbox" id="blind-comparison"> Hide model names until I reveal them</label>
         <div id="models" class="model-section">
           <div class="section-heading"><h2 id="model-title">Choose models to compare</h2><span id="model-selection" class="hint" role="status"></span></div>
@@ -45,11 +68,20 @@
               <label class="sr-only" for="model-search">Search models</label>
               <input id="model-search" class="model-search" type="search" placeholder="Search by model or provider" autocomplete="off">
               <div id="model-grid" class="model-list" role="group" aria-labelledby="model-title"></div>
-              <p id="deepseek-setup" class="model-setup" hidden>{% if provider_settings_url %}<a class="settings-link" href="{{ provider_settings_url }}#deepseek-title">Add a DeepSeek key in Provider settings ↗</a>{% else %}Set DEEPSEEK_API_TOKEN to enable DeepSeek.{% endif %}</p>
+              {% if not demo_examples %}
+                <p id="deepseek-setup" class="model-setup" hidden>{% if provider_settings_url %}<a class="settings-link" href="{{ provider_settings_url }}#deepseek-title">Add a DeepSeek key in Provider settings ↗</a>{% else %}Set DEEPSEEK_API_TOKEN to enable DeepSeek.{% endif %}</p>
+              {% endif %}
             </div>
           </details>
         </div>
-        <div class="prompt-footer"><span id="prompt-count">0 / 2,000</span><button id="generate-button" class="primary-button" type="submit">Generate comparison <span aria-hidden="true">↗</span></button></div>
+        <div class="prompt-footer">
+          {% if demo_examples %}
+            <button id="generate-button" class="primary-button" type="submit">Run sample comparison <span aria-hidden="true">↗</span></button>
+          {% else %}
+            <span id="prompt-count">0 / 2,000</span><button id="generate-button" class="primary-button" type="submit">Generate comparison <span aria-hidden="true">↗</span></button>
+          {% endif %}
+        </div>
+        {% if not demo_examples %}<p id="submission-error" class="submission-error" role="alert" hidden></p>{% endif %}
       </form>
     </section>
 
@@ -61,18 +93,27 @@
           <span id="overall-status" class="status-pill">Starting</span>
         </div>
       </div>
+      {% if demo_examples %}
+        <p class="demo-note">
+          The demo uses illustrative samples.
+          <span id="image-sample-credit">Photos from NASA's <a class="settings-link" href="https://science.nasa.gov/resource/harrison-jack-schmitt-busy-on-the-moon-apollo-17/">Apollo 17 archive</a> and <a class="settings-link" href="https://www.nasa.gov/image-article/driving-moon/">Driving on the Moon</a>.</span>
+        </p>
+      {% endif %}
       <p id="run-prompt" class="run-prompt"></p>
       <div id="result-grid" class="result-grid"></div>
     </section>
 
+    {% if not demo_examples %}
     <section id="history" class="history-section">
       <div class="section-heading"><h2>Recent comparisons</h2><button id="refresh-history" class="quiet-button" type="button">Refresh history</button></div>
       <div id="history-list" class="history-list"><p class="hint">Loading saved runs…</p></div>
     </section>
     <p class="disclaimer">Prompts go to the providers for your selected models. Runs may incur costs on the configured accounts.</p>
+    {% endif %}
   </main>
   {% include "generator/footer.html" %}
   {{ model_catalog|json_script:"model-catalog" }}
+  {% if demo_examples %}{{ demo_examples|json_script:"demo-examples" }}{% endif %}
   <script src="{% static 'generator/app.js' %}" defer></script>
 </body>
 </html>

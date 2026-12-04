@@ -2,6 +2,7 @@ import json
 import time
 from uuid import UUID
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.core.exceptions import RequestDataTooBig
@@ -9,9 +10,11 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_safe
 
-from .credentials import get_provider_token
+from .credentials import account_scope, get_provider_token
+from .demo import sample_comparisons
 from .forms import GenerationForm
 from .models import GeneratedImage, GenerationRequest, ModelGeneration
 from .providers import MODEL_CATALOG
@@ -26,8 +29,11 @@ from .services import (
 )
 
 
-def home(request: HttpRequest) -> HttpResponse:
-    deepseek_configured = bool(get_provider_token("deepseek"))
+def _render_home(request: HttpRequest, **context) -> HttpResponse:
+    demo = sample_comparisons() if settings.MODELLENS_PUBLIC_ACCESS and not request.user.is_authenticated else None
+    account_id = None if demo else account_scope(request.user)
+    deepseek_configured = not demo and bool(get_provider_token("deepseek", account_id))
+    replicate_configured = not demo and bool(get_provider_token("replicate", account_id))
     models = [
         {
             "key": key,
@@ -35,17 +41,31 @@ def home(request: HttpRequest) -> HttpResponse:
             "description": model["description"],
             "category": model["category"],
             "kind": model.get("kind", "image"),
-            "available": model.get("provider") != "deepseek" or deepseek_configured,
+            "available": key in demo[model.get("kind", "image")]["outputs"] if demo else (
+                model.get("provider") != "deepseek" or deepseek_configured
+            ),
         }
         for key, model in MODEL_CATALOG.items()
     ]
-    return render(request, "generator/home.html", {"model_catalog": models})
+    return render(request, "generator/home.html", {
+        "model_catalog": models,
+        "demo_examples": demo,
+        "replicate_configured": replicate_configured,
+        **context,
+    })
 
 
-def _missing_provider(models: list[str]) -> str | None:
+@login_not_required
+@never_cache
+@require_safe
+def home(request: HttpRequest) -> HttpResponse:
+    return _render_home(request)
+
+
+def _missing_provider(models: list[str], account_id: int | None) -> str | None:
     providers = dict.fromkeys(MODEL_CATALOG[key].get("provider", "replicate") for key in models)
     for provider in providers:
-        if not get_provider_token(provider):
+        if not get_provider_token(provider, account_id):
             return "DeepSeek" if provider == "deepseek" else "Replicate"
     return None
 
@@ -61,10 +81,10 @@ def terms(request: HttpRequest) -> HttpResponse:
     return render(request, "generator/terms.html")
 
 
-def _consume_generation_slot(request: HttpRequest) -> bool:
-    client_ip = request.META.get("REMOTE_ADDR", "unknown")
+def _consume_generation_slot(request: HttpRequest, account_id: int | None) -> bool:
+    actor = f"account-{account_id}" if account_id is not None else request.META.get("REMOTE_ADDR", "unknown")
     hour = int(time.time() // 3600)
-    key = f"modellens:generation-rate:{client_ip}:{hour}"
+    key = f"modellens:generation-rate:{actor}:{hour}"
     if cache.add(key, 1, timeout=3700):
         return True
     try:
@@ -77,8 +97,10 @@ def _consume_generation_slot(request: HttpRequest) -> bool:
     return count <= rate_limit_per_hour()
 
 
+@never_cache
 @require_POST
 def create_generation(request: HttpRequest) -> JsonResponse:
+    account_id = account_scope(request.user)
     try:
         payload = json.loads(request.body)
     except RequestDataTooBig:
@@ -103,17 +125,17 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Choose models that match the comparison type."}, status=400)
     if len(set(selected_models)) != len(selected_models):
         return JsonResponse({"error": "Select each model only once."}, status=400)
-    missing_provider = _missing_provider(selected_models)
+    missing_provider = _missing_provider(selected_models, account_id)
     if missing_provider:
         return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
 
-    if not _consume_generation_slot(request):
+    if not _consume_generation_slot(request, account_id):
         limit = rate_limit_per_hour()
         return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
 
     with transaction.atomic():
         record = GenerationRequest.objects.create(
-            prompt=prompt.strip(), kind=kind, selected_models=selected_models, image_count=1,
+            account_id=account_id, prompt=prompt.strip(), kind=kind, selected_models=selected_models, image_count=1,
         )
         ModelGeneration.objects.bulk_create([
             ModelGeneration(request=record, model_key=key, model_name=MODEL_CATALOG[key]["name"])
@@ -123,16 +145,23 @@ def create_generation(request: HttpRequest) -> JsonResponse:
     return JsonResponse(serialize_generation(record), status=201)
 
 
+@never_cache
 @require_POST
 def retry_model(request: HttpRequest, public_id: UUID, model_key: str) -> JsonResponse:
-    item = get_object_or_404(ModelGeneration.objects.select_related("request"), request__public_id=public_id, model_key=model_key)
+    account_id = account_scope(request.user)
+    item = get_object_or_404(
+        ModelGeneration.objects.select_related("request"),
+        request__public_id=public_id,
+        request__account_id=account_id,
+        model_key=model_key,
+    )
     record = item.request
     if record.status not in TERMINAL_STATES or item.status not in RETRYABLE_STATES or model_key not in MODEL_CATALOG:
         return JsonResponse({"error": "Only a failed or canceled model in a finished comparison can be retried."}, status=409)
-    missing_provider = _missing_provider([model_key])
+    missing_provider = _missing_provider([model_key], account_id)
     if missing_provider:
         return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
-    if not _consume_generation_slot(request):
+    if not _consume_generation_slot(request, account_id):
         limit = rate_limit_per_hour()
         return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
 
@@ -147,39 +176,46 @@ def retry_model(request: HttpRequest, public_id: UUID, model_key: str) -> JsonRe
     return JsonResponse(serialize_generation(record))
 
 
+@never_cache
 @require_GET
 def generation_status(request: HttpRequest, public_id: UUID) -> JsonResponse:
-    record = get_object_or_404(GenerationRequest, public_id=public_id)
+    record = get_object_or_404(GenerationRequest, public_id=public_id, account_id=account_scope(request.user))
     if record.status not in TERMINAL_STATES:
         refresh_generation(record)
     return JsonResponse(serialize_generation(record))
 
 
+@never_cache
 @require_GET
 def history(request: HttpRequest) -> JsonResponse:
-    records = GenerationRequest.objects.order_by("-created_at", "-id").prefetch_related("model_generations")[:20]
+    records = GenerationRequest.objects.filter(account_id=account_scope(request.user)).order_by(
+        "-created_at", "-id",
+    ).prefetch_related("model_generations")[:20]
     return JsonResponse({"items": [serialize_generation(record) for record in records]})
 
 
+@never_cache
+@require_POST
 def generate(request: HttpRequest) -> HttpResponse:
-    if request.method != "POST":
-        return HttpResponse(status=405)
-
+    account_id = account_scope(request.user)
     form = GenerationForm(request.POST)
     if not form.is_valid():
-        return render(request, "generator/home.html", {"form": form, "errors": form.errors})
+        return _render_home(request, form=form, errors=form.errors)
 
     prompt = form.cleaned_data["prompt"]
     selected_models = form.cleaned_data["selected_models"] or ["sdxl-lightning", "flux-pro"]
     image_count = form.cleaned_data["image_count"]
+    if not _consume_generation_slot(request, account_id):
+        return HttpResponse("Rate limit reached. Try again later.", status=429)
 
     request_record = GenerationRequest.objects.create(
+        account_id=account_id,
         prompt=prompt,
         selected_models=selected_models,
         image_count=image_count,
     )
 
-    generated = generate_model_images(prompt, selected_models, image_count)
+    generated = generate_model_images(prompt, selected_models, image_count, account_id=account_id)
     for item in generated:
         GeneratedImage.objects.create(
             request=request_record,
@@ -192,7 +228,9 @@ def generate(request: HttpRequest) -> HttpResponse:
     return render(request, "generator/results.html", {"record": request_record, "images": images})
 
 
+@never_cache
+@require_safe
 def results(request: HttpRequest, request_id: int) -> HttpResponse:
-    record = get_object_or_404(GenerationRequest, pk=request_id)
+    record = get_object_or_404(GenerationRequest, pk=request_id, account_id=account_scope(request.user))
     images = record.images.all().order_by("model_name", "created_at")
     return render(request, "generator/results.html", {"record": record, "images": images})

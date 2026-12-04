@@ -5,14 +5,16 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_not_required, login_required
-from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.forms import SetPasswordForm, UserCreationForm
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
-from .credentials import get_provider_token, save_provider_token
+from .credentials import account_scope, get_provider_token, save_provider_token
 
 
 class OwnerSetupForm(SetPasswordForm):
@@ -51,6 +53,53 @@ class DeepSeekForm(forms.Form):
     )
 
 
+class SignupForm(UserCreationForm):
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        if username.casefold() == "owner":
+            raise forms.ValidationError("Choose a different username.")
+        return super().clean_username()
+
+
+@login_not_required
+@never_cache
+@sensitive_post_parameters()
+@require_http_methods(["GET", "POST"])
+def signup(request):
+    if not settings.MODELLENS_PUBLIC_ACCESS:
+        raise Http404
+    if request.user.is_authenticated:
+        return redirect("home")
+    form = SignupForm(request.POST if request.method == "POST" else None)
+    status = 200
+    if request.method == "POST":
+        key = "modellens:signup:" + request.META.get("REMOTE_ADDR", "unknown")
+        cache.add(key, 0, timeout=600)
+        try:
+            attempts = cache.incr(key)
+        except ValueError:
+            cache.add(key, 1, timeout=600)
+            attempts = 1
+        if attempts > 25:
+            form.add_error(None, "Too many signup attempts. Please try again in a few minutes.")
+            status = 429
+        elif form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save()
+            except IntegrityError:
+                form.add_error("username", "Choose a different username.")
+            else:
+                login(request, user)
+                return redirect("provider_settings")
+    return render(request, "generator/account.html", {
+        "title": "Create a ModelLens account",
+        "button": "Create account",
+        "form": form,
+        "signup_page": True,
+    }, status=status)
+
+
 @login_not_required
 @never_cache
 @sensitive_post_parameters()
@@ -81,21 +130,22 @@ def setup_owner(request):
 @sensitive_post_parameters()
 @require_http_methods(["GET", "POST"])
 def provider_settings(request):
+    account_id = account_scope(request.user)
     provider_forms = []
     for provider, label, form_class in (
         ("replicate", "Replicate", ReplicateForm),
         ("deepseek", "DeepSeek", DeepSeekForm),
     ):
         submitted = request.method == "POST" and request.POST.get("provider", "replicate") == provider
-        configured_by_host = bool(getattr(settings, f"{provider.upper()}_API_TOKEN"))
+        configured_by_host = account_id is None and bool(getattr(settings, f"{provider.upper()}_API_TOKEN"))
         # Keep the existing Replicate field name available to older forms.
         prefix = "deepseek" if provider == "deepseek" else None
         form = None if configured_by_host else form_class(request.POST if submitted else None, prefix=prefix)
         if submitted and form is not None and form.is_valid():
-            save_provider_token(provider, form.cleaned_data["token"])
+            save_provider_token(provider, form.cleaned_data["token"], account_id)
             return redirect("provider_settings")
         provider_forms.append({
-            "key": provider, "name": label, "form": form, "configured": bool(get_provider_token(provider)),
+            "key": provider, "name": label, "form": form, "configured": bool(get_provider_token(provider, account_id)),
         })
     return render(request, "generator/account.html", {
         "title": "Provider settings",

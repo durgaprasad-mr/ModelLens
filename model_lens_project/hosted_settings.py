@@ -10,8 +10,9 @@ auth_position = MIDDLEWARE.index(AUTH_MIDDLEWARE) + 1
 MIDDLEWARE = MIDDLEWARE[:auth_position] + ["django.contrib.auth.middleware.LoginRequiredMiddleware"] + MIDDLEWARE[auth_position:]
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "login"
+LOGOUT_REDIRECT_URL = "home"
 
+MODELLENS_PUBLIC_ACCESS = True
 MODELLENS_OWNER_SETUP_HASH = os.environ.get("MODELLENS_OWNER_SETUP_HASH", "")
 private_data = Path(os.environ["MODELLENS_DATA_DIR"])
 REPLICATE_TOKEN_FILE = private_data / "replicate.enc"

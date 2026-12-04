@@ -1,5 +1,6 @@
 (() => {
   const models = JSON.parse(document.getElementById('model-catalog').textContent);
+  const demoExamples = JSON.parse(document.getElementById('demo-examples')?.textContent || 'null');
   const selections = {
     image: new Set(['sdxl-lightning', 'flux-pro']),
     text: new Set(['gpt-5-mini', 'claude-haiku']),
@@ -70,6 +71,7 @@
   const revealModels = document.getElementById('reveal-models');
   const form = document.getElementById('generation-form');
   const generateButton = document.getElementById('generate-button');
+  const submissionError = document.getElementById('submission-error');
   const comparison = document.getElementById('comparison');
   const resultGrid = document.getElementById('result-grid');
   const historyList = document.getElementById('history-list');
@@ -77,6 +79,7 @@
   const revealed = new Set();
   let kind = 'image';
   let activeComparison;
+  let sampleRuns = 0;
 
   function renderSelectionCount() {
     const selected = selections[kind];
@@ -102,7 +105,8 @@
       checkbox.setAttribute('aria-label', model.name);
       const copy = document.createElement('span');
       copy.className = 'model-option-copy';
-      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(model.category)} · ${escapeHtml(model.available ? model.description : 'API key required')}</span>`;
+      const description = model.available ? model.description : (demoExamples ? 'Available in live comparisons' : 'API key required');
+      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(model.category)} · ${escapeHtml(description)}</span>`;
       row.append(checkbox, copy);
       checkbox.addEventListener('change', () => {
         if (!checkbox.checked) selected.delete(model.key);
@@ -115,7 +119,7 @@
       });
       return row;
     }));
-    deepseekSetup.hidden = !matches.some(model => !model.available);
+    if (deepseekSetup) deepseekSetup.hidden = !matches.some(model => !model.available);
     if (!matches.length) {
       const empty = document.createElement('p');
       empty.className = 'hint';
@@ -126,10 +130,10 @@
 
   function renderMode() {
     const { title, placeholder } = modeDetails[kind];
-    document.getElementById('prompt-title').textContent = title;
+    document.getElementById('prompt-title').textContent = demoExamples ? `Sample ${kind} prompt` : title;
     document.getElementById('prompt-label').textContent = kind === 'image' ? 'Image prompt' : 'Text prompt';
     prompt.placeholder = placeholder;
-    prompt.value = drafts[kind].prompt;
+    prompt.value = demoExamples ? demoExamples[kind].prompt : drafts[kind].prompt;
     promptExperiment.replaceChildren(new Option('Choose an experiment', ''), ...Object.entries(experiments[kind])
       .map(([key, experiment]) => new Option(experiment.label, key)));
     promptExperiment.value = drafts[kind].experiment;
@@ -174,7 +178,14 @@
     revealModels.hidden = !blind;
     comparison.hidden = false;
     comparison.classList.toggle('text-comparison', data.kind === 'text');
-    renderStatus(document.getElementById('overall-status'), data);
+    const overallStatus = document.getElementById('overall-status');
+    if (data.demo) {
+      overallStatus.textContent = 'Sample results';
+      overallStatus.className = 'status-pill';
+      document.getElementById('image-sample-credit').hidden = data.kind !== 'image';
+    } else {
+      renderStatus(overallStatus, data);
+    }
     document.getElementById('run-prompt').textContent = data.prompt;
     resultGrid.replaceChildren(...orderModels(data, blind).map((model, index) => {
       const modelLabel = blind ? `Model ${String.fromCharCode(65 + index)}` : model.name;
@@ -185,8 +196,8 @@
       const title = document.createElement('h3');
       title.textContent = modelLabel;
       const status = document.createElement('span');
-      status.className = `status-pill ${model.status}`;
-      status.textContent = model.status;
+      status.className = data.demo ? 'status-pill' : `status-pill ${model.status}`;
+      status.textContent = data.demo ? 'Sample' : model.status;
       heading.append(title, status);
       card.append(heading);
       if (model.status === 'succeeded' && model.text) {
@@ -200,7 +211,7 @@
         model.images.forEach((url, index) => {
           const image = document.createElement('img');
           image.src = url;
-          image.alt = `${modelLabel} generated image ${index + 1}`;
+          image.alt = model.image_description || `${modelLabel} generated image ${index + 1}`;
           image.loading = 'lazy';
           image.addEventListener('click', () => openImage(url, image.alt));
           images.append(image);
@@ -270,8 +281,25 @@
     const text = prompt.value.trim();
     if (text.length < 5) return showToast('Add a prompt with at least 5 characters.');
     if (selected.size < 1) return showToast('Select at least one model.');
-    setGenerationBusy(true);
     modelPicker.open = false;
+    if (demoExamples) {
+      const example = demoExamples[kind];
+      renderResults({
+        id: `sample-${++sampleRuns}`,
+        demo: true,
+        kind,
+        prompt: example.prompt,
+        status: 'succeeded',
+        models: [...selected].map(key => ({
+          key, name: models.find(model => model.key === key).name, status: 'succeeded',
+          images: [], ...example.outputs[key],
+        })),
+      });
+      comparison.scrollIntoView({ block: 'start' });
+      return;
+    }
+    setGenerationBusy(true);
+    submissionError.hidden = true;
     generateButton.innerHTML = 'Starting models…';
     try {
       const response = await fetch('/api/generations/', {
@@ -285,7 +313,8 @@
       if (data.status === 'processing' || data.status === 'queued') await pollGeneration(data.id);
       await loadHistory();
     } catch (error) {
-      showToast(error.message || 'Could not start generation.');
+      submissionError.textContent = error.message || 'Could not start generation.';
+      submissionError.hidden = false;
     } finally {
       setGenerationBusy(false);
       generateButton.innerHTML = 'Generate comparison <span aria-hidden="true">↗</span>';
@@ -386,7 +415,8 @@
   }
 
   function renderPromptCount() {
-    document.getElementById('prompt-count').textContent = `${prompt.value.length.toLocaleString()} / 2,000`;
+    const count = document.getElementById('prompt-count');
+    if (count) count.textContent = `${prompt.value.length.toLocaleString()} / 2,000`;
   }
 
   promptExperiment.addEventListener('change', () => {
@@ -419,8 +449,10 @@
   });
   prompt.addEventListener('input', renderPromptCount);
   form.addEventListener('submit', submitGeneration);
-  document.getElementById('refresh-history').addEventListener('click', loadHistory);
   kind = form.querySelector('input[name="kind"]:checked').value;
   renderMode();
-  loadHistory();
+  if (!demoExamples) {
+    document.getElementById('refresh-history').addEventListener('click', loadHistory);
+    loadHistory();
+  }
 })();

@@ -1,5 +1,7 @@
-from django.db import models
 import uuid
+
+from django.conf import settings
+from django.db import models
 
 
 class GenerationRequest(models.Model):
@@ -12,6 +14,7 @@ class GenerationRequest(models.Model):
     ]
 
     prompt = models.TextField()
+    account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, editable=False)
     kind = models.CharField(max_length=5, choices=KIND_CHOICES, default="image")
     selected_models = models.JSONField(default=list, blank=True)
     image_count = models.PositiveIntegerField(default=3)
@@ -21,6 +24,15 @@ class GenerationRequest(models.Model):
 
     def __str__(self):
         return self.prompt[:80]
+
+
+class ProviderCredential(models.Model):
+    account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    provider = models.CharField(max_length=16)
+    encrypted_token = models.BinaryField(editable=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["account", "provider"], name="unique_account_provider_key")]
 
 
 class GeneratedImage(models.Model):
