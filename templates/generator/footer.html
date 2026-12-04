@@ -1,0 +1,12 @@
+<footer class="site-footer">
+  <nav aria-label="Project information">
+    <a href="https://github.com/durgaprasad-mr">GitHub profile</a>
+    <a href="https://github.com/durgaprasad-mr/ModelLens">Source code</a>
+    {% if contact_email %}
+      <a href="mailto:{{ contact_email|urlencode:"@" }}">Email contact</a>
+    {% else %}
+      <a href="https://github.com/durgaprasad-mr/ModelLens/issues">Contact via GitHub</a>
+    {% endif %}
+    <a href="{% url 'terms' %}">Terms and Conditions</a>
+  </nav>
+</footer>

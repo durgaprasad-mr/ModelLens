@@ -335,6 +335,18 @@ class GenerationApiTests(TestCase):
     DEEPSEEK_API_TOKEN="",
 )
 class HostedAccessTests(TestCase):
+    @override_settings(MODELLENS_CONTACT_EMAIL="contact+modellens@example.com")
+    def test_visitors_can_read_terms_and_find_project_links_before_signing_in(self):
+        for route in ("login", "terms"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                self.assertContains(response, "https://github.com/durgaprasad-mr")
+                self.assertContains(response, "https://github.com/durgaprasad-mr/ModelLens")
+                self.assertContains(response, 'href="mailto:contact%2Bmodellens@example.com"')
+                self.assertContains(response, 'href="/terms/"')
+        self.assertContains(self.client.get(reverse("terms")), "Prompts, history, and provider charges")
+        self.assertEqual(self.client.post(reverse("terms")).status_code, 405)
+
     def test_public_requests_are_blocked_except_for_health_and_login(self):
         for route in ("home", "generation_history", "create_generation", "provider_settings"):
             with self.subTest(route=route):
