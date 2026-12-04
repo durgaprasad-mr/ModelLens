@@ -1,11 +1,16 @@
 import json
 import re
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from .credentials import get_replicate_token
 from .models import GenerationRequest, ModelGeneration
 from .providers import MODEL_CATALOG, ProviderError, ReplicateProvider
 
@@ -126,3 +131,44 @@ class GenerationApiTests(TestCase):
         self.assertEqual(result["status"], "succeeded")
         self.assertEqual(result["models"][0]["images"], poll.return_value["output_urls"])
         self.assertEqual(self.client.get(reverse("generation_history")).json(), {"items": [result]})
+
+
+@override_settings(
+    ROOT_URLCONF="model_lens_project.hosted_urls",
+    LOGIN_URL="login",
+    MIDDLEWARE=[*settings.MIDDLEWARE, "django.contrib.auth.middleware.LoginRequiredMiddleware"],
+    STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}},
+    MODELLENS_OWNER_SETUP_HASH=sha256(b"one-time-test-code").hexdigest(),
+    REPLICATE_API_TOKEN="",
+)
+class HostedAccessTests(TestCase):
+    def test_public_requests_are_blocked_except_for_health_and_login(self):
+        for route in ("home", "generation_history", "create_generation", "provider_settings"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(response.url.startswith(reverse("login")))
+        self.assertEqual(self.client.get(reverse("health")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+
+    def test_one_time_owner_setup_and_private_provider_key(self):
+        setup = reverse("setup_owner")
+        provider = reverse("provider_settings")
+        credentials = {"new_password1": "tree-candle-fog-fence-12", "new_password2": "tree-candle-fog-fence-12"}
+        self.assertEqual(self.client.post(setup, {**credentials, "setup_code": "wrong"}).status_code, 200)
+        self.assertRedirects(
+            self.client.post(setup, {**credentials, "setup_code": "one-time-test-code"}),
+            provider, fetch_redirect_response=False,
+        )
+        self.assertRedirects(self.client.get(setup), reverse("login"), fetch_redirect_response=False)
+
+        with TemporaryDirectory() as data_dir:
+            token_file = Path(data_dir) / "replicate.enc"
+            token = "r8_" + "a" * 40
+            with self.settings(REPLICATE_TOKEN_FILE=token_file):
+                self.assertRedirects(self.client.post(provider, {"token": token}), provider)
+                self.assertEqual(get_replicate_token(), token)
+                self.assertNotIn(token.encode(), token_file.read_bytes())
+                self.assertNotContains(self.client.get(provider), token)
+                self.client.post(reverse("logout"))
+                self.assertEqual(self.client.get(provider).status_code, 302)
