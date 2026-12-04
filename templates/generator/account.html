@@ -6,61 +6,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }}</title>
   <link rel="stylesheet" href="{% static 'generator/app.css' %}">
-  <style>
-    .account-page { max-width: 32rem; margin: 4rem auto; padding: 0 1rem; }
-    .account-page h1 { font-size: 2rem; line-height: 1.2; letter-spacing: normal; }
-    .account-page form { margin: 1.25rem 0; }
-    .account-page input:not([type="hidden"]) { display: block; width: 100%; padding: .85rem; margin: .3rem 0 .8rem; font: inherit; }
-    .account-page .helptext { display: block; font-size: .9rem; margin-bottom: .75rem; }
-  </style>
 </head>
 <body>
-  <main class="account-page">
-    <h1>{{ title }}</h1>
-    {% if login_page %}<p>Sign in to run live comparisons and view your history.</p>{% endif %}
-    {% if signup_page %}<p>Create a username and password. You can then add your own provider API keys to run live comparisons.</p>{% endif %}
-    {% if provider_forms %}<p>Live comparisons can incur charges on the provider accounts connected here.</p>{% endif %}
-    {% for provider in provider_forms %}
-      <section aria-labelledby="{{ provider.key }}-title">
-        <h2 id="{{ provider.key }}-title">{{ provider.name }}</h2>
-        {% if provider.configured %}<p role="status">A {{ provider.name }} key is configured.</p>{% endif %}
-        {% if provider.key == "deepseek" and not provider.configured %}
-          <p>Add a key to compare DeepSeek with other text models. <a class="settings-link" href="https://platform.deepseek.com/api_keys" rel="noreferrer">Create a DeepSeek API key ↗</a></p>
-        {% elif provider.key == "replicate" and not provider.configured %}
-          <p>Add a key to run image models and most text models. <a class="settings-link" href="https://replicate.com/account/api-tokens" rel="noreferrer">Create a Replicate API key ↗</a></p>
-        {% endif %}
-        {% if provider.form %}
-          <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="provider" value="{{ provider.key }}">
-            {{ provider.form.as_div }}
-            <button type="submit" class="primary-button">Save {{ provider.name }} key</button>
-          </form>
-        {% endif %}
-      </section>
-    {% endfor %}
-    {% if form %}
-      <form method="post">
-        {% csrf_token %}
-        {{ form.as_div }}
-        {% if signup_page %}<p>By creating an account, you agree to the <a class="settings-link" href="{% url 'terms' %}">Terms and Conditions</a>.</p>{% endif %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <button type="submit" class="primary-button">{{ button }}</button>
-      </form>
-    {% endif %}
-    {% if login_page %}
-      <p><a class="settings-link" href="{% url 'signup' %}">Create an account</a> · <a class="settings-link" href="{% url 'home' %}">Try the public demo</a></p>
-    {% elif signup_page %}
-      <p><a class="settings-link" href="{% url 'login' %}">Sign in</a> · <a class="settings-link" href="{% url 'home' %}">Try the public demo</a></p>
-    {% endif %}
-    {% if request.user.is_authenticated %}
-      <a href="{% url 'home' %}">Open ModelLens</a>
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="quiet-button">Sign out</button>
-      </form>
-    {% endif %}
-  </main>
-  {% include "generator/footer.html" %}
+  <div class="app-frame account-frame">
+    <header class="document-header">{% include "generator/brand.html" %}</header>
+    <main class="panel document-page account-page">
+      <h1>{{ title }}</h1>
+      {% if login_page %}<p>Sign in to run live comparisons and view your history.</p>{% endif %}
+      {% if signup_page %}<p>Create a username and password. You can then add your own provider API keys to run live comparisons.</p>{% endif %}
+      {% if provider_forms %}<p>Live comparisons can incur charges on the provider accounts connected here.</p>{% endif %}
+      {% for provider in provider_forms %}
+        <section aria-labelledby="{{ provider.key }}-title">
+          <h2 id="{{ provider.key }}-title">{{ provider.name }}</h2>
+          {% if provider.configured %}<p role="status">A {{ provider.name }} key is configured.</p>{% endif %}
+          {% if provider.key == "deepseek" and not provider.configured %}
+            <p>Add a key to compare DeepSeek with other text models. <a class="settings-link" href="https://platform.deepseek.com/api_keys" rel="noreferrer">Create a DeepSeek API key ↗</a></p>
+          {% elif provider.key == "replicate" and not provider.configured %}
+            <p>Add a key to run image models and most text models. <a class="settings-link" href="https://replicate.com/account/api-tokens" rel="noreferrer">Create a Replicate API key ↗</a></p>
+          {% endif %}
+          {% if provider.form %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="provider" value="{{ provider.key }}">
+              {{ provider.form.as_div }}
+              <button type="submit" class="primary-button">Save {{ provider.name }} key</button>
+            </form>
+          {% endif %}
+        </section>
+      {% endfor %}
+      {% if form %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_div }}
+          {% if signup_page %}<p>By creating an account, you agree to the <a class="settings-link" href="{% url 'terms' %}">Terms and Conditions</a>.</p>{% endif %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button type="submit" class="primary-button">{{ button }}</button>
+        </form>
+      {% endif %}
+      {% if login_page %}
+        <p><a class="settings-link" href="{% url 'signup' %}">Create an account</a> · <a class="settings-link" href="{% url 'home' %}">Try the public demo</a></p>
+      {% elif signup_page %}
+        <p><a class="settings-link" href="{% url 'login' %}">Sign in</a> · <a class="settings-link" href="{% url 'home' %}">Try the public demo</a></p>
+      {% endif %}
+      {% if request.user.is_authenticated %}
+        <a class="settings-link" href="{% url 'home' %}">Open ModelLens</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="quiet-button">Sign out</button>
+        </form>
+      {% endif %}
+    </main>
+    {% include "generator/footer.html" %}
+  </div>
 </body>
 </html>

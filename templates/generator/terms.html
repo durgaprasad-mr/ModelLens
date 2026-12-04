@@ -8,24 +8,26 @@
   <link rel="stylesheet" href="{% static 'generator/app.css' %}">
 </head>
 <body>
-  <main class="terms-page">
-    <a class="wordmark" href="{% url 'home' %}" aria-label="ModelLens home"><span class="brand-mark">M</span> ModelLens</a>
-    <h1>Terms and Conditions</h1>
-    <p>These terms apply to the hosted ModelLens service. By using the service, you agree to these terms.</p>
+  <div class="app-frame document-frame">
+    <header class="document-header">{% include "generator/brand.html" %}</header>
+    <main class="panel document-page terms-page">
+      <h1>Terms and Conditions</h1>
+      <p>These terms apply to the hosted ModelLens service. By using the service, you agree to these terms.</p>
 
-    <h2>Account access</h2>
-    <p>Anyone can try the public demo with sample outputs. Live comparisons require an account and API keys for your selected providers. Keep your sign-in details and API keys private.</p>
+      <h2>Account access</h2>
+      <p>Anyone can try the public demo with sample outputs. Live comparisons require an account and API keys for your selected providers. Keep your sign-in details and API keys private.</p>
 
-    <h2>Prompts, history, and provider charges</h2>
-    <p>For live comparisons, ModelLens sends your prompt to the providers for the models you select. The service stores your API keys encrypted and saves prompts, model selections, text answers, image links, and run status in your account's comparison history.</p>
-    <p>Generation may incur charges on the configured provider accounts. The providers' own terms apply to their services. <a href="https://replicate.com/terms/">Replicate terms</a> · <a href="https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html">DeepSeek terms</a></p>
+      <h2>Prompts, history, and provider charges</h2>
+      <p>For live comparisons, ModelLens sends your prompt to the providers for the models you select. The service stores your API keys encrypted and saves prompts, model selections, text answers, image links, and run status in your account's comparison history.</p>
+      <p>Generation may incur charges on the configured provider accounts. The providers' own terms apply to their services. <a href="https://replicate.com/terms/">Replicate terms</a> · <a href="https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html">DeepSeek terms</a></p>
 
-    <h2>Acceptable use</h2>
-    <p>Submit content you have permission to use. Keep confidential information and other people's sensitive personal data out of prompts. Follow applicable laws and respect the rights of others.</p>
+      <h2>Acceptable use</h2>
+      <p>Submit content you have permission to use. Keep confidential information and other people's sensitive personal data out of prompts. Follow applicable laws and respect the rights of others.</p>
 
-    <h2>Model outputs</h2>
-    <p>AI-generated answers and images can be inaccurate or incomplete. Review them before relying on them or sharing them.</p>
-  </main>
-  {% include "generator/footer.html" %}
+      <h2>Model outputs</h2>
+      <p>AI-generated answers and images can be inaccurate or incomplete. Review them before relying on them or sharing them.</p>
+    </main>
+    {% include "generator/footer.html" %}
+  </div>
 </body>
 </html>

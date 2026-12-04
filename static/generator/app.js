@@ -66,13 +66,18 @@
   const modelPicker = document.getElementById('model-picker');
   const modelSummary = document.getElementById('model-summary');
   const modelSummaryLabel = document.getElementById('model-summary-label');
+  const selectedModels = document.getElementById('selected-models');
   const deepseekSetup = document.getElementById('deepseek-setup');
   const blindComparison = document.getElementById('blind-comparison');
   const revealModels = document.getElementById('reveal-models');
   const form = document.getElementById('generation-form');
   const generateButton = document.getElementById('generate-button');
+  const generateLabel = generateButton.innerHTML;
   const submissionError = document.getElementById('submission-error');
   const comparison = document.getElementById('comparison');
+  const comparisonEmpty = document.getElementById('comparison-empty');
+  const overallStatus = document.getElementById('overall-status');
+  const runPrompt = document.getElementById('run-prompt');
   const resultGrid = document.getElementById('result-grid');
   const historyList = document.getElementById('history-list');
   const modelOrder = new Map();
@@ -80,12 +85,40 @@
   let kind = 'image';
   let activeComparison;
   let sampleRuns = 0;
+  const historyDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-  function renderSelectionCount() {
+  function renderSelection() {
     const selected = selections[kind];
-    const names = models.filter(model => selected.has(model.key)).map(model => model.name);
     modelSelection.textContent = `${selected.size} of ${maxModels} selected`;
-    modelSummaryLabel.textContent = selected.size ? names.join(', ') : 'Select models';
+    modelSummaryLabel.textContent = selected.size ? 'Browse models' : 'Select models';
+    selectedModels.replaceChildren(...models.filter(model => selected.has(model.key)).map(model => {
+      const item = document.createElement('li');
+      const mark = document.createElement('span');
+      mark.className = 'model-mark';
+      mark.dataset.palette = models.indexOf(model) % 4;
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = model.name.slice(0, 2).toUpperCase();
+      const name = document.createElement('strong');
+      name.textContent = model.name;
+      const category = document.createElement('span');
+      category.textContent = model.category;
+      const copy = document.createElement('span');
+      copy.className = 'selected-model-copy';
+      copy.append(name, category);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'model-remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `Remove ${model.name}`);
+      remove.addEventListener('click', () => {
+        selected.delete(model.key);
+        renderSelection();
+        renderModelOptions();
+        modelSummary.focus({ preventScroll: true });
+      });
+      item.append(mark, copy, remove);
+      return item;
+    }));
   }
 
   function renderModelOptions() {
@@ -115,7 +148,7 @@
           checkbox.checked = false;
           showToast('Compare up to four models at a time.');
         }
-        renderSelectionCount();
+        renderSelection();
       });
       return row;
     }));
@@ -142,7 +175,7 @@
     modelSearch.value = '';
     modelPicker.open = false;
     renderModelOptions();
-    renderSelectionCount();
+    renderSelection();
   }
 
   function renderExperimentGoal() {
@@ -176,17 +209,20 @@
     activeComparison = data;
     const blind = blindComparison.checked && !revealed.has(data.id);
     revealModels.hidden = !blind;
-    comparison.hidden = false;
+    comparisonEmpty.hidden = true;
+    overallStatus.hidden = false;
+    runPrompt.hidden = false;
+    resultGrid.hidden = false;
     comparison.classList.toggle('text-comparison', data.kind === 'text');
-    const overallStatus = document.getElementById('overall-status');
     if (data.demo) {
       overallStatus.textContent = 'Sample results';
       overallStatus.className = 'status-pill';
+      document.getElementById('sample-note').hidden = false;
       document.getElementById('image-sample-credit').hidden = data.kind !== 'image';
     } else {
       renderStatus(overallStatus, data);
     }
-    document.getElementById('run-prompt').textContent = data.prompt;
+    runPrompt.textContent = data.prompt;
     resultGrid.replaceChildren(...orderModels(data, blind).map((model, index) => {
       const modelLabel = blind ? `Model ${String.fromCharCode(65 + index)}` : model.name;
       const card = document.createElement('article');
@@ -213,8 +249,13 @@
           image.src = url;
           image.alt = model.image_description || `${modelLabel} generated image ${index + 1}`;
           image.loading = 'lazy';
-          image.addEventListener('click', () => openImage(url, image.alt));
-          images.append(image);
+          const enlarge = document.createElement('button');
+          enlarge.type = 'button';
+          enlarge.className = 'result-image';
+          enlarge.setAttribute('aria-label', `Enlarge ${image.alt}`);
+          enlarge.append(image);
+          enlarge.addEventListener('click', () => openImage(url, image.alt));
+          images.append(enlarge);
         });
         card.append(images);
       } else {
@@ -283,24 +324,13 @@
     if (selected.size < 1) return showToast('Select at least one model.');
     modelPicker.open = false;
     if (demoExamples) {
-      const example = demoExamples[kind];
-      renderResults({
-        id: `sample-${++sampleRuns}`,
-        demo: true,
-        kind,
-        prompt: example.prompt,
-        status: 'succeeded',
-        models: [...selected].map(key => ({
-          key, name: models.find(model => model.key === key).name, status: 'succeeded',
-          images: [], ...example.outputs[key],
-        })),
-      });
+      renderSample();
       comparison.scrollIntoView({ block: 'start' });
       return;
     }
     setGenerationBusy(true);
     submissionError.hidden = true;
-    generateButton.innerHTML = 'Starting models…';
+    generateButton.textContent = 'Starting models…';
     try {
       const response = await fetch('/api/generations/', {
         method: 'POST',
@@ -317,8 +347,22 @@
       submissionError.hidden = false;
     } finally {
       setGenerationBusy(false);
-      generateButton.innerHTML = 'Generate comparison <span aria-hidden="true">↗</span>';
+      generateButton.innerHTML = generateLabel;
     }
+  }
+
+  function renderSample() {
+    const example = demoExamples[kind];
+    renderResults({
+      id: `sample-${++sampleRuns}`,
+      demo: true,
+      kind,
+      prompt: example.prompt,
+      status: 'succeeded',
+      models: models.filter(model => selections[kind].has(model.key)).map(model => ({
+        key: model.key, name: model.name, status: 'succeeded', images: [], ...example.outputs[model.key],
+      })),
+    });
   }
 
   async function pollGeneration(id) {
@@ -359,7 +403,14 @@
         button.type = 'button';
         button.className = 'history-item';
         const copy = document.createElement('span');
-        copy.textContent = `${item.kind === 'text' ? 'Text' : 'Image'} · ${item.prompt}`;
+        copy.className = 'history-copy';
+        const prompt = document.createElement('strong');
+        prompt.textContent = item.prompt;
+        const meta = document.createElement('small');
+        const created = new Date(item.created_at);
+        const mode = item.kind === 'text' ? 'Text' : 'Image';
+        meta.textContent = Number.isNaN(created.valueOf()) ? mode : `${mode} · ${historyDate.format(created)}`;
+        copy.append(prompt, meta);
         const status = document.createElement('span');
         renderStatus(status, item);
         button.append(copy, status);
@@ -385,17 +436,21 @@
   }
 
   function openImage(url, alt) {
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('dialog');
     overlay.className = 'lightbox';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', alt);
     const image = document.createElement('img');
     image.src = url;
     image.alt = alt;
-    overlay.append(image);
-    overlay.addEventListener('click', () => overlay.remove());
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'quiet-button';
+    close.textContent = 'Close';
+    overlay.append(image, close);
+    overlay.addEventListener('click', () => overlay.close());
+    overlay.addEventListener('close', () => overlay.remove());
     document.body.append(overlay);
+    overlay.showModal();
   }
 
   function getCookie(name) {
@@ -454,5 +509,7 @@
   if (!demoExamples) {
     document.getElementById('refresh-history').addEventListener('click', loadHistory);
     loadHistory();
+  } else if (selections[kind].size) {
+    renderSample();
   }
 })();
