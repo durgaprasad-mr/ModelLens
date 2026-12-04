@@ -5,7 +5,11 @@ from tempfile import NamedTemporaryFile
 
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.utils.crypto import salted_hmac
+from django.views.decorators.debug import sensitive_variables
+
+from .models import ProviderCredential
 
 
 def _cipher(provider):
@@ -13,7 +17,27 @@ def _cipher(provider):
     return Fernet(base64.urlsafe_b64encode(key))
 
 
-def get_provider_token(provider):
+def account_scope(user):
+    if not settings.MODELLENS_PUBLIC_ACCESS:
+        return None
+    if not user.is_authenticated:
+        raise PermissionDenied
+    # The original owner keeps using the existing private deployment keys and history.
+    return None if user.username == "owner" else user.pk
+
+
+def get_provider_token(provider, account_id=None):
+    if account_id is not None:
+        encrypted = ProviderCredential.objects.filter(account_id=account_id, provider=provider).values_list(
+            "encrypted_token", flat=True,
+        ).first()
+        if encrypted is None:
+            return ""
+        try:
+            return _cipher(f"{provider}-account-{account_id}").decrypt(bytes(encrypted)).decode()
+        except InvalidToken:
+            return ""
+
     token = getattr(settings, f"{provider.upper()}_API_TOKEN")
     if token:
         return token
@@ -30,7 +54,16 @@ def get_replicate_token():
     return get_provider_token("replicate")
 
 
-def save_provider_token(provider, token):
+@sensitive_variables("token")
+def save_provider_token(provider, token, account_id=None):
+    if account_id is not None:
+        ProviderCredential.objects.update_or_create(
+            account_id=account_id,
+            provider=provider,
+            defaults={"encrypted_token": _cipher(f"{provider}-account-{account_id}").encrypt(token.encode())},
+        )
+        return
+
     target = Path(getattr(settings, f"{provider.upper()}_TOKEN_FILE"))
     with NamedTemporaryFile(dir=target.parent, delete=False) as incoming:
         pending = Path(incoming.name)

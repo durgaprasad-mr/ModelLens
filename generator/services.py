@@ -8,8 +8,11 @@ from django.core.cache import cache
 from django.db.models import Case, Exists, F, OuterRef, Q, Value, When
 from django.utils import timezone
 
+from .credentials import get_provider_token
 from .models import GenerationRequest, ModelGeneration
-from .providers import DeepSeekProvider, MODEL_CATALOG, ProviderError, ProviderRateLimited, ReplicateProvider
+from .providers import (
+    DeepSeekProvider, MODEL_CATALOG, ProviderError, ProviderRateLimited, ProviderRequestRejected, ReplicateProvider,
+)
 
 TERMINAL_STATES = {"succeeded", "failed", "canceled"}
 RETRYABLE_STATES = {"failed", "canceled"}
@@ -23,13 +26,15 @@ MAX_START_ATTEMPTS = 4
 WAITING_FOR_PROVIDER = "{provider} asked us to wait. ModelLens will retry automatically."
 
 
-def generate_model_images(prompt: str, selected_models: list[str], image_count: int = 3) -> list[dict[str, str]]:
+def generate_model_images(
+    prompt: str, selected_models: list[str], image_count: int = 3, *, account_id: int | None = None,
+) -> list[dict[str, str]]:
     """Compatibility helper for the legacy form-based generation flow.
 
     This keeps the older Django views working while still using the same
     allowlisted Replicate provider logic used elsewhere in the app.
     """
-    provider = ReplicateProvider()
+    provider = ReplicateProvider(token=get_provider_token("replicate", account_id))
     generated: list[dict[str, str]] = []
 
     for model_key in selected_models:
@@ -64,6 +69,10 @@ def _cooldown(key: str, retry_after: int) -> datetime:
     return until
 
 
+def _account_cache_key(key: str, record: GenerationRequest) -> str:
+    return key if record.account_id is None else f"{key}:account:{record.account_id}"
+
+
 def _prediction_result(prediction: dict[str, Any]) -> dict[str, Any]:
     return {
         "status": prediction["status"],
@@ -79,23 +88,28 @@ def _start_next_prediction(record: GenerationRequest) -> bool:
     now = timezone.now()
     queued = record.model_generations.filter(status="queued", prediction_id="")
     ready = queued.filter(Q(retry_at__isnull=True) | Q(retry_at__lte=now))
-    if cache.get(START_COOLDOWN_KEY):
+    replicate_cooldown = _account_cache_key(START_COOLDOWN_KEY, record)
+    deepseek_cooldown = _account_cache_key(DEEPSEEK_COOLDOWN_KEY, record)
+    if cache.get(replicate_cooldown):
         ready = ready.filter(model_key__in=DEEPSEEK_MODELS)
-    if cache.get(DEEPSEEK_COOLDOWN_KEY):
+    if cache.get(deepseek_cooldown):
         ready = ready.exclude(model_key__in=DEEPSEEK_MODELS)
     item = ready.first()
     if item is None:
         return False
     is_deepseek = item.model_key in DEEPSEEK_MODELS
-    slot_key = DEEPSEEK_SLOT_KEY if is_deepseek else START_SLOT_KEY
-    cooldown_key = DEEPSEEK_COOLDOWN_KEY if is_deepseek else START_COOLDOWN_KEY
+    slot_key = _account_cache_key(DEEPSEEK_SLOT_KEY if is_deepseek else START_SLOT_KEY, record)
+    cooldown_key = deepseek_cooldown if is_deepseek else replicate_cooldown
     if not cache.add(slot_key, True, timeout=2):
         return False
     claim = queued.filter(pk=item.pk, updated_at=item.updated_at)
     if not claim.update(status="starting", start_attempts=F("start_attempts") + 1, updated_at=now):
         return False
     try:
-        provider = DeepSeekProvider() if is_deepseek else ReplicateProvider()
+        if is_deepseek:
+            provider = DeepSeekProvider(token=get_provider_token("deepseek", record.account_id))
+        else:
+            provider = ReplicateProvider(token=get_provider_token("replicate", record.account_id))
         prediction = provider.create_prediction(item.model_key, record.prompt)
     except ProviderRateLimited as exc:
         retry_at = _cooldown(cooldown_key, exc.retry_after)
@@ -135,14 +149,18 @@ def refresh_generation(record: GenerationRequest) -> None:
     item = record.model_generations.exclude(status__in=TERMINAL_STATES).exclude(prediction_id="").filter(
         Q(retry_at__isnull=True) | Q(retry_at__lte=now),
     ).order_by("updated_at", "id").first()
-    if item is not None and not cache.get(POLL_COOLDOWN_KEY):
+    cooldown_key = _account_cache_key(POLL_COOLDOWN_KEY, record)
+    if item is not None and not cache.get(cooldown_key):
         try:
-            prediction = ReplicateProvider().get_prediction(item.prediction_id, kind=record.kind)
+            provider = ReplicateProvider(token=get_provider_token("replicate", record.account_id))
+            prediction = provider.get_prediction(item.prediction_id, kind=record.kind)
         except ProviderRateLimited as exc:
             values = {
                 "error": WAITING_FOR_PROVIDER.format(provider=exc.provider),
-                "retry_at": _cooldown(POLL_COOLDOWN_KEY, exc.retry_after),
+                "retry_at": _cooldown(cooldown_key, exc.retry_after),
             }
+        except ProviderRequestRejected as exc:
+            values = {"status": "failed", "error": str(exc), "retry_at": None}
         except ProviderError as exc:
             values = {"error": str(exc), "retry_at": now + timedelta(seconds=5)}
         except Exception:

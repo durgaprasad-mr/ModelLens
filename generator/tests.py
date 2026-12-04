@@ -8,14 +8,15 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from requests import Response
 
 from .credentials import get_provider_token, get_replicate_token
-from .models import GenerationRequest, ModelGeneration
+from .models import GenerationRequest, ModelGeneration, ProviderCredential
 from .providers import DeepSeekProvider, MODEL_CATALOG, ProviderError, ProviderRateLimited, ReplicateProvider
 from .services import POLL_COOLDOWN_KEY, START_COOLDOWN_KEY, START_SLOT_KEY
 
@@ -324,6 +325,23 @@ class GenerationApiTests(TestCase):
         self.assertEqual(result["status"], "succeeded")
         self.assertEqual(result["models"][0]["images"], [image])
 
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.providers.requests.get")
+    def test_provider_key_rejection_stops_polling_and_explains_how_to_fix_it(self, get):
+        get.return_value = Response()
+        get.return_value.status_code = 401
+        record = GenerationRequest.objects.create(prompt="An alpine observatory", status="processing")
+        ModelGeneration.objects.create(
+            request=record, model_key="flux-pro", model_name="FLUX", prediction_id="flux", status="processing",
+        )
+        url = reverse("generation_status", args=[record.public_id])
+        result = self.client.get(url).json()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("Check the key in Provider settings.", result["models"][0]["error"])
+        self.assertTrue(result["models"][0]["can_retry"])
+        self.client.get(url)
+        get.assert_called_once()
+
 
 @override_settings(
     ROOT_URLCONF="model_lens_project.hosted_urls",
@@ -331,10 +349,14 @@ class GenerationApiTests(TestCase):
     MIDDLEWARE=[*settings.MIDDLEWARE, "django.contrib.auth.middleware.LoginRequiredMiddleware"],
     STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}},
     MODELLENS_OWNER_SETUP_HASH=sha256(b"one-time-test-code").hexdigest(),
+    MODELLENS_PUBLIC_ACCESS=True,
     REPLICATE_API_TOKEN="",
     DEEPSEEK_API_TOKEN="",
 )
 class HostedAccessTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     @override_settings(MODELLENS_CONTACT_EMAIL="contact+modellens@example.com")
     def test_visitors_can_read_terms_and_find_project_links_before_signing_in(self):
         for route in ("login", "terms"):
@@ -347,17 +369,85 @@ class HostedAccessTests(TestCase):
         self.assertContains(self.client.get(reverse("terms")), "Prompts, history, and provider charges")
         self.assertEqual(self.client.post(reverse("terms")).status_code, 405)
 
-    def test_public_requests_are_blocked_except_for_health_and_login(self):
-        for route in ("home", "generation_history", "create_generation", "provider_settings"):
+    def test_public_can_try_the_demo_but_private_routes_require_sign_in(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'id="demo-examples"')
+        self.assertContains(response, "Run sample comparison")
+        self.assertNotContains(response, 'id="history-list"')
+        for route in ("generation_history", "create_generation", "provider_settings", "generate"):
             with self.subTest(route=route):
                 response = self.client.get(reverse(route))
                 self.assertEqual(response.status_code, 302)
                 self.assertTrue(response.url.startswith(reverse("login")))
         self.assertEqual(self.client.get(reverse("health")).status_code, 200)
         self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("signup")).status_code, 200)
         response = self.client.post(reverse("retry_model", args=[uuid4(), "flux-pro"]))
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse("login")))
+
+    def test_public_registration_reserves_owner_and_creates_a_regular_user(self):
+        url = reverse("signup")
+        credentials = {"password1": "paper-trail-coast-71", "password2": "paper-trail-coast-71"}
+        self.assertContains(self.client.post(url, {"username": "Owner", **credentials}), "Choose a different username.")
+        self.assertFalse(get_user_model().objects.exists())
+        self.assertRedirects(
+            self.client.post(url, {"username": "visitor", **credentials}),
+            reverse("provider_settings"), fetch_redirect_response=False,
+        )
+        user = get_user_model().objects.get(username="visitor")
+        self.assertTrue(user.check_password(credentials["password1"]))
+        self.assertFalse(user.is_staff or user.is_superuser)
+        self.assertNotContains(self.client.get(reverse("home")), 'id="demo-examples"')
+
+    @override_settings(REPLICATE_API_TOKEN="owner-environment-token")
+    @patch("generator.providers.requests.post")
+    def test_visitor_needs_a_personal_key_and_uses_it_for_live_runs(self, post):
+        user = get_user_model().objects.create_user(username="visitor")
+        self.client.force_login(user)
+        url = reverse("create_generation")
+        run = {"prompt": "Observe the lunar surface", "models": ["flux-pro"]}
+        self.assertEqual(self.client.post(url, run, content_type="application/json").status_code, 503)
+        post.assert_not_called()
+
+        personal_key = "r8_" + "v" * 40
+        provider = reverse("provider_settings")
+        self.assertRedirects(self.client.post(provider, {"token": personal_key}), provider)
+        credential = ProviderCredential.objects.get(account=user, provider="replicate")
+        self.assertNotIn(personal_key.encode(), bytes(credential.encrypted_token))
+        self.assertNotContains(self.client.get(provider), personal_key)
+        post.return_value = GenerationApiTests._provider_response({
+            "id": "visitor-model", "status": "succeeded", "output": "https://images.example/visitor.png",
+        })
+        created = self.client.post(url, run, content_type="application/json")
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], f"Bearer {personal_key}")
+        self.assertEqual(GenerationRequest.objects.get(public_id=created.json()["id"]).account_id, user.pk)
+        self.assertEqual(get_replicate_token(), "owner-environment-token")
+
+    def test_history_status_retry_and_legacy_results_are_account_scoped(self):
+        User = get_user_model()
+        owner = User.objects.create_user(username="owner")
+        alice = User.objects.create_user(username="alice")
+        bob = User.objects.create_user(username="bob")
+        legacy = GenerationRequest.objects.create(prompt="Owner's saved run", status="failed")
+        personal = GenerationRequest.objects.create(account=alice, prompt="Alice's saved run", status="failed")
+        for record in (legacy, personal):
+            ModelGeneration.objects.create(request=record, model_key="flux-pro", model_name="FLUX", status="failed")
+        for user, allowed in ((owner, legacy), (alice, personal), (bob, None)):
+            with self.subTest(user=user.username):
+                client = Client()
+                client.force_login(user)
+                runs = client.get(reverse("generation_history")).json()["items"]
+                self.assertEqual([run["id"] for run in runs], [str(allowed.public_id)] if allowed else [])
+                for record in (legacy, personal):
+                    detail = reverse("generation_status", args=[record.public_id])
+                    self.assertEqual(client.get(detail).status_code, 200 if record == allowed else 404)
+                    self.assertEqual(client.get(reverse("results", args=[record.pk])).status_code,
+                                     200 if record == allowed else 404)
+                    if record != allowed:
+                        retry = reverse("retry_model", args=[record.public_id, "flux-pro"])
+                        self.assertEqual(client.post(retry).status_code, 404)
 
     def test_one_time_owner_setup_and_private_provider_key(self):
         setup = reverse("setup_owner")
