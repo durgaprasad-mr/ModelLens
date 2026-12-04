@@ -9,7 +9,7 @@ RUN addgroup --system app && adduser --system --ingroup app app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY --chown=app:app . .
 RUN DJANGO_DEBUG=1 python manage.py collectstatic --noinput
 
 CMD ["sh", "deploy/railway.sh"]
