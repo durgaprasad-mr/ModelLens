@@ -14,7 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
-from .credentials import account_scope, get_provider_token, save_provider_token
+from .credentials import account_scope, get_environment_provider_token, get_provider_token, save_provider_token
 
 
 class OwnerSetupForm(SetPasswordForm):
@@ -50,6 +50,23 @@ class DeepSeekForm(forms.Form):
         max_length=123,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "autocapitalize": "off", "spellcheck": "false"}),
         error_messages={"invalid": "Enter the full DeepSeek API key."},
+    )
+
+
+class CloudflareForm(forms.Form):
+    account_id = forms.RegexField(
+        regex=r"\A[a-fA-F0-9]{32}\Z",
+        label="Cloudflare Account ID",
+        max_length=32,
+        widget=forms.TextInput(attrs={"autocapitalize": "off", "spellcheck": "false"}),
+        error_messages={"invalid": "Enter the 32-character Cloudflare Account ID."},
+    )
+    token = forms.RegexField(
+        regex=r"\A[A-Za-z0-9_-]{20,256}\Z",
+        label="Cloudflare Workers AI token",
+        max_length=256,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "autocapitalize": "off", "spellcheck": "false"}),
+        error_messages={"invalid": "Enter the full Cloudflare Workers AI token."},
     )
 
 
@@ -133,16 +150,20 @@ def provider_settings(request):
     account_id = account_scope(request.user)
     provider_forms = []
     for provider, label, form_class in (
+        ("cloudflare", "Cloudflare Workers AI", CloudflareForm),
         ("replicate", "Replicate", ReplicateForm),
         ("deepseek", "DeepSeek", DeepSeekForm),
     ):
         submitted = request.method == "POST" and request.POST.get("provider", "replicate") == provider
-        configured_by_host = account_id is None and bool(getattr(settings, f"{provider.upper()}_API_TOKEN"))
+        configured_by_host = account_id is None and bool(get_environment_provider_token(provider))
         # Keep the existing Replicate field name available to older forms.
-        prefix = "deepseek" if provider == "deepseek" else None
+        prefix = None if provider == "replicate" else provider
         form = None if configured_by_host else form_class(request.POST if submitted else None, prefix=prefix)
         if submitted and form is not None and form.is_valid():
-            save_provider_token(provider, form.cleaned_data["token"], account_id)
+            credential = form.cleaned_data["token"]
+            if provider == "cloudflare":
+                credential = f"{form.cleaned_data['account_id'].lower()}:{credential}"
+            save_provider_token(provider, credential, account_id)
             return redirect("provider_settings")
         provider_forms.append({
             "key": provider, "name": label, "form": form, "configured": bool(get_provider_token(provider, account_id)),

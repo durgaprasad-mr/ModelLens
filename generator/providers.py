@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import re
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -13,6 +14,7 @@ from .catalog import MODEL_CATALOG
 from .credentials import get_provider_token, get_replicate_token
 
 REPLICATE_BILLING_MESSAGE = "Replicate requires credits or billing to run this model. Check your Replicate account."
+MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 
 class ProviderError(Exception):
@@ -218,3 +220,88 @@ class DeepSeekProvider:
             "output_text": content.strip(),
             "error": "",
         }
+
+
+class CloudflareProvider:
+    API_ROOT = "https://api.cloudflare.com/client/v4/accounts"
+
+    def __init__(self, token: str):
+        self.account_id, _, self.api_token = token.partition(":")
+
+    def create_prediction(self, model_key: str, prompt: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[a-fA-F0-9]{32}", self.account_id) or not self.api_token:
+            raise ProviderRequestRejected("Add your Cloudflare Account ID and Workers AI token in Provider settings.")
+        model = MODEL_CATALOG[model_key]
+        inputs = {**model.get("input_defaults", {}), "prompt": prompt}
+        if "token_limit" in model:
+            inputs[model["token_limit"]] = 768
+        try:
+            response = requests.post(
+                f"{self.API_ROOT}/{self.account_id}/ai/run/{model['id']}",
+                headers={"Authorization": f"Bearer {self.api_token}"},
+                json=inputs,
+                timeout=(6, 40),
+            )
+        except requests.RequestException as exc:
+            raise ProviderError("Cloudflare did not finish the request. Please try again.") from exc
+
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        if not response.ok or payload.get("success") is False:
+            self._raise_error(response, payload)
+        result = payload.get("result", payload)
+        if not isinstance(result, dict):
+            raise ProviderError("Cloudflare returned an invalid response.")
+
+        prediction = {"id": "", "status": "succeeded", "output_urls": [], "error": ""}
+        if model.get("kind", "image") == "image":
+            image, content_type = self._decode_image(result.get("image"))
+            return {**prediction, "image_bytes": image, "image_content_type": content_type}
+        answer = result.get("response")
+        if not isinstance(answer, str):
+            try:
+                answer = result["choices"][0]["message"]["content"]
+            except (TypeError, KeyError, IndexError):
+                answer = None
+        if not isinstance(answer, str) or not answer.strip():
+            raise ProviderError("Cloudflare returned no usable text.")
+        return {**prediction, "output_text": answer.strip()}
+
+    @staticmethod
+    def _raise_error(response: requests.Response, payload: dict[str, Any]) -> None:
+        errors = payload.get("errors")
+        codes = [str(error.get("code")) for error in errors if isinstance(error, dict)] if isinstance(errors, list) else []
+        if "3036" in codes:
+            raise ProviderRequestRejected("Cloudflare’s free daily allowance is used up. Try again after midnight UTC.")
+        if "5035" in codes or response.status_code == 402:
+            raise ProviderRequestRejected("Cloudflare says this model requires a paid plan. Choose another Cloudflare model.")
+        if "5016" in codes:
+            raise ProviderRequestRejected("Cloudflare requires you to accept this model’s terms in your account.")
+        if response.status_code in (401, 403):
+            raise ProviderRequestRejected("Cloudflare rejected the account or token. Check the Workers AI permissions in Provider settings.")
+        if response.status_code == 429:
+            raise ProviderRateLimited(ReplicateProvider._retry_delay(response), provider="Cloudflare")
+        raise ProviderError(f"Cloudflare could not run this model (HTTP {response.status_code}).")
+
+    @staticmethod
+    def _decode_image(encoded: Any) -> tuple[bytes, str]:
+        message = "Cloudflare returned an unsupported image or the image was too large."
+        if not isinstance(encoded, str) or len(encoded) > 4 * ((MAX_IMAGE_BYTES + 2) // 3):
+            raise ProviderError(message)
+        try:
+            image = base64.b64decode(encoded, validate=True)
+        except ValueError as exc:
+            raise ProviderError(message) from exc
+        if len(image) > MAX_IMAGE_BYTES:
+            raise ProviderError(message)
+        if image.startswith(b"\xff\xd8\xff"):
+            return image, "image/jpeg"
+        if image.startswith(b"\x89PNG\r\n\x1a\n"):
+            return image, "image/png"
+        if image[:4] == b"RIFF" and image[8:12] == b"WEBP":
+            return image, "image/webp"
+        raise ProviderError(message)

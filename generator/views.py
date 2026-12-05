@@ -6,12 +6,13 @@ from uuid import UUID
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.validators import URLValidator
 from django.db import transaction
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_safe
@@ -32,6 +33,7 @@ from .services import (
 )
 
 validate_https_url = URLValidator(schemes=["https"])
+PROVIDER_LABELS = {"replicate": "Replicate", "deepseek": "DeepSeek", "cloudflare": "Cloudflare Workers AI"}
 
 
 def _public_image_url(value: object) -> str:
@@ -56,28 +58,32 @@ def _public_image_url(value: object) -> str:
 def _render_home(request: HttpRequest, **context) -> HttpResponse:
     demo = sample_comparisons() if settings.MODELLENS_PUBLIC_ACCESS and not request.user.is_authenticated else None
     account_id = None if demo else account_scope(request.user)
-    deepseek_configured = not demo and bool(get_provider_token("deepseek", account_id))
-    replicate_configured = not demo and bool(get_provider_token("replicate", account_id))
+    configured = {provider: not demo and bool(get_provider_token(provider, account_id)) for provider in PROVIDER_LABELS}
     models = []
     for key, model in MODEL_CATALOG.items():
         modes = [mode for mode in MODES if model_supports_mode(model, mode)]
+        provider = model.get("provider", "replicate")
         if demo:
             available_modes = [mode for mode in modes if key in demo[mode]["outputs"]]
         else:
-            available_modes = modes if model.get("provider") != "deepseek" or deepseek_configured else []
+            available_modes = modes if provider == "replicate" or configured[provider] else []
         models.append({
             "key": key,
             "name": model["name"],
             "description": model["description"],
             "category": model["category"],
             "developer": model_developer(model),
+            "provider": provider,
+            "provider_name": PROVIDER_LABELS[provider],
             "modes": modes,
             "available_modes": available_modes,
         })
     return render(request, "generator/home.html", {
         "model_catalog": models,
         "demo_examples": demo,
-        "replicate_configured": replicate_configured,
+        "replicate_configured": configured["replicate"],
+        "cloudflare_configured": configured["cloudflare"],
+        "cloudflare_only": not demo and (configured["cloudflare"] or request.GET.get("provider") == "cloudflare"),
         **context,
     })
 
@@ -93,7 +99,7 @@ def _missing_provider(models: list[str], account_id: int | None) -> str | None:
     providers = dict.fromkeys(MODEL_CATALOG[key].get("provider", "replicate") for key in models)
     for provider in providers:
         if not get_provider_token(provider, account_id):
-            return "DeepSeek" if provider == "deepseek" else "Replicate"
+            return PROVIDER_LABELS[provider]
     return None
 
 
@@ -150,6 +156,10 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "One or more selected models are invalid."}, status=400)
     if any(not model_supports_mode(MODEL_CATALOG[key], kind) for key in selected_models):
         return JsonResponse({"error": "Choose models that match the comparison type."}, status=400)
+    if payload.get("provider") == "cloudflare" and any(
+        MODEL_CATALOG[key].get("provider") != "cloudflare" for key in selected_models
+    ):
+        return JsonResponse({"error": "Choose Cloudflare models when Cloudflare only is selected."}, status=400)
     if len(set(selected_models)) != len(selected_models):
         return JsonResponse({"error": "Select each model only once."}, status=400)
     image_url = _public_image_url(payload.get("image_url")) if kind == "vision" else ""
@@ -223,6 +233,22 @@ def history(request: HttpRequest) -> JsonResponse:
         "-created_at", "-id",
     ).prefetch_related("model_generations")[:20]
     return JsonResponse({"items": [serialize_generation(record) for record in records]})
+
+
+@never_cache
+@require_safe
+def comparison_image(request: HttpRequest, public_id: UUID, model_key: str, image_id: UUID) -> HttpResponse:
+    item = get_object_or_404(
+        ModelGeneration, request__public_id=public_id, request__account_id=account_scope(request.user), model_key=model_key,
+    )
+    path = reverse("comparison_image", args=[public_id, model_key, image_id])
+    if path not in item.output_urls:
+        raise Http404
+    cached = caches["comparison_images"].get(path)
+    if cached is None:
+        return HttpResponse(status=410)
+    image, content_type = cached
+    return HttpResponse(image, content_type=content_type)
 
 
 @never_cache

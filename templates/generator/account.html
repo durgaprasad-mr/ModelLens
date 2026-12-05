@@ -19,7 +19,10 @@
         <section aria-labelledby="{{ provider.key }}-title">
           <h2 id="{{ provider.key }}-title">{{ provider.name }}</h2>
           {% if provider.configured %}<p role="status">A {{ provider.name }} key is configured.</p>{% endif %}
-          {% if provider.key == "deepseek" and not provider.configured %}
+          {% if provider.key == "cloudflare" %}
+            <p>Choose the Workers Free plan. Use the Workers AI token template and copy your Account ID from Cloudflare. <a class="settings-link" href="https://developers.cloudflare.com/workers-ai/get-started/rest-api/" rel="noreferrer">Cloudflare setup guide ↗</a></p>
+            {% if provider.configured %}<p><a class="settings-link" href="{% url 'home' %}?provider=cloudflare#workbench">Use Cloudflare models</a></p>{% endif %}
+          {% elif provider.key == "deepseek" and not provider.configured %}
             <p>Add a key to include DeepSeek in text and image analysis comparisons. <a class="settings-link" href="https://platform.deepseek.com/api_keys" rel="noreferrer">Create a DeepSeek API key ↗</a></p>
           {% elif provider.key == "replicate" and not provider.configured %}
             <p>Add a key to run image generation, text, and image analysis models. <a class="settings-link" href="https://replicate.com/account/api-tokens" rel="noreferrer">Create a Replicate API key ↗</a></p>

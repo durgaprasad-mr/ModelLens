@@ -63,6 +63,7 @@ Set `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, and `REDIS_PASSWORD` in `.env`. Fo
 ## Environment settings
 
 - `REPLICATE_API_TOKEN` and `DEEPSEEK_API_TOKEN` are blank in the example file. Add a key for each provider you want to use when self-hosting. On the hosted site, users add keys under **Provider settings**.
+- `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` enable Cloudflare Workers AI when self-hosting. On the hosted site, users can enter both under **Provider settings**. [Cloudflare REST API setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
 - `DJANGO_SECRET_KEY` is required with debug mode off. With `DJANGO_DEBUG=1`, local development can use the built-in development value.
 - `DJANGO_ALLOWED_HOSTS` defaults to localhost addresses. Set your service's hostnames when self-hosting.
 - `RATE_LIMIT_PER_HOUR` defaults to 10 run starts or retries. It applies per account for visitors on the hosted site and per IP for the local configuration and original owner.
@@ -73,6 +74,7 @@ Set `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, and `REDIS_PASSWORD` in `.env`. Fo
 - The [catalog](generator/catalog.py) lists the supported models and their input settings.
 - The [provider adapters](generator/providers.py) send requests and normalize results. The [run services](generator/services.py) manage the queue, polling, and retries.
 - The [account views](generator/account.py) and [data models](generator/models.py) handle sign-in, key settings, and history. Image links from providers can expire.
+- Cloudflare image results are served through an account-scoped route from a short-lived cache. They are available for up to one hour and can expire earlier after cache eviction or a restart of the in-process cache.
 
 ```bash
 DJANGO_DEBUG=1 python manage.py test

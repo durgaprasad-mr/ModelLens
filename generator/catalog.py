@@ -11,6 +11,7 @@ DEVELOPERS = {
     "ibm-granite": "IBM",
     "ideogram-ai": "Ideogram",
     "krea": "Krea",
+    "leonardo": "Leonardo",
     "meta": "Meta",
     "openai": "OpenAI",
     "recraft-ai": "Recraft",
@@ -25,7 +26,7 @@ def _image(name: str, model_id: str, category: str, description: str, **options:
 
 
 def _language(name: str, model_id: str, token_limit: str, description: str, **options: Any) -> ModelSpec:
-    developer = DEVELOPERS[model_id.partition("/")[0]]
+    developer = DEVELOPERS[model_id.removeprefix("@cf/").partition("/")[0]]
     return {
         "name": name,
         "id": model_id,
@@ -319,10 +320,34 @@ MODEL_CATALOG.update({
     ),
 })
 
+MODEL_CATALOG.update({
+    "cloudflare-flux-schnell": _image(
+        "FLUX.1 Schnell", "@cf/black-forest-labs/flux-1-schnell", "Fast",
+        "Black Forest Labs image generation using Cloudflare Workers AI.",
+        provider="cloudflare", input_defaults={"steps": 4},
+    ),
+    "cloudflare-lucid-origin": _image(
+        "Lucid Origin", "@cf/leonardo/lucid-origin", "Design",
+        "Leonardo's image model for illustration, design, and text in images.",
+        provider="cloudflare", input_defaults={"width": 512, "height": 512, "num_steps": 12},
+    ),
+    "cloudflare-gemma-4": _language(
+        "Gemma 4 26B", "@cf/google/gemma-4-26b-a4b-it", "max_completion_tokens",
+        "Google's open-weight model for text responses and explanations.",
+        provider="cloudflare",
+    ),
+    "cloudflare-llama-3-3": _language(
+        "Llama 3.3 70B", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "max_tokens",
+        "Meta's model for text answers, writing, and instruction following.",
+        provider="cloudflare",
+    ),
+})
+
 
 def model_supports_mode(model: ModelSpec, mode: str) -> bool:
     return bool(model.get("vision_input")) if mode == "vision" else model.get("kind", "image") == mode
 
 
 def model_developer(model: ModelSpec) -> str:
-    return DEVELOPERS.get(model["id"].partition("/")[0], model["category"])
+    owner = model["id"].removeprefix("@cf/").partition("/")[0]
+    return DEVELOPERS.get(owner, model["category"])
