@@ -11,7 +11,14 @@ from django.utils import timezone
 from .catalog import MODEL_CATALOG, model_supports_mode
 from .credentials import get_provider_token
 from .models import GenerationRequest, ModelGeneration
-from .providers import DeepSeekProvider, ProviderError, ProviderRateLimited, ProviderRequestRejected, ReplicateProvider
+from .providers import (
+    REPLICATE_BILLING_MESSAGE,
+    DeepSeekProvider,
+    ProviderError,
+    ProviderRateLimited,
+    ProviderRequestRejected,
+    ReplicateProvider,
+)
 
 TERMINAL_STATES = {"succeeded", "failed", "canceled"}
 RETRYABLE_STATES = {"failed", "canceled"}
@@ -199,6 +206,7 @@ def serialize_generation(record: GenerationRequest) -> dict[str, Any]:
                 "images": item.output_urls,
                 "text": item.output_text,
                 "error": item.error,
+                "replicate_billing_required": item.error == REPLICATE_BILLING_MESSAGE,
                 "can_retry": item.status in RETRYABLE_STATES and item.model_key in MODEL_CATALOG,
             }
             for item in record.model_generations.all()

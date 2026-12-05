@@ -419,6 +419,30 @@ class GenerationApiTests(TestCase):
         self.client.get(url)
         get.assert_called_once()
 
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.providers.requests.post")
+    def test_replicate_billing_error_is_identified_in_saved_results(self, post):
+        payment_required = Response()
+        payment_required.status_code = 402
+        post.side_effect = [
+            payment_required,
+            self._provider_response({
+                "id": "finished", "status": "succeeded", "output": ["https://images.example/output.png"],
+            }),
+        ]
+        response = self.client.post(reverse("create_generation"), {
+            "prompt": "A quiet mountain lake", "models": ["sdxl-lightning", "flux-pro"],
+        }, content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        comparison = response.json()
+        self.assertTrue(comparison["models"][0]["replicate_billing_required"])
+        cache.delete(START_SLOT_KEY)
+        result = self.client.get(reverse("generation_status", args=[comparison["id"]])).json()
+        self.assertEqual(result["status"], "succeeded")
+        self.assertTrue(result["models"][0]["can_retry"])
+        self.assertFalse(result["models"][1]["replicate_billing_required"])
+        self.assertEqual(self.client.get(reverse("generation_history")).json()["items"], [result])
+
 
 @override_settings(
     ROOT_URLCONF="model_lens_project.hosted_urls",

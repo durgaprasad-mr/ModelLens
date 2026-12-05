@@ -12,6 +12,8 @@ import requests
 from .catalog import MODEL_CATALOG
 from .credentials import get_provider_token, get_replicate_token
 
+REPLICATE_BILLING_MESSAGE = "Replicate requires credits or billing to run this model. Check your Replicate account."
+
 
 class ProviderError(Exception):
     """A safe, user-displayable provider failure."""
@@ -103,7 +105,7 @@ class ReplicateProvider:
         if response.status_code in (401, 403):
             raise ProviderRequestRejected("Replicate rejected the API key or its permissions. Check the key in Provider settings.")
         if response.status_code == 402:
-            raise ProviderRequestRejected("Replicate requires credits or billing to run this model. Check your Replicate account.")
+            raise ProviderRequestRejected(REPLICATE_BILLING_MESSAGE)
         if response.status_code in (404, 410):
             raise ProviderRequestRejected("Replicate could not find this model or prediction. Try another model or retry this run.")
         raise ProviderError(f"Replicate could not process this request (HTTP {response.status_code}).")
