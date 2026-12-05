@@ -31,9 +31,9 @@
       <section class="intro" aria-labelledby="page-title">
         <div>
           <h1 id="page-title">Compare AI models<span>.</span></h1>
-          <p>Give several models the same prompt, then review their results side by side.</p>
+          <p>Compare image generation, text answers, and image analysis side by side.</p>
           {% if provider_settings_url and not replicate_configured and not demo_examples %}
-            <p><a class="settings-link" href="{{ provider_settings_url }}">Add a Replicate key</a> to run image models and most text models.</p>
+            <p><a class="settings-link" href="{{ provider_settings_url }}">Add a Replicate key</a> to run Replicate models in any mode.</p>
           {% endif %}
         </div>
         <span class="workspace-mode">{% if demo_examples %}Public demo{% else %}Live workspace{% endif %}</span>
@@ -48,9 +48,22 @@
               <legend class="sr-only">Comparison type</legend>
               <label><input type="radio" name="kind" value="image" checked><span>Image</span></label>
               <label><input type="radio" name="kind" value="text"><span>Text</span></label>
+              <label><input type="radio" name="kind" value="vision"><span>Image analysis</span></label>
             </fieldset>
           </div>
 
+          <div id="vision-input" class="vision-input" hidden>
+            {% if demo_examples %}
+              <figure class="vision-sample">
+                <img id="vision-sample-image" alt="Apollo 17 astronaut and rover beside a large boulder.">
+                <figcaption>Sample image for analysis</figcaption>
+              </figure>
+            {% else %}
+              <label for="image-url">Image link</label>
+              <input type="url" id="image-url" maxlength="2048" placeholder="https://example.com/photo.jpg" inputmode="url" aria-describedby="image-url-help" disabled>
+              <p id="image-url-help" class="hint">Paste a public HTTPS link to the image file.</p>
+            {% endif %}
+          </div>
           <label id="prompt-label" class="sr-only" for="prompt-input">Image prompt</label>
           <textarea id="prompt-input" maxlength="2000" minlength="5" placeholder="Describe what the models should create…" required{% if demo_examples %} readonly{% endif %}>{% if demo_examples %}{{ demo_examples.image.prompt }}{% endif %}</textarea>
           <details class="experiment-picker"{% if demo_examples %} hidden{% endif %}>
@@ -86,6 +99,7 @@
             <div class="model-options">
               <label class="sr-only" for="model-search">Search models</label>
               <input id="model-search" class="model-search" type="search" placeholder="Search models or providers" autocomplete="off">
+              <p id="model-match-count" class="model-match-count" role="status"></p>
               <div id="model-grid" class="model-list" role="group" aria-labelledby="model-title"></div>
               {% if not demo_examples %}
                 <p id="deepseek-setup" class="model-setup" hidden>
@@ -115,7 +129,7 @@
           {% if demo_examples %}
             <p id="sample-note" class="sample-note" hidden>
               Illustrative samples.
-              <span id="image-sample-credit">NASA photos from the <a class="settings-link" href="https://science.nasa.gov/resource/harrison-jack-schmitt-busy-on-the-moon-apollo-17/">Apollo 17 archive</a> and <a class="settings-link" href="https://www.nasa.gov/image-article/driving-moon/">Driving on the Moon</a>.</span>
+              <span id="image-sample-credit">Photos from <a class="settings-link" href="https://science.nasa.gov/moon/image-galleries/views-from-the-lunar-surface/">NASA’s Apollo archives</a>.</span>
             </p>
           {% endif %}
         </section>
@@ -123,7 +137,7 @@
         {% if demo_examples %}
           <aside class="panel live-card" aria-labelledby="live-title">
             <h2 id="live-title">Run your own prompts</h2>
-            <p>Create an account and connect a provider key to compare live image and text models.</p>
+            <p>Create an account and connect a provider key to run live comparisons.</p>
             <a class="dark-button" href="{% url 'signup' %}">Create an account <span class="action-arrow" aria-hidden="true"></span></a>
           </aside>
         {% else %}

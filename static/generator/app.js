@@ -4,18 +4,29 @@
   const selections = {
     image: new Set(['sdxl-lightning', 'flux-pro']),
     text: new Set(['gpt-5-mini', 'claude-haiku']),
+    vision: new Set(['claude-haiku', 'gemini-flash']),
   };
-  const drafts = { image: { prompt: '', experiment: '' }, text: { prompt: '', experiment: '' } };
   const modeDetails = {
     image: {
+      label: 'Image',
+      catalog: 'image',
       title: 'Describe your image',
       placeholder: 'A quiet alpine observatory beneath a sky full of aurora, editorial photography, intricate detail…',
     },
     text: {
+      label: 'Text',
+      catalog: 'text',
       title: 'Write a text prompt',
       placeholder: 'Explain why the sky changes color at sunset in three sentences for a curious ten-year-old…',
     },
+    vision: {
+      label: 'Image analysis',
+      catalog: 'vision',
+      title: 'Ask about an image',
+      placeholder: 'Describe the main subjects, textures, and lighting in this image…',
+    },
   };
+  const drafts = Object.fromEntries(Object.keys(modeDetails).map(mode => [mode, { prompt: '', experiment: '' }]));
   const maxModels = 4;
   const experiments = {
     image: {
@@ -33,6 +44,11 @@
         label: 'Materials and light',
         prompt: 'A close-up photograph of a handmade glazed ceramic mug on a brushed aluminum tray. Soft morning light from the upper left. Show the fine cracks in the glaze, the rough linen beneath the tray, and a faint reflection in the aluminum.',
         goal: 'Compare how clearly the image distinguishes ceramic, metal, and linen under the same light.',
+      },
+      texture: {
+        label: 'Seamless material texture',
+        prompt: 'A square, seamless tile of warm ivory limestone. Show tiny pores, fine grain, and subtle mineral variations. Photograph the flat surface straight on under diffuse light, with no shadows or objects. Keep the pattern continuous across opposite edges.',
+        goal: 'Check the surface detail, even lighting, and whether repeated tiles show a seam.',
       },
       storytelling: {
         label: 'Visual storytelling',
@@ -57,11 +73,27 @@
         goal: 'Compare the trade-offs, the recommendation, and the evidence each model asks for.',
       },
     },
+    vision: {
+      details: {
+        label: 'Describe visual details',
+        prompt: 'Describe the main subjects, background, lighting, and materials. Separate details you can see clearly from details you are unsure about.',
+        goal: 'Compare observed details and how each model handles uncertainty.',
+      },
+      read_text: {
+        label: 'Read visible text',
+        prompt: 'Transcribe the visible text in reading order. Preserve case and punctuation. Use [unclear] where letters are hard to read.',
+        goal: 'Compare exact spelling, reading order, and unknown characters.',
+      },
+    },
   };
   const prompt = document.getElementById('prompt-input');
+  const visionInput = document.getElementById('vision-input');
+  const imageUrl = document.getElementById('image-url');
+  const visionSampleImage = document.getElementById('vision-sample-image');
   const promptExperiment = document.getElementById('prompt-experiment');
   const experimentGoal = document.getElementById('experiment-goal');
   const modelSearch = document.getElementById('model-search');
+  const modelMatchCount = document.getElementById('model-match-count');
   const modelSelection = document.getElementById('model-selection');
   const modelPicker = document.getElementById('model-picker');
   const modelSummary = document.getElementById('model-summary');
@@ -89,8 +121,9 @@
 
   function renderSelection() {
     const selected = selections[kind];
+    const catalogCount = models.filter(model => model.modes.includes(kind)).length;
     modelSelection.textContent = `${selected.size} of ${maxModels} selected`;
-    modelSummaryLabel.textContent = selected.size ? 'Browse models' : 'Select models';
+    modelSummaryLabel.textContent = `Browse ${catalogCount} ${modeDetails[kind].catalog} models`;
     selectedModels.replaceChildren(...models.filter(model => selected.has(model.key)).map(model => {
       const item = document.createElement('li');
       const mark = document.createElement('span');
@@ -101,7 +134,7 @@
       const name = document.createElement('strong');
       name.textContent = model.name;
       const category = document.createElement('span');
-      category.textContent = model.category;
+      category.textContent = model.developer === model.category ? model.developer : `${model.developer} · ${model.category}`;
       const copy = document.createElement('span');
       copy.className = 'selected-model-copy';
       copy.append(name, category);
@@ -125,21 +158,23 @@
     const grid = document.getElementById('model-grid');
     const query = modelSearch.value.toLowerCase().trim();
     const selected = selections[kind];
-    const matches = models.filter(model => model.kind === kind &&
-      `${model.name} ${model.category} ${model.description}`.toLowerCase().includes(query));
+    const matches = models.filter(model => model.modes.includes(kind) &&
+      `${model.name} ${model.developer} ${model.category} ${model.description}`.toLowerCase().includes(query));
+    modelMatchCount.textContent = `${matches.length} ${matches.length === 1 ? 'model' : 'models'}`;
     grid.replaceChildren(...matches.map(model => {
+      const available = model.available_modes.includes(kind);
       const row = document.createElement('label');
       row.className = 'model-option';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.value = model.key;
       checkbox.checked = selected.has(model.key);
-      checkbox.disabled = !model.available;
+      checkbox.disabled = !available;
       checkbox.setAttribute('aria-label', model.name);
       const copy = document.createElement('span');
       copy.className = 'model-option-copy';
-      const description = model.available ? model.description : (demoExamples ? 'Available in live comparisons' : 'API key required');
-      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(model.category)} · ${escapeHtml(description)}</span>`;
+      const description = available ? model.description : (demoExamples ? 'Available in live comparisons' : 'API key required');
+      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(model.developer)} · ${escapeHtml(description)}</span>`;
       row.append(checkbox, copy);
       checkbox.addEventListener('change', () => {
         if (!checkbox.checked) selected.delete(model.key);
@@ -152,7 +187,7 @@
       });
       return row;
     }));
-    if (deepseekSetup) deepseekSetup.hidden = !matches.some(model => !model.available);
+    if (deepseekSetup) deepseekSetup.hidden = !matches.some(model => !model.available_modes.includes(kind));
     if (!matches.length) {
       const empty = document.createElement('p');
       empty.className = 'hint';
@@ -162,9 +197,17 @@
   }
 
   function renderMode() {
-    const { title, placeholder } = modeDetails[kind];
-    document.getElementById('prompt-title').textContent = demoExamples ? `Sample ${kind} prompt` : title;
-    document.getElementById('prompt-label').textContent = kind === 'image' ? 'Image prompt' : 'Text prompt';
+    const { title, placeholder, label } = modeDetails[kind];
+    document.getElementById('prompt-title').textContent = demoExamples ? `Sample ${label.toLowerCase()} prompt` : title;
+    document.getElementById('prompt-label').textContent = `${label} prompt`;
+    visionInput.hidden = kind !== 'vision';
+    if (imageUrl) {
+      imageUrl.disabled = kind !== 'vision';
+      imageUrl.required = kind === 'vision';
+    }
+    if (visionSampleImage && kind === 'vision') {
+      visionSampleImage.src = demoExamples.vision.source_image;
+    }
     prompt.placeholder = placeholder;
     prompt.value = demoExamples ? demoExamples[kind].prompt : drafts[kind].prompt;
     promptExperiment.replaceChildren(new Option('Choose an experiment', ''), ...Object.entries(experiments[kind])
@@ -213,12 +256,12 @@
     overallStatus.hidden = false;
     runPrompt.hidden = false;
     resultGrid.hidden = false;
-    comparison.classList.toggle('text-comparison', data.kind === 'text');
+    comparison.classList.toggle('text-comparison', data.kind !== 'image');
     if (data.demo) {
       overallStatus.textContent = 'Sample results';
       overallStatus.className = 'status-pill';
       document.getElementById('sample-note').hidden = false;
-      document.getElementById('image-sample-credit').hidden = data.kind !== 'image';
+      document.getElementById('image-sample-credit').hidden = data.kind === 'text';
     } else {
       renderStatus(overallStatus, data);
     }
@@ -262,7 +305,7 @@
         const placeholder = document.createElement('div');
         placeholder.className = `image-placeholder ${model.status}`;
         const stopped = model.status === 'failed' || model.status === 'canceled';
-        const running = data.kind === 'text' ? 'Generating answer…' : 'Generating image…';
+        const running = data.kind === 'image' ? 'Generating image…' : 'Generating answer…';
         placeholder.textContent = model.error || (stopped ? 'This model returned no result.' :
           (model.status === 'queued' ? 'Waiting to start…' : running));
         card.append(placeholder);
@@ -335,7 +378,12 @@
       const response = await fetch('/api/generations/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
-        body: JSON.stringify({ kind, prompt: text, models: [...selected] }),
+        body: JSON.stringify({
+          kind,
+          prompt: text,
+          models: [...selected],
+          ...(kind === 'vision' ? { image_url: imageUrl.value.trim() } : {}),
+        }),
       });
       const data = await readResponse(response, `Request failed (${response.status})`);
       renderResults(data);
@@ -408,7 +456,7 @@
         prompt.textContent = item.prompt;
         const meta = document.createElement('small');
         const created = new Date(item.created_at);
-        const mode = item.kind === 'text' ? 'Text' : 'Image';
+        const mode = modeDetails[item.kind].label;
         meta.textContent = Number.isNaN(created.valueOf()) ? mode : `${mode} · ${historyDate.format(created)}`;
         copy.append(prompt, meta);
         const status = document.createElement('span');

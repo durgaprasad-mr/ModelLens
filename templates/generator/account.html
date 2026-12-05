@@ -20,9 +20,9 @@
           <h2 id="{{ provider.key }}-title">{{ provider.name }}</h2>
           {% if provider.configured %}<p role="status">A {{ provider.name }} key is configured.</p>{% endif %}
           {% if provider.key == "deepseek" and not provider.configured %}
-            <p>Add a key to compare DeepSeek with other text models. <a class="settings-link" href="https://platform.deepseek.com/api_keys" rel="noreferrer">Create a DeepSeek API key ↗</a></p>
+            <p>Add a key to include DeepSeek in text and image analysis comparisons. <a class="settings-link" href="https://platform.deepseek.com/api_keys" rel="noreferrer">Create a DeepSeek API key ↗</a></p>
           {% elif provider.key == "replicate" and not provider.configured %}
-            <p>Add a key to run image models and most text models. <a class="settings-link" href="https://replicate.com/account/api-tokens" rel="noreferrer">Create a Replicate API key ↗</a></p>
+            <p>Add a key to run image generation, text, and image analysis models. <a class="settings-link" href="https://replicate.com/account/api-tokens" rel="noreferrer">Create a Replicate API key ↗</a></p>
           {% endif %}
           {% if provider.form %}
             <form method="post">
