@@ -8,11 +8,10 @@ from django.core.cache import cache
 from django.db.models import Case, Exists, F, OuterRef, Q, Value, When
 from django.utils import timezone
 
+from .catalog import MODEL_CATALOG, model_supports_mode
 from .credentials import get_provider_token
 from .models import GenerationRequest, ModelGeneration
-from .providers import (
-    DeepSeekProvider, MODEL_CATALOG, ProviderError, ProviderRateLimited, ProviderRequestRejected, ReplicateProvider,
-)
+from .providers import DeepSeekProvider, ProviderError, ProviderRateLimited, ProviderRequestRejected, ReplicateProvider
 
 TERMINAL_STATES = {"succeeded", "failed", "canceled"}
 RETRYABLE_STATES = {"failed", "canceled"}
@@ -39,7 +38,7 @@ def generate_model_images(
 
     for model_key in selected_models:
         model_entry = MODEL_CATALOG.get(model_key, {})
-        if not model_entry or model_entry.get("kind") == "text":
+        if not model_entry or not model_supports_mode(model_entry, "image"):
             continue
         try:
             prediction = provider.create_prediction(model_key, prompt)
@@ -110,7 +109,8 @@ def _start_next_prediction(record: GenerationRequest) -> bool:
             provider = DeepSeekProvider(token=get_provider_token("deepseek", record.account_id))
         else:
             provider = ReplicateProvider(token=get_provider_token("replicate", record.account_id))
-        prediction = provider.create_prediction(item.model_key, record.prompt)
+        inputs = {"image_url": record.image_url} if record.kind == "vision" else {}
+        prediction = provider.create_prediction(item.model_key, record.prompt, **inputs)
     except ProviderRateLimited as exc:
         retry_at = _cooldown(cooldown_key, exc.retry_after)
         if item.start_attempts + 1 < MAX_START_ATTEMPTS:

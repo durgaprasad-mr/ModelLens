@@ -15,9 +15,10 @@ from django.urls import reverse
 from django.utils import timezone
 from requests import Response
 
+from .catalog import MODEL_CATALOG
 from .credentials import get_provider_token, get_replicate_token
 from .models import GenerationRequest, ModelGeneration, ProviderCredential
-from .providers import DeepSeekProvider, MODEL_CATALOG, ProviderError, ProviderRateLimited, ReplicateProvider
+from .providers import DeepSeekProvider, ProviderError, ProviderRateLimited, ReplicateProvider
 from .services import POLL_COOLDOWN_KEY, START_COOLDOWN_KEY, START_SLOT_KEY
 
 
@@ -54,10 +55,37 @@ class ReplicateProviderTests(TestCase):
             with self.subTest(model=key):
                 ReplicateProvider().create_prediction(key, "A cloudy mountain lake")
                 self.assertEqual(post.call_args.args[0], f"{ReplicateProvider.API_ROOT}/models/{model['id']}/predictions")
-                inputs = {"prompt": "A cloudy mountain lake"}
-                if model.get("kind") == "text":
+                inputs = {**model.get("input_defaults", {}), model.get("prompt_field", "prompt"): "A cloudy mountain lake"}
+                if "token_limit" in model:
                     inputs[model["token_limit"]] = 2048
                 self.assertEqual(post.call_args.kwargs["json"], {"input": inputs})
+
+    @patch("generator.providers.requests.post")
+    def test_vision_inputs_match_each_provider_schema(self, post):
+        image = "https://images.example/photo.jpg"
+        prompt = "Describe this image"
+        post.return_value.ok = True
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {"id": "analysis", "status": "succeeded", "output": ["An", " image"]}
+        replicate = ReplicateProvider(token="test-token")
+        for key, field, value in (
+            ("claude-sonnet-5", "image", image),
+            ("gemini-4-carbon", "images", [image]),
+            ("gpt-5-6-terra", "image_input", [image]),
+        ):
+            with self.subTest(key=key):
+                result = replicate.create_prediction(key, prompt, image_url=image)
+                self.assertEqual(post.call_args.kwargs["json"]["input"][field], value)
+                self.assertEqual(result["output_text"], "An image")
+                self.assertEqual(result["output_urls"], [])
+        post.return_value.json.return_value = {"id": "analysis", "choices": [{"message": {"content": "A photo."}}]}
+        DeepSeekProvider(token="test-token").create_prediction("deepseek-flash", prompt, image_url=image)
+        self.assertEqual(post.call_args.kwargs["json"]["messages"], [{
+            "role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": image}},
+                {"type": "text", "text": prompt},
+            ],
+        }])
 
     @override_settings(REPLICATE_API_TOKEN="test-token")
     @patch("generator.providers.requests.post")
@@ -104,7 +132,10 @@ class GenerationApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         catalog = re.search(r'<script id="model-catalog" type="application/json">(.*?)</script>', response.content.decode())
         self.assertIsNotNone(catalog)
-        self.assertEqual([model["key"] for model in json.loads(catalog.group(1))], list(MODEL_CATALOG))
+        entries = {model["key"]: model for model in json.loads(catalog.group(1))}
+        self.assertEqual(list(entries), list(MODEL_CATALOG))
+        self.assertEqual(entries["claude-haiku"]["modes"], ["text", "vision"])
+        self.assertEqual(entries["nano-banana-2-1"]["modes"], ["image"])
 
     @override_settings(REPLICATE_API_TOKEN="test-token", RATE_LIMIT_PER_HOUR=10)
     @patch("generator.views.start_generation")
@@ -153,6 +184,52 @@ class GenerationApiTests(TestCase):
                 self.assertEqual(result.status_code, status)
         self.assertIn("DeepSeek", result.json()["error"])
         self.assertFalse(GenerationRequest.objects.exists())
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.providers.requests.post")
+    def test_vision_rejects_invalid_links_and_models_before_calling_provider(self, post):
+        url = reverse("create_generation")
+        for image in ("", "http://images.example/photo.jpg", "https://127.0.0.1/a.jpg",
+                      "https://service.internal/a.jpg", "https://user:password@images.example/a.jpg"):
+            with self.subTest(image=image):
+                payload = {"kind": "vision", "prompt": "Describe the image", "models": ["claude-haiku"], "image_url": image}
+                result = self.client.post(url, payload, content_type="application/json")
+                self.assertEqual(result.status_code, 400)
+        result = self.client.post(url, {
+            "kind": "vision", "prompt": "Describe the image", "models": ["flux-pro"],
+            "image_url": "https://images.example/photo.jpg",
+        }, content_type="application/json")
+        self.assertEqual(result.status_code, 400)
+        self.assertFalse(GenerationRequest.objects.exists())
+        post.assert_not_called()
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.providers.requests.get")
+    @patch("generator.providers.requests.post")
+    def test_vision_polls_and_saves_answers_for_both_models(self, post, get):
+        post.side_effect = [
+            self._provider_response({"id": "claude", "status": "processing"}),
+            self._provider_response({"id": "gemini", "status": "succeeded", "output": ["Gemini", " answer"]}),
+        ]
+        get.return_value = self._provider_response({"id": "claude", "status": "succeeded", "output": ["Claude", " answer"]})
+        image = "https://images.example/lunar.jpg?key=test"
+        created = self.client.post(reverse("create_generation"), {
+            "kind": "vision", "image_url": image, "prompt": "Describe the image", "models": ["claude-haiku", "gemini-flash"],
+        }, content_type="application/json")
+        self.assertEqual(created.status_code, 201)
+        record = GenerationRequest.objects.get(public_id=created.json()["id"])
+        self.assertEqual(record.image_url, image)
+        status_url = reverse("generation_status", args=[record.public_id])
+        cache.delete(START_SLOT_KEY)
+        self.client.get(status_url)
+        result = self.client.get(status_url).json()
+        self.assertEqual(result["kind"], "vision")
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual([model["text"] for model in result["models"]], ["Claude answer", "Gemini answer"])
+        self.assertEqual([model["images"] for model in result["models"]], [[], []])
+        self.assertEqual(post.call_args_list[0].kwargs["json"]["input"]["image"], image)
+        self.assertEqual(post.call_args_list[1].kwargs["json"]["input"]["images"], [image])
+        self.assertNotIn(image, self.client.get(reverse("generation_history")).content.decode())
 
     @override_settings(REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="test-deepseek-token")
     @patch("generator.providers.requests.get")

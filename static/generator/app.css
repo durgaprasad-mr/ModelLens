@@ -267,7 +267,7 @@ h1, h2, h3, .wordmark { font-family: var(--display); }
 }
 .comparison-modes input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 4px #35527017; }
 
-textarea, select, .model-search, .account-page input:not([type='hidden']) {
+textarea, select, .model-search, .vision-input input, .account-page input:not([type='hidden']) {
   width: 100%;
   border: 1px solid #d6e1da;
   border-radius: 11px;
@@ -286,6 +286,11 @@ textarea {
 
 textarea::placeholder, .model-search::placeholder { color: #64756b; opacity: 1; }
 textarea[readonly] { min-height: 100px; }
+.vision-input { display: grid; gap: 4px; margin-bottom: 12px; }
+.vision-input label { color: var(--ink); font-size: 13px; font-weight: 700; }
+.vision-input input { min-height: 43px; padding: 8px 11px; }
+.vision-sample { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: 13px; }
+.vision-sample img { width: 120px; height: 78px; border-radius: 9px; object-fit: cover; }
 .prompt-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 17px; }
 .prompt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
 
@@ -388,6 +393,7 @@ textarea[readonly] { min-height: 100px; }
 .model-picker[open] summary { border-color: #8ca698; }
 .model-picker[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
 .model-options { margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.model-match-count { margin: 6px 3px 0; color: var(--muted); font-size: 12px; }
 .model-list { display: grid; gap: 4px; max-height: min(330px, 43vh); overflow-y: auto; overscroll-behavior: contain; margin-top: 7px; padding: 2px; }
 .model-option { display: flex; min-height: 50px; align-items: center; gap: 9px; padding: 8px; border-radius: 7px; }
 .model-option:hover, .model-option:has(input:checked) { background: #e4eedc; }
@@ -557,6 +563,10 @@ textarea[readonly] { min-height: 100px; }
   .result-heading { flex-wrap: wrap; }
   .section-heading h2 { font-size: 17px; }
   .comparison-modes span { min-width: 52px; }
+}
+
+@media (max-width: 520px) {
+  .composer-heading { flex-direction: column-reverse; align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

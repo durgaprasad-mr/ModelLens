@@ -1,11 +1,14 @@
 import json
 import time
+from ipaddress import ip_address
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
-from django.core.exceptions import RequestDataTooBig
+from django.core.exceptions import RequestDataTooBig, ValidationError
+from django.core.validators import URLValidator
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -13,11 +16,11 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_safe
 
+from .catalog import MODEL_CATALOG, MODES, model_developer, model_supports_mode
 from .credentials import account_scope, get_provider_token
 from .demo import sample_comparisons
 from .forms import GenerationForm
 from .models import GeneratedImage, GenerationRequest, ModelGeneration
-from .providers import MODEL_CATALOG
 from .services import (
     RETRYABLE_STATES,
     TERMINAL_STATES,
@@ -28,25 +31,49 @@ from .services import (
     start_generation,
 )
 
+validate_https_url = URLValidator(schemes=["https"])
+
+
+def _public_image_url(value: object) -> str:
+    if not isinstance(value, str) or not 1 <= len(value.strip()) <= 2048:
+        return ""
+    url = value.strip()
+    try:
+        validate_https_url(url)
+        parsed = urlsplit(url)
+        if parsed.username is not None or parsed.password is not None or parsed.port not in (None, 443):
+            return ""
+    except (ValidationError, ValueError):
+        return ""
+
+    host = (parsed.hostname or "").rstrip(".").lower()
+    try:
+        return url if ip_address(host).is_global else ""
+    except ValueError:
+        return url if "." in host and not host.endswith((".internal", ".localhost", ".local")) else ""
+
 
 def _render_home(request: HttpRequest, **context) -> HttpResponse:
     demo = sample_comparisons() if settings.MODELLENS_PUBLIC_ACCESS and not request.user.is_authenticated else None
     account_id = None if demo else account_scope(request.user)
     deepseek_configured = not demo and bool(get_provider_token("deepseek", account_id))
     replicate_configured = not demo and bool(get_provider_token("replicate", account_id))
-    models = [
-        {
+    models = []
+    for key, model in MODEL_CATALOG.items():
+        modes = [mode for mode in MODES if model_supports_mode(model, mode)]
+        if demo:
+            available_modes = [mode for mode in modes if key in demo[mode]["outputs"]]
+        else:
+            available_modes = modes if model.get("provider") != "deepseek" or deepseek_configured else []
+        models.append({
             "key": key,
             "name": model["name"],
             "description": model["description"],
             "category": model["category"],
-            "kind": model.get("kind", "image"),
-            "available": key in demo[model.get("kind", "image")]["outputs"] if demo else (
-                model.get("provider") != "deepseek" or deepseek_configured
-            ),
-        }
-        for key, model in MODEL_CATALOG.items()
-    ]
+            "developer": model_developer(model),
+            "modes": modes,
+            "available_modes": available_modes,
+        })
     return render(request, "generator/home.html", {
         "model_catalog": models,
         "demo_examples": demo,
@@ -111,8 +138,8 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Request body must be a JSON object."}, status=400)
 
     kind = payload.get("kind", "image")
-    if kind not in ("image", "text"):
-        return JsonResponse({"error": "Choose an image or text comparison."}, status=400)
+    if kind not in MODES:
+        return JsonResponse({"error": "Choose image generation, text, or image analysis."}, status=400)
     prompt = payload.get("prompt")
     if not isinstance(prompt, str) or not 5 <= len(prompt.strip()) <= 2000:
         return JsonResponse({"error": "Prompt must contain between 5 and 2,000 characters."}, status=400)
@@ -121,10 +148,13 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Select between 1 and 4 models."}, status=400)
     if any(not isinstance(key, str) or key not in MODEL_CATALOG for key in selected_models):
         return JsonResponse({"error": "One or more selected models are invalid."}, status=400)
-    if any(MODEL_CATALOG[key].get("kind", "image") != kind for key in selected_models):
+    if any(not model_supports_mode(MODEL_CATALOG[key], kind) for key in selected_models):
         return JsonResponse({"error": "Choose models that match the comparison type."}, status=400)
     if len(set(selected_models)) != len(selected_models):
         return JsonResponse({"error": "Select each model only once."}, status=400)
+    image_url = _public_image_url(payload.get("image_url")) if kind == "vision" else ""
+    if kind == "vision" and not image_url:
+        return JsonResponse({"error": "Enter a public HTTPS link to an image for analysis."}, status=400)
     missing_provider = _missing_provider(selected_models, account_id)
     if missing_provider:
         return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
@@ -135,7 +165,8 @@ def create_generation(request: HttpRequest) -> JsonResponse:
 
     with transaction.atomic():
         record = GenerationRequest.objects.create(
-            account_id=account_id, prompt=prompt.strip(), kind=kind, selected_models=selected_models, image_count=1,
+            account_id=account_id, prompt=prompt.strip(), kind=kind, selected_models=selected_models,
+            image_count=1, image_url=image_url,
         )
         ModelGeneration.objects.bulk_create([
             ModelGeneration(request=record, model_key=key, model_name=MODEL_CATALOG[key]["name"])

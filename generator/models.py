@@ -5,7 +5,7 @@ from django.db import models
 
 
 class GenerationRequest(models.Model):
-    KIND_CHOICES = [("image", "Image"), ("text", "Text")]
+    KIND_CHOICES = [("image", "Image"), ("text", "Text"), ("vision", "Image analysis")]
     STATUS_CHOICES = [
         ("queued", "Queued"),
         ("processing", "Processing"),
@@ -15,7 +15,8 @@ class GenerationRequest(models.Model):
 
     prompt = models.TextField()
     account = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, editable=False)
-    kind = models.CharField(max_length=5, choices=KIND_CHOICES, default="image")
+    kind = models.CharField(max_length=6, choices=KIND_CHOICES, default="image")
+    image_url = models.URLField(max_length=2048, blank=True)
     selected_models = models.JSONField(default=list, blank=True)
     image_count = models.PositiveIntegerField(default=3)
     created_at = models.DateTimeField(auto_now_add=True)
