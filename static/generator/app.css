@@ -410,6 +410,19 @@ textarea[readonly] { min-height: 100px; }
 .status-pill.processing, .status-pill.starting, .status-pill.queued, .status-pill.partial { background: #fff1ce; color: #69521b; }
 .status-pill.failed, .status-pill.canceled { background: #fce8e4; color: var(--red); }
 .run-prompt { margin-bottom: 12px; padding: 3px 10px; border-left: 3px solid #a1be73; color: var(--muted); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.billing-notice {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 13px;
+  border: 1px solid #ead1bf;
+  border-radius: 10px;
+  background: #fff6ed;
+  color: #603a25;
+  font-size: 13px;
+}
+.billing-notice h3 { font-size: 14px; }
 .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .result-card { min-width: 0; padding: 10px; border: 1px solid #e3e9e1; border-radius: 11px; background: var(--surface); }
 .result-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; }

@@ -110,6 +110,7 @@
   const comparisonEmpty = document.getElementById('comparison-empty');
   const overallStatus = document.getElementById('overall-status');
   const runPrompt = document.getElementById('run-prompt');
+  const replicateBilling = document.getElementById('replicate-billing');
   const resultGrid = document.getElementById('result-grid');
   const historyList = document.getElementById('history-list');
   const modelOrder = new Map();
@@ -253,6 +254,7 @@
     const blind = blindComparison.checked && !revealed.has(data.id);
     revealModels.hidden = !blind;
     comparisonEmpty.hidden = true;
+    replicateBilling.hidden = !data.models.some(model => model.replicate_billing_required);
     overallStatus.hidden = false;
     runPrompt.hidden = false;
     resultGrid.hidden = false;
@@ -306,7 +308,8 @@
         placeholder.className = `image-placeholder ${model.status}`;
         const stopped = model.status === 'failed' || model.status === 'canceled';
         const running = data.kind === 'image' ? 'Generating image…' : 'Generating answer…';
-        placeholder.textContent = model.error || (stopped ? 'This model returned no result.' :
+        const error = model.replicate_billing_required ? 'Replicate billing required.' : model.error;
+        placeholder.textContent = error || (stopped ? 'This model returned no result.' :
           (model.status === 'queued' ? 'Waiting to start…' : running));
         card.append(placeholder);
       }

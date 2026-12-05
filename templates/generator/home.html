@@ -125,6 +125,11 @@
             <p>Your results will appear here after you run a comparison.</p>
           </div>
           <p id="run-prompt" class="run-prompt" hidden></p>
+          <aside id="replicate-billing" class="billing-notice" aria-labelledby="replicate-billing-title" hidden>
+            <h3 id="replicate-billing-title">Replicate billing required</h3>
+            <p>Set up billing or add credit on the Replicate account that issued your API key. Then retry the failed models.</p>
+            <a class="quiet-button" href="https://replicate.com/account/billing" target="_blank" rel="noopener noreferrer">Open Replicate billing</a>
+          </aside>
           <div id="result-grid" class="result-grid" hidden></div>
           {% if demo_examples %}
             <p id="sample-note" class="sample-note" hidden>
