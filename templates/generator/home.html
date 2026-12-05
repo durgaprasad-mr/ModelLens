@@ -32,8 +32,8 @@
         <div>
           <h1 id="page-title">Compare AI models<span>.</span></h1>
           <p>Compare image generation, text answers, and image analysis side by side.</p>
-          {% if provider_settings_url and not replicate_configured and not demo_examples %}
-            <p><a class="settings-link" href="{{ provider_settings_url }}">Add a Replicate key</a> to run Replicate models in any mode.</p>
+          {% if provider_settings_url and not replicate_configured and not cloudflare_configured and not demo_examples %}
+            <p>Connect a provider for live runs. <a class="settings-link" href="{{ provider_settings_url }}#cloudflare-title">Set up Cloudflare’s free tier</a></p>
           {% endif %}
         </div>
         <span class="workspace-mode">{% if demo_examples %}Public demo{% else %}Live workspace{% endif %}</span>
@@ -93,6 +93,13 @@
             <h2 id="model-title">Selected models</h2>
             <span id="model-selection" class="selection-count" role="status"></span>
           </div>
+          {% if not demo_examples %}
+            <label class="blind-control cloudflare-control"><input type="checkbox" id="cloudflare-only"{% if cloudflare_only %} checked{% endif %}> Cloudflare only</label>
+            <p id="cloudflare-setup" class="model-setup" hidden>
+              {% if provider_settings_url %}<a class="settings-link" href="{{ provider_settings_url }}#cloudflare-title">Connect Cloudflare Workers AI</a> to use the free plan.{% else %}Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN to enable Cloudflare.{% endif %}
+            </p>
+            <p id="cloudflare-mode-note" class="model-setup" hidden>Cloudflare models are available in Image and Text.</p>
+          {% endif %}
           <ul id="selected-models" class="selected-models" aria-label="Models in the comparison"></ul>
           <details id="model-picker" class="model-picker">
             <summary id="model-summary"><span id="model-summary-label">Browse models</span></summary>
@@ -129,6 +136,11 @@
             <h3 id="replicate-billing-title">Replicate billing required</h3>
             <p>Set up billing or add credit on the Replicate account that issued your API key. Then retry the failed models.</p>
             <a class="quiet-button" href="https://replicate.com/account/billing" target="_blank" rel="noopener noreferrer">Open Replicate billing</a>
+            {% if cloudflare_configured %}
+              <a class="settings-link" href="{% url 'home' %}?provider=cloudflare#workbench">Start a Cloudflare comparison</a>
+            {% elif provider_settings_url %}
+              <a class="settings-link" href="{{ provider_settings_url }}#cloudflare-title">Set up Cloudflare’s free tier</a>
+            {% endif %}
           </aside>
           <div id="result-grid" class="result-grid" hidden></div>
           {% if demo_examples %}
@@ -156,7 +168,8 @@
         {% endif %}
       </div>
       {% if not demo_examples %}
-        <p class="disclaimer">Live runs send your prompt to the selected providers and may incur charges on your provider accounts.</p>
+        <p class="disclaimer" id="provider-charge-note"{% if cloudflare_only %} hidden{% endif %}>Live runs send your prompt to the selected providers and may incur charges on your provider accounts.</p>
+        <p class="disclaimer" id="cloudflare-plan-note"{% if not cloudflare_only %} hidden{% endif %}>Cloudflare runs use your Workers plan. The Free plan stops at its daily allowance.</p>
       {% endif %}
     </main>
     {% include "generator/footer.html" %}

@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.db.models import Case, Exists, F, OuterRef, Q, Value, When
+from django.urls import reverse
 from django.utils import timezone
 
 from .catalog import MODEL_CATALOG, model_supports_mode
@@ -13,6 +15,7 @@ from .credentials import get_provider_token
 from .models import GenerationRequest, ModelGeneration
 from .providers import (
     REPLICATE_BILLING_MESSAGE,
+    CloudflareProvider,
     DeepSeekProvider,
     ProviderError,
     ProviderRateLimited,
@@ -25,9 +28,15 @@ RETRYABLE_STATES = {"failed", "canceled"}
 START_SLOT_KEY = "modellens:replicate-start-slot"
 START_COOLDOWN_KEY = "modellens:replicate-start-cooldown"
 POLL_COOLDOWN_KEY = "modellens:replicate-poll-cooldown"
-DEEPSEEK_SLOT_KEY = "modellens:deepseek-start-slot"
-DEEPSEEK_COOLDOWN_KEY = "modellens:deepseek-start-cooldown"
-DEEPSEEK_MODELS = tuple(key for key, model in MODEL_CATALOG.items() if model.get("provider") == "deepseek")
+PROVIDER_STARTS = {
+    "replicate": (START_SLOT_KEY, START_COOLDOWN_KEY, ReplicateProvider),
+    "deepseek": ("modellens:deepseek-start-slot", "modellens:deepseek-start-cooldown", DeepSeekProvider),
+    "cloudflare": ("modellens:cloudflare-start-slot", "modellens:cloudflare-start-cooldown", CloudflareProvider),
+}
+PROVIDER_MODELS = {
+    provider: [key for key, model in MODEL_CATALOG.items() if model.get("provider", "replicate") == provider]
+    for provider in PROVIDER_STARTS
+}
 MAX_START_ATTEMPTS = 4
 WAITING_FOR_PROVIDER = "{provider} asked us to wait. ModelLens will retry automatically."
 
@@ -45,7 +54,7 @@ def generate_model_images(
 
     for model_key in selected_models:
         model_entry = MODEL_CATALOG.get(model_key, {})
-        if not model_entry or not model_supports_mode(model_entry, "image"):
+        if not model_entry or model_entry.get("provider", "replicate") != "replicate" or not model_supports_mode(model_entry, "image"):
             continue
         try:
             prediction = provider.create_prediction(model_key, prompt)
@@ -94,30 +103,30 @@ def _start_next_prediction(record: GenerationRequest) -> bool:
     now = timezone.now()
     queued = record.model_generations.filter(status="queued", prediction_id="")
     ready = queued.filter(Q(retry_at__isnull=True) | Q(retry_at__lte=now))
-    replicate_cooldown = _account_cache_key(START_COOLDOWN_KEY, record)
-    deepseek_cooldown = _account_cache_key(DEEPSEEK_COOLDOWN_KEY, record)
-    if cache.get(replicate_cooldown):
-        ready = ready.filter(model_key__in=DEEPSEEK_MODELS)
-    if cache.get(deepseek_cooldown):
-        ready = ready.exclude(model_key__in=DEEPSEEK_MODELS)
+    for provider_name, (_, cooldown, _) in PROVIDER_STARTS.items():
+        if cache.get(_account_cache_key(cooldown, record)):
+            ready = ready.exclude(model_key__in=PROVIDER_MODELS[provider_name])
     item = ready.first()
     if item is None:
         return False
-    is_deepseek = item.model_key in DEEPSEEK_MODELS
-    slot_key = _account_cache_key(DEEPSEEK_SLOT_KEY if is_deepseek else START_SLOT_KEY, record)
-    cooldown_key = deepseek_cooldown if is_deepseek else replicate_cooldown
+    provider_name = MODEL_CATALOG.get(item.model_key, {}).get("provider", "replicate")
+    slot, cooldown, provider_class = PROVIDER_STARTS[provider_name]
+    slot_key = _account_cache_key(slot, record)
+    cooldown_key = _account_cache_key(cooldown, record)
     if not cache.add(slot_key, True, timeout=2):
         return False
     claim = queued.filter(pk=item.pk, updated_at=item.updated_at)
     if not claim.update(status="starting", start_attempts=F("start_attempts") + 1, updated_at=now):
         return False
     try:
-        if is_deepseek:
-            provider = DeepSeekProvider(token=get_provider_token("deepseek", record.account_id))
-        else:
-            provider = ReplicateProvider(token=get_provider_token("replicate", record.account_id))
+        provider = provider_class(token=get_provider_token(provider_name, record.account_id))
         inputs = {"image_url": record.image_url} if record.kind == "vision" else {}
         prediction = provider.create_prediction(item.model_key, record.prompt, **inputs)
+        values = {"prediction_id": prediction["id"], **_prediction_result(prediction)}
+        if image := prediction.get("image_bytes"):
+            path = reverse("comparison_image", args=[record.public_id, item.model_key, uuid4()])
+            caches["comparison_images"].set(path, (image, prediction["image_content_type"]))
+            values["output_urls"] = [path]
     except ProviderRateLimited as exc:
         retry_at = _cooldown(cooldown_key, exc.retry_after)
         if item.start_attempts + 1 < MAX_START_ATTEMPTS:
@@ -132,8 +141,6 @@ def _start_next_prediction(record: GenerationRequest) -> bool:
         values = {"status": "failed", "error": str(exc), "retry_at": None}
     except Exception:
         values = {"status": "failed", "error": "Unexpected error starting this model. Please retry.", "retry_at": None}
-    else:
-        values = {"prediction_id": prediction["id"], **_prediction_result(prediction)}
     record.model_generations.filter(pk=item.pk, status="starting", updated_at=now).update(
         **values, updated_at=timezone.now(),
     )

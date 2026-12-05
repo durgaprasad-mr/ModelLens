@@ -100,6 +100,12 @@
   const modelSummaryLabel = document.getElementById('model-summary-label');
   const selectedModels = document.getElementById('selected-models');
   const deepseekSetup = document.getElementById('deepseek-setup');
+  const cloudflareOnly = document.getElementById('cloudflare-only');
+  const cloudflareSetup = document.getElementById('cloudflare-setup');
+  const cloudflareModeNote = document.getElementById('cloudflare-mode-note');
+  const providerChargeNote = document.getElementById('provider-charge-note');
+  const cloudflarePlanNote = document.getElementById('cloudflare-plan-note');
+  const cloudflareModels = models.filter(model => model.provider === 'cloudflare');
   const blindComparison = document.getElementById('blind-comparison');
   const revealModels = document.getElementById('reveal-models');
   const form = document.getElementById('generation-form');
@@ -120,11 +126,24 @@
   let sampleRuns = 0;
   const historyDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+  function visibleModels() {
+    return (cloudflareOnly?.checked ? cloudflareModels : models).filter(model => model.modes.includes(kind));
+  }
+
+  function selectCloudflareDefaults() {
+    for (const [mode, selected] of Object.entries(selections)) {
+      selected.clear();
+      cloudflareModels.filter(model => model.available_modes.includes(mode)).slice(0, 2)
+        .forEach(model => selected.add(model.key));
+    }
+  }
+
   function renderSelection() {
     const selected = selections[kind];
-    const catalogCount = models.filter(model => model.modes.includes(kind)).length;
+    const catalogCount = visibleModels().length;
     modelSelection.textContent = `${selected.size} of ${maxModels} selected`;
-    modelSummaryLabel.textContent = `Browse ${catalogCount} ${modeDetails[kind].catalog} models`;
+    const catalog = cloudflareOnly?.checked ? 'Cloudflare' : modeDetails[kind].catalog;
+    modelSummaryLabel.textContent = `Browse ${catalogCount} ${catalog} models`;
     selectedModels.replaceChildren(...models.filter(model => selected.has(model.key)).map(model => {
       const item = document.createElement('li');
       const mark = document.createElement('span');
@@ -135,7 +154,7 @@
       const name = document.createElement('strong');
       name.textContent = model.name;
       const category = document.createElement('span');
-      category.textContent = model.developer === model.category ? model.developer : `${model.developer} · ${model.category}`;
+      category.textContent = model.provider === 'cloudflare' ? model.provider_name : model.category;
       const copy = document.createElement('span');
       copy.className = 'selected-model-copy';
       copy.append(name, category);
@@ -159,8 +178,8 @@
     const grid = document.getElementById('model-grid');
     const query = modelSearch.value.toLowerCase().trim();
     const selected = selections[kind];
-    const matches = models.filter(model => model.modes.includes(kind) &&
-      `${model.name} ${model.developer} ${model.category} ${model.description}`.toLowerCase().includes(query));
+    const matches = visibleModels().filter(model =>
+      `${model.name} ${model.developer} ${model.category} ${model.provider_name} ${model.description}`.toLowerCase().includes(query));
     modelMatchCount.textContent = `${matches.length} ${matches.length === 1 ? 'model' : 'models'}`;
     grid.replaceChildren(...matches.map(model => {
       const available = model.available_modes.includes(kind);
@@ -175,7 +194,8 @@
       const copy = document.createElement('span');
       copy.className = 'model-option-copy';
       const description = available ? model.description : (demoExamples ? 'Available in live comparisons' : 'API key required');
-      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(model.developer)} · ${escapeHtml(description)}</span>`;
+      const label = model.provider === 'cloudflare' ? model.provider_name : model.developer;
+      copy.innerHTML = `<strong>${escapeHtml(model.name)}</strong><span>${escapeHtml(label)} · ${escapeHtml(description)}</span>`;
       row.append(checkbox, copy);
       checkbox.addEventListener('change', () => {
         if (!checkbox.checked) selected.delete(model.key);
@@ -188,7 +208,11 @@
       });
       return row;
     }));
-    if (deepseekSetup) deepseekSetup.hidden = !matches.some(model => !model.available_modes.includes(kind));
+    if (deepseekSetup) deepseekSetup.hidden = !matches.some(model =>
+      model.provider === 'deepseek' && !model.available_modes.includes(kind));
+    if (cloudflareSetup) cloudflareSetup.hidden = !matches.some(model =>
+      model.provider === 'cloudflare' && !model.available_modes.includes(kind));
+    if (cloudflareModeNote) cloudflareModeNote.hidden = !cloudflareOnly.checked || kind !== 'vision';
     if (!matches.length) {
       const empty = document.createElement('p');
       empty.className = 'hint';
@@ -300,6 +324,14 @@
           enlarge.setAttribute('aria-label', `Enlarge ${image.alt}`);
           enlarge.append(image);
           enlarge.addEventListener('click', () => openImage(url, image.alt));
+          if (url.startsWith('/api/generations/')) {
+            image.addEventListener('error', () => {
+              const expired = document.createElement('p');
+              expired.className = 'image-placeholder';
+              expired.textContent = 'This Cloudflare image has expired. Run a new comparison to generate another.';
+              enlarge.replaceWith(expired);
+            });
+          }
           images.append(enlarge);
         });
         card.append(images);
@@ -385,6 +417,7 @@
           kind,
           prompt: text,
           models: [...selected],
+          ...(cloudflareOnly?.checked ? { provider: 'cloudflare' } : {}),
           ...(kind === 'vision' ? { image_url: imageUrl.value.trim() } : {}),
         }),
       });
@@ -546,6 +579,14 @@
     });
   });
   modelSearch.addEventListener('input', renderModelOptions);
+  cloudflareOnly?.addEventListener('change', () => {
+    if (cloudflareOnly.checked) selectCloudflareDefaults();
+    providerChargeNote.hidden = cloudflareOnly.checked;
+    cloudflarePlanNote.hidden = !cloudflareOnly.checked;
+    modelSearch.value = '';
+    renderModelOptions();
+    renderSelection();
+  });
   modelPicker.addEventListener('keydown', event => {
     if (event.key === 'Enter' && event.target === modelSearch) event.preventDefault();
     if (event.key === 'Escape' && modelPicker.open) {
@@ -556,6 +597,7 @@
   prompt.addEventListener('input', renderPromptCount);
   form.addEventListener('submit', submitGeneration);
   kind = form.querySelector('input[name="kind"]:checked').value;
+  if (cloudflareOnly?.checked) selectCloudflareDefaults();
   renderMode();
   if (!demoExamples) {
     document.getElementById('refresh-history').addEventListener('click', loadHistory);

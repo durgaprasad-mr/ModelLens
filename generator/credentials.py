@@ -26,6 +26,13 @@ def account_scope(user):
     return None if user.username == "owner" else user.pk
 
 
+def get_environment_provider_token(provider):
+    token = getattr(settings, f"{provider.upper()}_API_TOKEN")
+    if provider == "cloudflare":
+        return f"{settings.CLOUDFLARE_ACCOUNT_ID}:{token}" if token and settings.CLOUDFLARE_ACCOUNT_ID else ""
+    return token
+
+
 def get_provider_token(provider, account_id=None):
     if account_id is not None:
         encrypted = ProviderCredential.objects.filter(account_id=account_id, provider=provider).values_list(
@@ -38,7 +45,7 @@ def get_provider_token(provider, account_id=None):
         except InvalidToken:
             return ""
 
-    token = getattr(settings, f"{provider.upper()}_API_TOKEN")
+    token = get_environment_provider_token(provider)
     if token:
         return token
     path = getattr(settings, f"{provider.upper()}_TOKEN_FILE", None)

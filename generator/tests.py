@@ -1,5 +1,6 @@
 import json
 import re
+from base64 import b64decode
 from datetime import timedelta
 from hashlib import sha256
 from pathlib import Path
@@ -9,7 +10,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -18,7 +19,7 @@ from requests import Response
 from .catalog import MODEL_CATALOG
 from .credentials import get_provider_token, get_replicate_token
 from .models import GenerationRequest, ModelGeneration, ProviderCredential
-from .providers import DeepSeekProvider, ProviderError, ProviderRateLimited, ReplicateProvider
+from .providers import CloudflareProvider, DeepSeekProvider, ProviderError, ProviderRateLimited, ProviderRequestRejected, ReplicateProvider
 from .services import POLL_COOLDOWN_KEY, START_COOLDOWN_KEY, START_SLOT_KEY
 
 
@@ -160,6 +161,28 @@ class GenerationApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 400)
+
+    @patch("generator.providers.requests.post")
+    def test_cloudflare_only_rejects_a_mixed_provider_run(self, post):
+        response = self.client.post(reverse("create_generation"), {
+            "provider": "cloudflare", "prompt": "A quiet mountain lake", "models": ["cloudflare-flux-schnell", "flux-pro"],
+        }, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        post.assert_not_called()
+
+    @patch("generator.providers.requests.post")
+    def test_cloudflare_text_response_and_daily_limit(self, post):
+        provider = CloudflareProvider("a" * 32 + ":" + "c" * 40)
+        post.return_value = self._provider_response({"success": True, "result": {"response": "Cloudflare answer"}})
+        result = provider.create_prediction("cloudflare-llama-3-3", "Explain how snow forms.")
+        self.assertEqual(result["output_text"], "Cloudflare answer")
+        self.assertTrue(post.call_args.args[0].endswith("/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast"))
+        self.assertEqual(post.call_args.kwargs["json"], {"prompt": "Explain how snow forms.", "max_tokens": 768})
+        limited = self._provider_response({"success": False, "errors": [{"code": 3036}]})
+        limited.status_code = 429
+        post.return_value = limited
+        with self.assertRaisesRegex(ProviderRequestRejected, "daily allowance is used up"):
+            provider.create_prediction("cloudflare-llama-3-3", "Explain how snow forms.")
 
     @override_settings(REPLICATE_API_TOKEN="")
     def test_requires_server_provider_configuration(self):
@@ -525,6 +548,43 @@ class HostedAccessTests(TestCase):
         self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], f"Bearer {personal_key}")
         self.assertEqual(GenerationRequest.objects.get(public_id=created.json()["id"]).account_id, user.pk)
         self.assertEqual(get_replicate_token(), "owner-environment-token")
+
+    @patch("generator.providers.requests.post")
+    def test_cloudflare_image_run_uses_a_private_token_and_expires(self, post):
+        user = get_user_model().objects.create_user(username="cloudflare-visitor")
+        self.client.force_login(user)
+        account = "a" * 32
+        token = "c" * 40
+        provider_url = reverse("provider_settings")
+        self.assertRedirects(self.client.post(provider_url, {
+            "provider": "cloudflare", "cloudflare-account_id": account, "cloudflare-token": token,
+        }), provider_url)
+        self.assertEqual(get_provider_token("cloudflare", user.pk), f"{account}:{token}")
+        self.assertNotContains(self.client.get(provider_url), token)
+
+        image_data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK4kAAAAASUVORK5CYII="
+        post.return_value = GenerationApiTests._provider_response({"success": True, "result": {"image": image_data}})
+        response = self.client.post(reverse("create_generation"), {
+            "provider": "cloudflare", "prompt": "A quiet mountain lake", "models": ["cloudflare-lucid-origin"],
+        }, content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        comparison = response.json()
+        self.assertEqual(comparison["status"], "succeeded")
+        self.assertTrue(post.call_args.args[0].endswith(f"/{account}/ai/run/@cf/leonardo/lucid-origin"))
+        self.assertEqual(post.call_args.kwargs["json"], {
+            "width": 512, "height": 512, "num_steps": 12, "prompt": "A quiet mountain lake",
+        })
+        image_path = comparison["models"][0]["images"][0]
+        image = self.client.get(image_path)
+        self.assertEqual(image["Content-Type"], "image/png")
+        self.assertEqual(image.content, b64decode(image_data))
+
+        visitor = Client()
+        self.assertEqual(visitor.get(image_path).status_code, 302)
+        visitor.force_login(get_user_model().objects.create_user(username="other-visitor"))
+        self.assertEqual(visitor.get(image_path).status_code, 404)
+        caches["comparison_images"].delete(image_path)
+        self.assertEqual(self.client.get(image_path).status_code, 410)
 
     def test_history_status_retry_and_legacy_results_are_account_scoped(self):
         User = get_user_model()
