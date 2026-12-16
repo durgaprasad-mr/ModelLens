@@ -178,5 +178,14 @@
   {{ model_catalog|json_script:"model-catalog" }}
   {% if demo_examples %}{{ demo_examples|json_script:"demo-examples" }}{% endif %}
   <script src="{% static 'generator/app.js' %}" defer></script>
+  <dialog id="image-viewer" class="lightbox" aria-label="Comparison image viewer">
+    <img alt="">
+    <div class="lightbox-controls">
+      <button class="quiet-button" type="button" data-previous>Previous</button>
+      <span aria-live="polite"></span>
+      <button class="quiet-button" type="button" data-next>Next</button>
+      <button class="quiet-button" type="button" data-close autofocus>Close</button>
+    </div>
+  </dialog>
 </body>
 </html>
