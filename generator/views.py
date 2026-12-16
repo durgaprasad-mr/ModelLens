@@ -10,6 +10,7 @@ from django.core.cache import cache, caches
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.validators import URLValidator
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -229,10 +230,23 @@ def generation_status(request: HttpRequest, public_id: UUID) -> JsonResponse:
 @never_cache
 @require_GET
 def history(request: HttpRequest) -> JsonResponse:
-    records = GenerationRequest.objects.filter(account_id=account_scope(request.user)).order_by(
-        "-created_at", "-id",
-    ).prefetch_related("model_generations")[:20]
-    return JsonResponse({"items": [serialize_generation(record) for record in records]})
+    records = GenerationRequest.objects.filter(account_id=account_scope(request.user))
+    if "before" in request.GET:
+        try:
+            before = UUID(request.GET["before"])
+        except ValueError:
+            return JsonResponse({"error": "Invalid history cursor."}, status=400)
+        cursor = get_object_or_404(records.only("created_at", "id"), public_id=before)
+        records = records.filter(
+            Q(created_at__lt=cursor.created_at) | Q(created_at=cursor.created_at, id__lt=cursor.id)
+        )
+
+    page_size = 20
+    page = list(records.order_by("-created_at", "-id").prefetch_related("model_generations")[:page_size + 1])
+    data = {"items": [serialize_generation(record) for record in page[:page_size]]}
+    if len(page) > page_size:
+        data["next_before"] = str(page[page_size - 1].public_id)
+    return JsonResponse(data)
 
 
 @never_cache
