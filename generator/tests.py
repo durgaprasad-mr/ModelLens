@@ -586,6 +586,26 @@ class HostedAccessTests(TestCase):
         caches["comparison_images"].delete(image_path)
         self.assertEqual(self.client.get(image_path).status_code, 410)
 
+    def test_history_pages_remain_stable_when_a_new_run_arrives(self):
+        alice = get_user_model().objects.create_user(username="alice")
+        self.client.force_login(alice)
+        records = GenerationRequest.objects.bulk_create([
+            GenerationRequest(account=alice, prompt=f"Run {index}") for index in range(21)
+        ])
+        # Force ties to exercise the secondary ordering at the page boundary.
+        GenerationRequest.objects.filter(account=alice).update(created_at=timezone.now())
+        url = reverse("generation_history")
+        first = self.client.get(url).json()
+        self.assertEqual([item["id"] for item in first["items"]],
+                         [str(record.public_id) for record in reversed(records[1:])])
+        GenerationRequest.objects.create(account=alice, prompt="New run")
+        second = self.client.get(url, {"before": first["next_before"]}).json()
+        self.assertEqual([item["id"] for item in second["items"]], [str(records[0].public_id)])
+        self.assertNotIn("next_before", second)
+        self.assertEqual(self.client.get(url, {"before": "invalid"}).status_code, 400)
+        self.client.force_login(get_user_model().objects.create_user(username="bob"))
+        self.assertEqual(self.client.get(url, {"before": first["next_before"]}).status_code, 404)
+
     def test_history_status_retry_and_legacy_results_are_account_scoped(self):
         User = get_user_model()
         owner = User.objects.create_user(username="owner")
