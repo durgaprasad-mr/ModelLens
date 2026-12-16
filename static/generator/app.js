@@ -342,7 +342,7 @@
           enlarge.className = 'result-image';
           enlarge.setAttribute('aria-label', `Enlarge ${image.alt}`);
           enlarge.append(image);
-          enlarge.addEventListener('click', () => openImage(url, image.alt));
+          enlarge.addEventListener('click', () => openImage(image));
           if (url.startsWith('/api/generations/')) {
             image.addEventListener('error', () => {
               const expired = document.createElement('p');
@@ -555,23 +555,50 @@
     }
   }
 
-  function openImage(url, alt) {
-    const overlay = document.createElement('dialog');
-    overlay.className = 'lightbox';
-    overlay.setAttribute('aria-label', alt);
-    const image = document.createElement('img');
-    image.src = url;
-    image.alt = alt;
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'quiet-button';
-    close.textContent = 'Close';
-    overlay.append(image, close);
-    overlay.addEventListener('click', () => overlay.close());
-    overlay.addEventListener('close', () => overlay.remove());
-    document.body.append(overlay);
-    overlay.showModal();
+  const viewer = document.getElementById('image-viewer');
+  const viewerImage = viewer.querySelector('img');
+  const previousImage = viewer.querySelector('[data-previous]');
+  const nextImage = viewer.querySelector('[data-next]');
+  let gallery = [];
+  let imageIndex = 0;
+
+  function openImage(thumbnail) {
+    gallery = [...resultGrid.querySelectorAll('.result-image img')];
+    imageIndex = gallery.indexOf(thumbnail);
+    previousImage.hidden = nextImage.hidden = gallery.length < 2;
+    showViewerImage();
+    viewer.showModal();
   }
+
+  function showViewerImage() {
+    const thumbnail = gallery[imageIndex];
+    viewerImage.src = thumbnail.src;
+    viewerImage.alt = thumbnail.alt;
+    const label = thumbnail.closest('.result-card').querySelector('h3').textContent;
+    viewer.querySelector('span').textContent = `${label} · ${imageIndex + 1} of ${gallery.length}`;
+  }
+
+  function moveImage(step) {
+    imageIndex = (imageIndex + step + gallery.length) % gallery.length;
+    showViewerImage();
+  }
+
+  previousImage.addEventListener('click', () => moveImage(-1));
+  nextImage.addEventListener('click', () => moveImage(1));
+  viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer || event.target === viewerImage) viewer.close();
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      moveImage(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  viewer.addEventListener('close', () => {
+    gallery = [];
+    viewerImage.removeAttribute('src');
+  });
 
   function getCookie(name) {
     const row = document.cookie.split('; ').find(item => item.startsWith(`${name}=`));
