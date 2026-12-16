@@ -309,7 +309,26 @@
         const answer = document.createElement('div');
         answer.className = 'text-answer';
         answer.textContent = model.text;
-        card.append(answer);
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'quiet-button';
+        copy.textContent = 'Copy answer';
+        copy.setAttribute('aria-label', `Copy answer from ${modelLabel}`);
+        copy.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(model.text);
+            showToast('Answer copied.');
+          } catch {
+            const selection = window.getSelection();
+            if (selection) {
+              selection.selectAllChildren(answer);
+              showToast('Answer selected. Use your device’s Copy command.');
+            } else {
+              showToast('Select the answer text to copy it.');
+            }
+          }
+        });
+        card.append(answer, copy);
       } else if (model.images.length) {
         const images = document.createElement('div');
         images.className = 'images';
