@@ -469,13 +469,22 @@
     showToast('Still waiting. Reopen this comparison from Recent runs to resume.');
   }
 
-  async function loadHistory() {
+  let historyRequest = 0;
+  let nextBefore = null;
+  const olderHistory = document.getElementById('older-history');
+
+  async function loadHistory(before = null) {
+    const request = ++historyRequest;
+    olderHistory.disabled = true;
     try {
-      const response = await fetch('/api/history/', { cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error('History could not be loaded.');
-      historyList.replaceChildren();
-      if (!data.items.length) {
+      const url = before ? `/api/history/?before=${encodeURIComponent(before)}` : '/api/history/';
+      const response = await fetch(url, { cache: 'no-store' });
+      const data = await readResponse(response, 'History could not be loaded.');
+      if (request !== historyRequest) return;
+      nextBefore = data.next_before || null;
+      olderHistory.hidden = !nextBefore;
+      if (!before) historyList.replaceChildren();
+      if (!before && !data.items.length) {
         const empty = document.createElement('p');
         empty.className = 'hint';
         empty.textContent = 'Your generated comparisons will appear here.';
@@ -503,6 +512,7 @@
           try {
             renderResults(item);
             comparison.scrollIntoView({ block: 'start' });
+            if (item.status === 'succeeded' || item.status === 'failed') return;
             setGenerationBusy(true);
             await pollGeneration(item.id);
             await loadHistory();
@@ -515,7 +525,14 @@
         historyList.append(button);
       });
     } catch {
-      historyList.innerHTML = '<p class="hint">History is temporarily unavailable.</p>';
+      if (request !== historyRequest) return;
+      if (historyList.querySelector('.history-item')) {
+        showToast('Could not load history. Try again.');
+      } else {
+        historyList.innerHTML = '<p class="hint">History is temporarily unavailable.</p>';
+      }
+    } finally {
+      if (request === historyRequest) olderHistory.disabled = false;
     }
   }
 
@@ -600,7 +617,8 @@
   if (cloudflareOnly?.checked) selectCloudflareDefaults();
   renderMode();
   if (!demoExamples) {
-    document.getElementById('refresh-history').addEventListener('click', loadHistory);
+    document.getElementById('refresh-history').addEventListener('click', () => loadHistory());
+    olderHistory.addEventListener('click', () => loadHistory(nextBefore));
     loadHistory();
   } else if (selections[kind].size) {
     renderSample();
