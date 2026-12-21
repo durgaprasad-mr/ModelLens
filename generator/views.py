@@ -276,6 +276,8 @@ def generate(request: HttpRequest) -> HttpResponse:
     prompt = form.cleaned_data["prompt"]
     selected_models = form.cleaned_data["selected_models"] or ["sdxl-lightning", "flux-pro"]
     image_count = form.cleaned_data["image_count"]
+    if not get_provider_token("replicate", account_id):
+        return HttpResponse("Add a Replicate API key in Provider settings.", status=503)
     if not _consume_generation_slot(request, account_id):
         return HttpResponse("Rate limit reached. Try again later.", status=429)
 

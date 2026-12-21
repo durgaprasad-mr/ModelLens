@@ -162,6 +162,49 @@ class GenerationApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_legacy_form_models_exist_in_the_catalog(self):
+        from .catalog import model_supports_mode
+        from .forms import MODEL_CHOICES
+
+        for key, _label in MODEL_CHOICES:
+            with self.subTest(model=key):
+                self.assertIn(key, MODEL_CATALOG)
+                self.assertEqual(MODEL_CATALOG[key].get("provider", "replicate"), "replicate")
+                self.assertTrue(model_supports_mode(MODEL_CATALOG[key], "image"))
+
+    @override_settings(REPLICATE_API_TOKEN="test-token")
+    @patch("generator.services.sleep")
+    @patch("generator.services.ReplicateProvider")
+    def test_legacy_generation_polls_until_the_prediction_finishes(self, provider_class, _sleep):
+        from .services import generate_model_images
+
+        provider = provider_class.return_value
+        provider.create_prediction.return_value = {
+            "id": "legacy-1", "status": "processing", "output_urls": [], "error": "",
+        }
+        provider.get_prediction.return_value = {
+            "id": "legacy-1", "status": "succeeded",
+            "output_urls": ["https://images.example/one.png", "https://images.example/two.png"],
+            "error": "",
+        }
+        generated = generate_model_images("A quiet mountain lake", ["flux-pro"], image_count=1)
+        self.assertEqual(generated, [{
+            "model_name": MODEL_CATALOG["flux-pro"]["name"],
+            "image_path": "https://images.example/one.png",
+            "image_url": "https://images.example/one.png",
+        }])
+        provider.get_prediction.assert_called_once_with("legacy-1", kind="image")
+
+    @override_settings(REPLICATE_API_TOKEN="")
+    def test_legacy_generation_without_a_key_returns_503(self):
+        response = self.client.post(reverse("generate"), {
+            "prompt": "A quiet mountain lake at sunrise",
+            "selected_models": ["flux-pro"],
+            "image_count": 1,
+        })
+        self.assertEqual(response.status_code, 503)
+        self.assertFalse(GenerationRequest.objects.exists())
+
     @patch("generator.providers.requests.post")
     def test_cloudflare_only_rejects_a_mixed_provider_run(self, post):
         response = self.client.post(reverse("create_generation"), {

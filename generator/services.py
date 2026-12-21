@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from time import sleep
 from typing import Any
 from uuid import uuid4
 
@@ -58,22 +59,22 @@ def generate_model_images(
             continue
         try:
             prediction = provider.create_prediction(model_key, prompt)
+            # Predictions usually start asynchronously; poll until the model
+            # finishes instead of dropping a still-running result.
+            for _ in range(30):
+                if prediction.get("status") in TERMINAL_STATES or not prediction.get("id"):
+                    break
+                sleep(2)
+                prediction = provider.get_prediction(prediction["id"], kind="image")
         except ProviderError:
             continue
 
-        output_urls = prediction.get("output_urls") or []
-        if not output_urls:
-            continue
-
-        url = output_urls[0]
-        generated.append({
-            "model_name": model_entry.get("name", model_key),
-            "image_path": url,
-            "image_url": url,
-        })
-
-        if len(generated) >= max(1, image_count):
-            break
+        for url in (prediction.get("output_urls") or [])[:max(1, image_count)]:
+            generated.append({
+                "model_name": model_entry.get("name", model_key),
+                "image_path": url,
+                "image_url": url,
+            })
 
     return generated
 
