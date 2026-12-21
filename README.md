@@ -8,7 +8,7 @@
 
 Compare image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
 
-**[Visit the live demo](https://modellens-production.up.railway.app/)** — the public demo compares bundled sample outputs and needs no account or API key.
+**Run it locally** — follow the [quickstart](#quickstart-local) below; the app compares bundled sample outputs with no account or API key, and live comparisons use your own provider keys.
 
 ![How ModelLens works: swipe through model cards, pick up to four, and compare their results side by side](docs/how-it-works.gif)
 
@@ -24,7 +24,7 @@ Open **Browse models** to search the current mode. Some models work in more than
 
 ## How it works
 
-1. **Browser.** The public demo shows bundled samples. A signed-in live run sends your prompt, selected models, and any image link to Django.
+1. **Browser.** The sample demo shows bundled samples. A signed-in live run sends your prompt, selected models, and any image link to Django.
 2. **Django.** The app validates the request (prompt length, model/mode match, public HTTPS image links) and creates one job per model. Browser status checks advance the queue and poll providers — there is no separate worker process.
 3. **Providers.** Django sends the same prompt to each model through Replicate, DeepSeek, or Cloudflare Workers AI. If a provider rate-limits a model, ModelLens waits for the provider's retry delay and tries again automatically.
 4. **Comparison board.** Results appear side by side. Your account keeps the run history, and a failed or canceled model can be retried without rerunning the others.
@@ -33,9 +33,9 @@ Provider keys you add under **Provider settings** are stored encrypted on the se
 
 ## Run your own prompts
 
-Create an account on the hosted app and connect your keys in **Provider settings**:
+Run the app locally (see [quickstart](#quickstart-local)), create an account, and connect your keys in **Provider settings**:
 
-- **Cloudflare Workers AI** can run image and text comparisons within the daily Workers Free allowance. Add your Account ID and Workers AI token, then choose **Cloudflare only** in the model picker. [Cloudflare setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) · [ModelLens provider settings](https://modellens-production.up.railway.app/account/replicate/#cloudflare-title)
+- **Cloudflare Workers AI** can run image and text comparisons within the daily Workers Free allowance. Add your Account ID and Workers AI token in **Provider settings**, then choose **Cloudflare only** in the model picker. [Cloudflare setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
 - **Replicate** powers image generation and most text and image-analysis models.
 - **DeepSeek** needs its own key to run the DeepSeek model.
 
