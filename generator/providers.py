@@ -25,6 +25,13 @@ class ProviderRequestRejected(ProviderError):
     """A provider response that requires a change before another attempt."""
 
 
+def _catalog_model(model_key: str) -> dict[str, Any]:
+    model = MODEL_CATALOG.get(model_key)
+    if model is None:
+        raise ProviderRequestRejected("That model is not in the ModelLens catalog. Choose another model.")
+    return model
+
+
 class ProviderRateLimited(ProviderError):
     def __init__(self, retry_after: int, provider: str = "Replicate"):
         self.retry_after = retry_after
@@ -46,7 +53,7 @@ class ReplicateProvider:
         return {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}
 
     def create_prediction(self, model_key: str, prompt: str, *, image_url: str = "") -> dict[str, Any]:
-        model = MODEL_CATALOG[model_key]
+        model = _catalog_model(model_key)
         inputs = {**model.get("input_defaults", {}), model.get("prompt_field", "prompt"): prompt}
         if "token_limit" in model:
             inputs[model["token_limit"]] = 2048
@@ -189,7 +196,7 @@ class DeepSeekProvider:
                 self.API_URL,
                 headers={"Authorization": f"Bearer {self.token}"},
                 json={
-                    "model": MODEL_CATALOG[model_key]["id"],
+                    "model": _catalog_model(model_key)["id"],
                     "messages": [{"role": "user", "content": content}],
                     "thinking": {"type": "disabled"},
                     "max_tokens": 2048,
@@ -231,7 +238,7 @@ class CloudflareProvider:
     def create_prediction(self, model_key: str, prompt: str) -> dict[str, Any]:
         if not re.fullmatch(r"[a-fA-F0-9]{32}", self.account_id) or not self.api_token:
             raise ProviderRequestRejected("Add your Cloudflare Account ID and Workers AI token in Provider settings.")
-        model = MODEL_CATALOG[model_key]
+        model = _catalog_model(model_key)
         inputs = {**model.get("input_defaults", {}), "prompt": prompt}
         if "token_limit" in model:
             inputs[model["token_limit"]] = 768

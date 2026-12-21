@@ -11,6 +11,7 @@ from django.db.models import Case, Exists, F, OuterRef, Q, Value, When
 from django.urls import reverse
 from django.utils import timezone
 
+from .analysis import analyze_outputs
 from .catalog import MODEL_CATALOG, model_supports_mode
 from .credentials import get_provider_token
 from .models import GenerationRequest, ModelGeneration
@@ -200,6 +201,7 @@ def refresh_request_status(record: GenerationRequest) -> None:
 
 
 def serialize_generation(record: GenerationRequest) -> dict[str, Any]:
+    items = list(record.model_generations.all())
     return {
         "id": str(record.public_id),
         "status": record.status,
@@ -217,9 +219,23 @@ def serialize_generation(record: GenerationRequest) -> dict[str, Any]:
                 "replicate_billing_required": item.error == REPLICATE_BILLING_MESSAGE,
                 "can_retry": item.status in RETRYABLE_STATES and item.model_key in MODEL_CATALOG,
             }
-            for item in record.model_generations.all()
+            for item in items
         ],
+        # Lexical comparison of succeeded text/vision answers; None for
+        # image runs or fewer than two usable outputs. Never raises: a
+        # metrics bug must not break status polling for a finished run.
+        "analysis": _safe_analysis(items),
     }
+
+
+def _safe_analysis(items: list[ModelGeneration]) -> dict[str, Any] | None:
+    try:
+        return analyze_outputs(
+            {"key": item.model_key, "name": item.model_name, "text": item.output_text}
+            for item in items if item.status == "succeeded"
+        )
+    except Exception:
+        return None
 
 
 def rate_limit_per_hour() -> int:

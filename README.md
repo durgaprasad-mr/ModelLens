@@ -31,6 +31,26 @@ Open **Browse models** to search the current mode. Some models work in more than
 
 Provider keys you add under **Provider settings** are stored encrypted on the server (Fernet, keyed from the Django secret), and run history is scoped to your account. Runs are rate-limited per account (10 starts or retries per hour by default).
 
+## Answer analysis (text and image-analysis runs)
+
+When at least two models in a text or image-analysis run succeed, the
+comparison response includes an `analysis` block computed locally in
+[`generator/analysis.py`](generator/analysis.py): per-model word/sentence
+counts, lexical diversity, Flesch reading ease, pairwise term-frequency
+cosine and Jaccard similarity, and a consensus score (mean similarity to
+the other answers) naming the most consensus and most divergent answers.
+
+Honest limits: this is **lexical** similarity — it measures whether models
+used similar wording, not whether any answer is correct. Two models can
+agree on a wrong answer and score high; a correct answer phrased
+differently scores low. Use it to spot disagreement worth reading, not as
+a quality ranking. Image runs and single-answer runs omit the block.
+
+Local performance is measured in [BENCHMARKS.md](BENCHMARKS.md)
+(`python benchmarks/bench_analysis.py`): analyzing four ~500-word answers
+took a median 3.71 ms on the benchmark machine — provider latency, not
+analysis, dominates a live run.
+
 ## Run your own prompts
 
 Run the app locally (see [quickstart](#quickstart-local)), create an account, and connect your keys in **Provider settings**:
@@ -67,6 +87,7 @@ Run the tests (provider calls are mocked, so no keys or network are needed):
 ```bash
 DJANGO_DEBUG=1 python manage.py test
 DJANGO_DEBUG=1 python manage.py check
+python benchmarks/bench_analysis.py
 ```
 
 For Docker Compose, Railway, and every environment setting, see the [deployment guide](DEPLOYMENT.md).
