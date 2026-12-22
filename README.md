@@ -8,7 +8,7 @@
 
 Compare 106 image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
 
-**Run it locally** — follow the [quick start](#quick-start-local) below; the app compares bundled sample outputs with no account or API key, and live comparisons use your own provider keys.
+**[Live demo](https://modellens-demo.vercel.app/)** — browse all 106 catalog models and compare the bundled sample outputs in your browser. The demo uses illustrative samples only: it makes no provider calls and uses no credits, and models without a bundled sample say so. **Run it locally** — follow the [quick start](#quick-start-local) below; live comparisons use your own provider keys.
 
 ![How ModelLens works: swipe through model cards, pick up to four, and compare their results side by side](docs/how-it-works.gif)
 
