@@ -162,6 +162,32 @@ class GenerationApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_latest_models_are_in_the_catalog(self):
+        from .catalog import model_developer, model_supports_mode
+
+        expected = {
+            "gpt-6-3-astra": ("GPT-6.3 Astra", "OpenAI"),
+            "claude-fable-5-2": ("Claude Fable 5.2", "Anthropic"),
+            "claude-opus-5-5": ("Claude Opus 5.5", "Anthropic"),
+            "claude-sonnet-5-5": ("Claude Sonnet 5.5", "Anthropic"),
+            "gemini-4-neon": ("Gemini 4 Neon", "Google"),
+            "gemini-4-carbon": ("Gemini 4 Carbon", "Google"),
+            "gemini-4-hydrogen": ("Gemini 4 Hydrogen", "Google"),
+            "gemini-helium": ("Gemini Helium", "Google"),
+            "deepseek-flash": ("DeepSeek V4.1 Flash", "DeepSeek"),
+            "deepseek-v4-pro": ("DeepSeek V4 Pro", "DeepSeek"),
+            "grok-4-6": ("Grok 4.6", "xAI"),
+            "grok-4-7": ("Grok 4.7", "xAI"),
+        }
+        for key, (name, developer) in expected.items():
+            with self.subTest(model=key):
+                self.assertEqual(MODEL_CATALOG[key]["name"], name)
+                self.assertEqual(model_developer(MODEL_CATALOG[key]), developer)
+                self.assertTrue(model_supports_mode(MODEL_CATALOG[key], "text"))
+        # DeepSeek V4 Pro is text-only; the others accept images.
+        self.assertFalse(model_supports_mode(MODEL_CATALOG["deepseek-v4-pro"], "vision"))
+        self.assertTrue(model_supports_mode(MODEL_CATALOG["gpt-6-3-astra"], "vision"))
+
     def test_legacy_form_models_exist_in_the_catalog(self):
         from .catalog import model_supports_mode
         from .forms import MODEL_CHOICES

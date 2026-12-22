@@ -7,6 +7,7 @@ DEVELOPERS = {
     "anthropic": "Anthropic",
     "black-forest-labs": "Black Forest Labs",
     "bytedance": "ByteDance",
+    "deepseek": "DeepSeek",
     "google": "Google",
     "ibm-granite": "IBM",
     "ideogram-ai": "Ideogram",
@@ -313,6 +314,50 @@ MODEL_CATALOG.update({
         "Granite 4.1 8B", "ibm-granite/granite-4.1-8b", "max_tokens",
         "An IBM open-weight option for writing and structured outputs.",
     ),
+    "gpt-6-3-astra": _language(
+        "GPT-6.3 Astra", "openai/gpt-6.3-astra", "max_completion_tokens",
+        "OpenAI's flagship ChatGPT model (API: gpt-6.3-astra) for complex reasoning, coding, and image questions.",
+        vision_input="image_input", vision_list=True,
+    ),
+    "claude-sonnet-5-5": _language(
+        "Claude Sonnet 5.5", "anthropic/claude-sonnet-5.5", "max_tokens",
+        "Anthropic's balanced Sonnet model for coding, writing, and visual reasoning.", vision_input="image",
+    ),
+    "claude-haiku-5-5": _language(
+        "Claude Haiku 5.5", "anthropic/claude-haiku-5.5", "max_tokens",
+        "Anthropic's fast Haiku model for summaries, classification, and explanations.", vision_input="image",
+    ),
+    "gemini-4-neon": _language(
+        "Gemini 4 Neon", "google/gemini-4-neon", "max_output_tokens",
+        "Google's balanced Gemini 4 model for coding, analysis, and image questions.",
+        vision_input="images", vision_list=True, input_defaults={"thinking_level": "low"},
+    ),
+    "gemini-4-hydrogen": _language(
+        "Gemini 4 Hydrogen", "google/gemini-4-hydrogen", "max_output_tokens",
+        "Google's fast Gemini 4 model for everyday tasks and image questions.",
+        vision_input="images", vision_list=True, input_defaults={"thinking_level": "low"},
+    ),
+    "gemini-helium": _language(
+        "Gemini Helium", "google/gemini-helium", "max_output_tokens",
+        "Google's newest fast Gemini model, successor to Gemini 4 Hydrogen.",
+        vision_input="images", vision_list=True, input_defaults={"thinking_level": "low"},
+    ),
+    "grok-4-6": _language(
+        "Grok 4.6", "xai/grok-4.6", "max_tokens",
+        "xAI's Grok model for coding, knowledge work, and image questions.", vision_input="image",
+    ),
+    "grok-4-7": _language(
+        "Grok 4.7", "xai/grok-4.7", "max_tokens",
+        "xAI's frontier Grok model for coding, agentic tasks, and image questions.", vision_input="image",
+    ),
+    "deepseek-v4-pro": {
+        "name": "DeepSeek V4 Pro",
+        "id": "deepseek-v4-pro",
+        "kind": "text",
+        "provider": "deepseek",
+        "description": "DeepSeek's frontier Pro model for hard reasoning and coding. Text only; V4.1 Pro is not released yet.",
+        "category": "DeepSeek",
+    },
     "granite-vision-4-1": _language(
         "Granite Vision 4.1", "ibm-granite/granite-vision-4.1-4b", "max_tokens",
         "IBM's vision model for extracting information from charts, tables, and documents.",

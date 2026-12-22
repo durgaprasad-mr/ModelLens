@@ -17,8 +17,10 @@ Compare image-generation, text, and image-analysis models side by side in a Djan
 Pick a mode, choose up to four models, and send them all the same prompt:
 
 - **Image generation** — 26 models, including Nano Banana, GPT Image, FLUX, and Seedream.
-- **Text** — 25 models, including Claude, Gemini, GPT, DeepSeek, and Llama.
-- **Image analysis** — 18 models. Paste a public HTTPS image link and compare how each model answers your question about it.
+- **Text** — 34 models, including GPT-6.3 Astra, Claude Fable 5.2 / Opus 5.5 / Sonnet 5.5, Gemini 4 Carbon / Neon / Hydrogen, Gemini Helium, DeepSeek V4.1 Flash / V4 Pro, and Grok 4.6 / 4.7.
+- **Image analysis** — 26 models. Paste a public HTTPS image link and compare how each model answers your question about it.
+
+Latest-model note (checked 22 Dec 2026): GPT-6.3 Astra, the Claude 5.5/Fable 5.2 line, Gemini 4 Neon/Hydrogen and Gemini Helium, and Grok 4.6/4.7 are available through their providers' APIs; in ModelLens they run through Replicate's official model endpoints, so a live run still needs Replicate access/credits for that model. DeepSeek runs through DeepSeek's own API (V4.1 Flash and V4 Pro; V4.1 Pro has no release date yet, so it is not listed).
 
 Open **Browse models** to search the current mode. Some models work in more than one mode. The full allowlist of models and provider IDs lives in the [model catalog](generator/catalog.py).
 
