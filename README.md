@@ -3,10 +3,10 @@
 [![Django 5.1](https://img.shields.io/badge/Django-5.1-111111?logo=django&logoColor=F5C518)](https://www.djangoproject.com/)
 [![Model comparison](https://img.shields.io/badge/model-comparison-F5C518?labelColor=111111)](generator/catalog.py)
 [![Replicate](https://img.shields.io/badge/Replicate-provider-111111?labelColor=F5C518)](https://replicate.com/)
-[![Text-to-image](https://img.shields.io/badge/text--to--image-46_models-F5C518?labelColor=111111)](#what-you-can-compare)
+[![Text-to-image](https://img.shields.io/badge/text--to--image-61_models-F5C518?labelColor=111111)](#what-you-can-compare)
 [![MIT license](https://img.shields.io/badge/license-MIT-111111?labelColor=F5C518)](LICENSE)
 
-Compare 108 image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
+Compare 103 image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
 
 **Run it locally** — follow the [quick start](#quick-start-local) below; the app compares bundled sample outputs with no account or API key, and live comparisons use your own provider keys.
 
@@ -16,13 +16,13 @@ Compare 108 image-generation, text, and image-analysis models side by side in a 
 
 Pick a mode, choose up to four models, and send them all the same prompt:
 
-- **Image generation** — 46 models, including Nano Banana 3, GPT Image, FLUX 3, Seedream 5, Imagen 4, Ideogram, Recraft, and Qwen Image.
-- **Text** — 61 models, including GPT-6.3 Astra, Claude Opus/Sonnet 5.6 and Fable 5.2, Gemini 4 Carbon / Neon / Hydrogen, Gemini Helium, DeepSeek V4.1 Flash / V4 Pro, Grok 4.6 / 4.7, Qwen4, Kimi K3.1 Pro, Mistral Large 4 / 5 Flash, GLM-5.4, MiniMax-M4, Amazon Ergo, and NVIDIA Nemotron.
-- **Image analysis** — 40 models. Paste a public HTTPS image link and compare how each model answers your question about it.
+- **Image generation** — 61 models, including Nano Banana 3, GPT Image 2.6 Sunburst, FLUX 3, Seedream 5 Pro, Imagen 4 Ultra/Fast, Ideogram 4.5, Kling V4, Wan 2.7, Recraft, and Qwen Image.
+- **Text** — 38 models, including GPT-5.4 / 5.2, Claude Fable 5.2 and Opus 5.5, Gemini 4 Carbon, DeepSeek V4.1 Flash / V4 Pro / V3.1, Qwen3 235B, Llama, Granite, and GPT-OSS.
+- **Image analysis** — 20 models. Paste a public HTTPS image link and compare how each model answers your question about it.
 
-Latest-model note (checked 22 Dec 2026): GPT-6.3 Astra, the Claude 5.5/Fable 5.2 line, Gemini 4 Neon/Hydrogen and Gemini Helium, and Grok 4.6/4.7 are available through their providers' APIs; in ModelLens they run through Replicate's official model endpoints, so a live run still needs Replicate access/credits for that model. DeepSeek runs through DeepSeek's own API (V4.1 Flash and V4 Pro; V4.1 Pro has no release date yet, so it is not listed).
+Latest-model note (live-checked 22 Dec 2026): every Replicate catalog ID was read live with a Replicate key. 36 IDs returned 404 — including GPT-6.3 Astra, Grok 4.6/4.7, Claude Sonnet/Haiku 5.5 and Opus/Sonnet 5.6, Gemini 4 Neon/Hydrogen, Gemini Helium, Qwen4, Kimi K3/K3.1 Pro, Mistral 5/Large 4, GLM-5.3/5.4, MiniMax-M4, Amazon Ergo, and the older GPT-5 Mini/Nano and Stable Diffusion 3.5 Large entries — and Imagen 4 predictions returned 410 (no longer available). Those 37 entries were removed and replaced with 32 models whose Replicate endpoints were read live (200) with input schemas checked the same day, so all 87 Replicate IDs in the catalog now exist on Replicate. DeepSeek runs through DeepSeek's own API (V4.1 Flash and V4 Pro; V4.1 Pro has no release date yet, so it is not listed), and the 14 Cloudflare Workers AI entries still need their own live check.
 
-**Not live-verified yet:** 56 models added on 22 Dec 2026 (including GPT-6.3 Astra, Grok 4.6/4.7, Claude 5.6, Qwen4, Kimi K3.1 Pro, FLUX 3, Seedream 5, and Nano Banana 3) are labeled "Not live-verified yet" in the catalog. Their comparison routing is covered by mocked tests only; no live provider key has been used to confirm that each endpoint accepts ModelLens requests, so a live comparison may still fail until that check is done.
+**Not live-verified yet:** 54 models are labeled "Not live-verified yet" in the catalog. Their endpoints exist (or, for Cloudflare/DeepSeek, are wired from provider docs), but prediction smoke tests on 22 Dec 2026 were blocked by Replicate 402 (insufficient credit), so no model was marked live-verified from that check. Add Replicate credit and rerun the smoke tests to verify them.
 
 Open **Browse models** to search the current mode. Some models work in more than one mode. The full allowlist of models and provider IDs lives in the [model catalog](generator/catalog.py).
 

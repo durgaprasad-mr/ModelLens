@@ -28,7 +28,7 @@ def sample_comparisons():
         "text": {
             "prompt": "Explain why the Moon shines and changes shape over a month. Answer in two sentences.",
             "outputs": {
-                "gpt-5-mini": {
+                "gpt-4-1-mini": {
                     "text": "The Moon shines because its surface reflects sunlight. As it orbits Earth, we see different fractions of its sunlit side, which creates the phases.",
                 },
                 "claude-haiku": {
@@ -52,7 +52,7 @@ def sample_comparisons():
                 "gemini-flash": {
                     "text": "The rover and astronaut give a sense of scale to the tall boulder. Sunlit rocks stand out sharply against deep shadows and a nearly black sky.",
                 },
-                "gpt-5-mini": {
+                "gpt-4-1-mini": {
                     "text": "The foreground includes a rover with a dish and wire wheels. Behind it are an astronaut and a large boulder. Strong directional light reveals texture in the gray surface.",
                 },
                 "deepseek-flash": {

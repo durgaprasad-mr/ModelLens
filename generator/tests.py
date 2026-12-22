@@ -197,7 +197,7 @@ class AllModelsComparisonTests(TestCase):
                         self.assertEqual(payload["model"], model["id"])
                     else:
                         self.assertTrue(url.endswith(f"/ai/run/{model['id']}"))
-        self.assertEqual(checked, 147)  # 46 image + 61 text + 40 vision
+        self.assertEqual(checked, 119)  # 61 image + 38 text + 20 vision
 
     @override_settings(
         REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="test-token",
@@ -301,42 +301,62 @@ class GenerationApiTests(TestCase):
     def test_latest_models_are_in_the_catalog(self):
         from .catalog import model_developer, model_supports_mode
 
+        # Models whose Replicate endpoints were read live on 22 Dec 2026.
+        # Entries that returned 404 that day (GPT-6.3 Astra, Grok 4.6/4.7,
+        # Claude 5.5/5.6, Gemini 4 Neon/Hydrogen, Qwen4, Kimi K3, GLM-5.4,
+        # MiniMax-M4, GPT-5 Mini/Nano, SD 3.5 Large) and Imagen 4 (410)
+        # were removed; the replacements below were endpoint-checked.
         expected = {
-            "gpt-6-3-astra": ("GPT-6.3 Astra", "OpenAI"),
-            "claude-fable-5-2": ("Claude Fable 5.2", "Anthropic"),
-            "claude-opus-5-5": ("Claude Opus 5.5", "Anthropic"),
-            "claude-sonnet-5-5": ("Claude Sonnet 5.5", "Anthropic"),
-            "gemini-4-neon": ("Gemini 4 Neon", "Google"),
-            "gemini-4-carbon": ("Gemini 4 Carbon", "Google"),
-            "gemini-4-hydrogen": ("Gemini 4 Hydrogen", "Google"),
-            "gemini-helium": ("Gemini Helium", "Google"),
-            "deepseek-flash": ("DeepSeek V4.1 Flash", "DeepSeek"),
-            "deepseek-v4-pro": ("DeepSeek V4 Pro", "DeepSeek"),
-            "grok-4-6": ("Grok 4.6", "xAI"),
-            "grok-4-7": ("Grok 4.7", "xAI"),
-            "claude-opus-5-6": ("Claude Opus 5.6", "Anthropic"),
-            "qwen4-max": ("Qwen4-Max", "Alibaba Qwen"),
-            "kimi-k3-1-pro": ("Kimi K3.1 Pro", "Moonshot AI"),
-            "mistral-large-4": ("Mistral Large 4", "Mistral AI"),
-            "glm-5-4": ("GLM-5.4", "Z.ai"),
-            "minimax-m4": ("MiniMax-M4", "MiniMax"),
+            "claude-fable-5-2": ("Claude Fable 5.2", "Anthropic", "text"),
+            "claude-opus-5-5": ("Claude Opus 5.5", "Anthropic", "text"),
+            "gemini-4-carbon": ("Gemini 4 Carbon", "Google", "text"),
+            "deepseek-flash": ("DeepSeek V4.1 Flash", "DeepSeek", "text"),
+            "deepseek-v4-pro": ("DeepSeek V4 Pro", "DeepSeek", "text"),
+            "gpt-5-4": ("GPT-5.4", "OpenAI", "text"),
+            "gpt-5-2": ("GPT-5.2", "OpenAI", "text"),
+            "gpt-4o": ("GPT-4o", "OpenAI", "text"),
+            "qwen3-235b-a22b-instruct-2507": ("Qwen3 235B A22B Instruct", "Alibaba Qwen", "text"),
+            "deepseek-v3-1-replicate": ("DeepSeek V3.1", "DeepSeek", "text"),
+            "ideogram-4-5": ("Ideogram 4.5", "Ideogram", "image"),
+            "gpt-image-2-6-sunburst": ("GPT Image 2.6 Sunburst", "OpenAI", "image"),
+            "bria-image-3-2": ("Bria Image 3.2", "Bria", "image"),
+            "kling-v4-image": ("Kling V4 Image", "Kuaishou Kling", "image"),
+            "wan-2-7-image-pro": ("Wan 2.7 Image Pro", "Wan", "image"),
+            "hunyuan-image-3": ("Hunyuan Image 3", "Tencent", "image"),
+            "minimax-image-01": ("MiniMax Image-01", "MiniMax", "image"),
+            "seedream-4": ("Seedream 4", "ByteDance", "image"),
+            "qwen-image": ("Qwen Image", "Alibaba Qwen", "image"),
+            "sdxl": ("SDXL", "Stability AI", "image"),
+            "qwen2-vl-7b-instruct": ("Qwen2-VL 7B Instruct", "Alibaba Qwen", "vision"),
+            "moondream2": ("Moondream2", "Moondream", "vision"),
+            "llava-v1-6-mistral-7b": ("LLaVA v1.6 Mistral 7B", "LLaVA", "vision"),
         }
-        for key, (name, developer) in expected.items():
+        for key, (name, developer, mode) in expected.items():
             with self.subTest(model=key):
                 self.assertEqual(MODEL_CATALOG[key]["name"], name)
                 self.assertEqual(model_developer(MODEL_CATALOG[key]), developer)
-                self.assertTrue(model_supports_mode(MODEL_CATALOG[key], "text"))
-        # DeepSeek V4 Pro is text-only; the others accept images.
+                self.assertTrue(model_supports_mode(MODEL_CATALOG[key], mode))
+        for dead in ("gpt-6-3-astra", "grok-4-6", "grok-4-7", "claude-sonnet-5-5",
+                     "gemini-4-neon", "qwen4-max", "kimi-k3-1-pro", "glm-5-4",
+                     "minimax-m4", "gpt-5-mini", "gpt-5-nano", "sd-3-5-large",
+                     "imagen-4", "seedream-5", "gpt-image-1-5", "ideogram-4-6"):
+            self.assertNotIn(dead, MODEL_CATALOG)
+        # DeepSeek V4 Pro is text-only; GPT-5.4 also accepts images.
         self.assertFalse(model_supports_mode(MODEL_CATALOG["deepseek-v4-pro"], "vision"))
-        self.assertTrue(model_supports_mode(MODEL_CATALOG["gpt-6-3-astra"], "vision"))
+        self.assertTrue(model_supports_mode(MODEL_CATALOG["gpt-5-4"], "vision"))
+        # Vision-only replacements take their schema's image field.
+        self.assertEqual(MODEL_CATALOG["qwen2-vl-7b-instruct"]["vision_input"], "media")
+        self.assertEqual(MODEL_CATALOG["moondream2"]["vision_input"], "image")
 
     def test_new_models_are_labeled_not_live_verified(self):
         labeled = {
             key for key, model in MODEL_CATALOG.items()
             if model.get("live_verified") is False
         }
-        # 9 added earlier on 22 Dec 2026 + 47 in the 100+ expansion.
-        self.assertEqual(len(labeled), 56)
+        # 32 endpoint-checked replacements + 11 existing new image models
+        # whose smoke tests were blocked by Replicate credit (402) on
+        # 22 Dec 2026 + DeepSeek V4 Pro + 10 Cloudflare entries.
+        self.assertEqual(len(labeled), 54)
         for key in labeled:
             with self.subTest(model=key):
                 self.assertIn("Not live-verified yet.", MODEL_CATALOG[key]["description"])
@@ -344,14 +364,14 @@ class GenerationApiTests(TestCase):
     def test_catalog_has_over_100_models_across_providers(self):
         from .catalog import model_developer, model_supports_mode
 
-        self.assertGreater(len(MODEL_CATALOG), 100)
+        self.assertEqual(len(MODEL_CATALOG), 103)
         developers = {model_developer(model) for model in MODEL_CATALOG.values()}
         for developer in ("OpenAI", "Anthropic", "Google", "DeepSeek", "xAI", "Meta",
-                          "Alibaba Qwen", "Moonshot AI", "Mistral AI", "Z.ai", "MiniMax"):
+                          "Alibaba Qwen", "Mistral AI", "MiniMax", "Tencent", "Wan"):
             self.assertIn(developer, developers)
-        for mode, minimum in (("image", 40), ("text", 60), ("vision", 40)):
+        for mode, expected_count in (("image", 61), ("text", 38), ("vision", 20)):
             count = sum(model_supports_mode(m, mode) for m in MODEL_CATALOG.values())
-            self.assertGreaterEqual(count, minimum, mode)
+            self.assertEqual(count, expected_count, mode)
 
     def test_legacy_form_models_exist_in_the_catalog(self):
         from .catalog import model_supports_mode

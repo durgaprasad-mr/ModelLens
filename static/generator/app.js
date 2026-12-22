@@ -3,7 +3,7 @@
   const demoExamples = JSON.parse(document.getElementById('demo-examples')?.textContent || 'null');
   const selections = {
     image: new Set(['sdxl-lightning', 'flux-pro']),
-    text: new Set(['gpt-5-mini', 'claude-haiku']),
+    text: new Set(['gpt-4-1-mini', 'claude-haiku']),
     vision: new Set(['claude-haiku', 'gemini-flash']),
   };
   const modeDetails = {

@@ -28,6 +28,11 @@ DEVELOPERS = {
     "mistralai": "Mistral AI",
     "deepseek-ai": "DeepSeek",
     "bria": "Bria",
+    "kwaivgi": "Kuaishou Kling",
+    "wan-video": "Wan",
+    "tencent": "Tencent",
+    "prunaai": "Pruna AI",
+    "leonardoai": "Leonardo",
 }
 
 
@@ -71,13 +76,6 @@ MODEL_CATALOG: dict[str, ModelSpec] = {
         "description": "Versatile image generation, including graphic and text-heavy styles.",
         "category": "Design",
     },
-    "sd-3-5-large": {
-        "name": "Stable Diffusion 3.5 Large",
-        "id": "stability-ai/stable-diffusion-3.5-large",
-        "version": "2fdf9488b53c1e0fd3aef7b477def1c00d1856a38466733711f9c769942598f5",
-        "description": "Detailed outputs with strong composition and typography.",
-        "category": "Open weights",
-    },
     "flux-schnell": {
         "name": "FLUX.1 Schnell",
         "id": "black-forest-labs/flux-schnell",
@@ -107,16 +105,6 @@ MODEL_CATALOG: dict[str, ModelSpec] = {
         "id": "google/nano-banana",
         "description": "Explore how Google's Gemini image model interprets layered instructions and visual concepts.",
         "category": "General",
-    },
-    "gpt-5-mini": {
-        "vision_input": "image_input",
-        "vision_list": True,
-        "name": "GPT-5 mini",
-        "id": "openai/gpt-5-mini",
-        "kind": "text",
-        "description": "Compare OpenAI's ChatGPT model family on writing and structured answers.",
-        "category": "OpenAI",
-        "token_limit": "max_completion_tokens",
     },
     "claude-haiku": {
         "vision_input": "image",
@@ -291,11 +279,6 @@ MODEL_CATALOG.update({
         "A compact ChatGPT-family option for short answers and visual analysis.",
         vision_input="image_input", vision_list=True,
     ),
-    "gpt-5-nano": _language(
-        "GPT-5 nano", "openai/gpt-5-nano", "max_completion_tokens",
-        "A small ChatGPT-family model for quick classification and summaries.",
-        vision_input="image_input", vision_list=True,
-    ),
     "gpt-5-6-luna": _language(
         "GPT-5.6 Luna", "openai/gpt-5.6-luna", "max_completion_tokens",
         "OpenAI's ChatGPT family for quick answers and high-volume tasks.",
@@ -322,42 +305,6 @@ MODEL_CATALOG.update({
     "granite-4-1": _language(
         "Granite 4.1 8B", "ibm-granite/granite-4.1-8b", "max_tokens",
         "An IBM open-weight option for writing and structured outputs.",
-    ),
-    "gpt-6-3-astra": _language(
-        "GPT-6.3 Astra", "openai/gpt-6.3-astra", "max_completion_tokens",
-        "OpenAI's flagship ChatGPT model (API: gpt-6.3-astra) for complex reasoning, coding, and image questions. Not live-verified yet.",
-        vision_input="image_input", vision_list=True, live_verified=False,
-    ),
-    "claude-sonnet-5-5": _language(
-        "Claude Sonnet 5.5", "anthropic/claude-sonnet-5.5", "max_tokens",
-        "Anthropic's balanced Sonnet model for coding, writing, and visual reasoning. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "claude-haiku-5-5": _language(
-        "Claude Haiku 5.5", "anthropic/claude-haiku-5.5", "max_tokens",
-        "Anthropic's fast Haiku model for summaries, classification, and explanations. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "gemini-4-neon": _language(
-        "Gemini 4 Neon", "google/gemini-4-neon", "max_output_tokens",
-        "Google's balanced Gemini 4 model for coding, analysis, and image questions. Not live-verified yet.",
-        vision_input="images", vision_list=True, input_defaults={"thinking_level": "low"}, live_verified=False,
-    ),
-    "gemini-4-hydrogen": _language(
-        "Gemini 4 Hydrogen", "google/gemini-4-hydrogen", "max_output_tokens",
-        "Google's fast Gemini 4 model for everyday tasks and image questions. Not live-verified yet.",
-        vision_input="images", vision_list=True, input_defaults={"thinking_level": "low"}, live_verified=False,
-    ),
-    "gemini-helium": _language(
-        "Gemini Helium", "google/gemini-helium", "max_output_tokens",
-        "Google's newest fast Gemini model, successor to Gemini 4 Hydrogen. Not live-verified yet.",
-        vision_input="images", vision_list=True, input_defaults={"thinking_level": "low"}, live_verified=False,
-    ),
-    "grok-4-6": _language(
-        "Grok 4.6", "xai/grok-4.6", "max_tokens",
-        "xAI's Grok model for coding, knowledge work, and image questions. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "grok-4-7": _language(
-        "Grok 4.7", "xai/grok-4.7", "max_tokens",
-        "xAI's frontier Grok model for coding, agentic tasks, and image questions. Not live-verified yet.", vision_input="image", live_verified=False,
     ),
     "deepseek-v4-pro": {
         "name": "DeepSeek V4 Pro",
@@ -401,82 +348,6 @@ MODEL_CATALOG.update({
 # Added 22 Dec 2026: latest models across providers. Every entry below is
 # labeled not live-verified; routing is covered by mocked tests only.
 MODEL_CATALOG.update({
-    "claude-opus-5-6": _language(
-        "Claude Opus 5.6", "anthropic/claude-opus-5.6", "max_tokens",
-        "Anthropic's latest Opus for coding, vision, and agent tasks. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "claude-sonnet-5-6": _language(
-        "Claude Sonnet 5.6", "anthropic/claude-sonnet-5.6", "max_tokens",
-        "Anthropic's latest Sonnet for coding and everyday work. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "gpt-6-2-sol": _language(
-        "GPT-6.2 Sol", "openai/gpt-6.2-sol", "max_completion_tokens",
-        "OpenAI's fast ChatGPT model for everyday coding and agents. Not live-verified yet.", vision_input="image_input", vision_list=True, live_verified=False,
-    ),
-    "muse-glimmer-1-5": _language(
-        "Muse Glimmer 1.5", "meta/muse-glimmer-1.5", "max_tokens",
-        "Meta's open-weight multimodal model for local agents and coding. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "mistral-5-flash": _language(
-        "Mistral 5 Flash", "mistralai/mistral-5-flash", "max_tokens",
-        "Mistral's fast open-weight model with image input. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "mistral-5-nano": _language(
-        "Mistral 5 Nano", "mistralai/mistral-5-nano", "max_tokens",
-        "Mistral's smaller open-weight model for quick tasks. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "mistral-large-4": _language(
-        "Mistral Large 4", "mistralai/mistral-large-4", "max_tokens",
-        "Mistral's flagship open-weight model for reasoning and coding. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "qwen4-max": _language(
-        "Qwen4-Max", "qwen/qwen4-max", "max_tokens",
-        "Alibaba's Qwen4 flagship with native vision. Not live-verified yet.", vision_input="images", vision_list=True, live_verified=False,
-    ),
-    "qwen4-35b-a3b": _language(
-        "Qwen4 35B-A3B", "qwen/qwen4-35b-a3b", "max_tokens",
-        "Alibaba's open-weight Qwen4 mixture-of-experts model. Not live-verified yet.", vision_input="images", vision_list=True, live_verified=False,
-    ),
-    "qwen3-8-flash-next": _language(
-        "Qwen3.8 Flash Next", "qwen/qwen3.8-flash-next", "max_tokens",
-        "Alibaba's fast Qwen model with image and video input. Not live-verified yet.", vision_input="images", vision_list=True, live_verified=False,
-    ),
-    "kimi-k3-1-pro": _language(
-        "Kimi K3.1 Pro", "moonshotai/kimi-k3.1-pro", "max_tokens",
-        "Moonshot's flagship Kimi for coding, agents, and research. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "kimi-k3": _language(
-        "Kimi K3", "moonshotai/kimi-k3", "max_tokens",
-        "Moonshot's Kimi model for long-context coding and analysis. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "kimi-k2-7-code": _language(
-        "Kimi K2.7 Code", "moonshotai/kimi-k2.7-code", "max_tokens",
-        "Moonshot's coding-focused Kimi model. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "minimax-m4": _language(
-        "MiniMax-M4", "minimax/minimax-m4", "max_tokens",
-        "MiniMax's natively multimodal flagship model. Not live-verified yet.", vision_input="image", live_verified=False,
-    ),
-    "glm-5-4": _language(
-        "GLM-5.4", "zai/glm-5.4", "max_tokens",
-        "Z.ai's GLM flagship for reasoning and coding. Not live-verified yet.", live_verified=False,
-    ),
-    "glm-5-3": _language(
-        "GLM-5.3", "zai/glm-5.3", "max_tokens",
-        "Z.ai's open-weight GLM model for reasoning and coding. Not live-verified yet.", live_verified=False,
-    ),
-    "glm-5-3-flash": _language(
-        "GLM-5.3-Flash", "zai/glm-5.3-flash", "max_tokens",
-        "Z.ai's fast open-weight GLM model. Not live-verified yet.", live_verified=False,
-    ),
-    "amazon-ergo": _language(
-        "Amazon Ergo", "amazon/ergo", "max_tokens",
-        "Amazon's open-weight model for software engineering and agents. Text only. Not live-verified yet.", live_verified=False,
-    ),
-    "nemotron-cascade-3": _language(
-        "Nemotron Cascade 3 30B-A3B", "nvidia/nemotron-cascade-3-30b-a3b", "max_tokens",
-        "NVIDIA's open-weight Nemotron model for reasoning. Not live-verified yet.", live_verified=False,
-    ),
     "flux-3-image": _image(
         "FLUX 3 Image", "black-forest-labs/flux-3-image", "Photoreal",
         "Black Forest Labs' FLUX 3 text-to-image and editing model. Not live-verified yet.", live_verified=False,
@@ -501,10 +372,6 @@ MODEL_CATALOG.update({
         "Seedream 5 Pro", "bytedance/seedream-5-pro", "Design",
         "ByteDance's flagship Seedream 5 image model. Not live-verified yet.", live_verified=False,
     ),
-    "seedream-5": _image(
-        "Seedream 5", "bytedance/seedream-5", "Photoreal",
-        "ByteDance's cinematic Seedream 5 image model. Not live-verified yet.", live_verified=False,
-    ),
     "nano-banana-3": _image(
         "Nano Banana 3", "google/nano-banana-3", "General",
         "Google's latest Gemini image model. Not live-verified yet.", live_verified=False,
@@ -513,21 +380,9 @@ MODEL_CATALOG.update({
         "Imagen 4 Ultra", "google/imagen-4-ultra", "Photoreal",
         "Google's highest-detail Imagen model. Not live-verified yet.", live_verified=False,
     ),
-    "imagen-4": _image(
-        "Imagen 4", "google/imagen-4", "General",
-        "Google's Imagen 4 image generation model. Not live-verified yet.", live_verified=False,
-    ),
     "imagen-4-fast": _image(
         "Imagen 4 Fast", "google/imagen-4-fast", "Fast",
         "Google's fast Imagen model for quick iteration. Not live-verified yet.", live_verified=False,
-    ),
-    "gpt-image-1-5": _image(
-        "GPT Image 1.5", "openai/gpt-image-1.5", "General",
-        "OpenAI's ChatGPT image model for complex prompts and readable text. Not live-verified yet.", live_verified=False,
-    ),
-    "ideogram-4-6": _image(
-        "Ideogram 4.6", "ideogram-ai/ideogram-4.6", "Typography",
-        "Ideogram's latest model for graphic design and legible text. Not live-verified yet.", live_verified=False,
     ),
     "recraft-v4-1": _image(
         "Recraft V4.1", "recraft-ai/recraft-v4.1", "Design",
@@ -536,18 +391,6 @@ MODEL_CATALOG.update({
     "recraft-v4-svg": _image(
         "Recraft V4 SVG", "recraft-ai/recraft-v4-svg", "Design",
         "Recraft's model for native editable SVG vector output. Not live-verified yet.", live_verified=False,
-    ),
-    "qwen-image-3": _image(
-        "Qwen Image 3", "qwen/qwen-image-3", "Typography",
-        "Alibaba's Qwen image model with strong text rendering. Not live-verified yet.", live_verified=False,
-    ),
-    "qwen-image-3-pro": _image(
-        "Qwen Image 3 Pro", "qwen/qwen-image-3-pro", "Design",
-        "Alibaba's higher-quality Qwen image model. Not live-verified yet.", live_verified=False,
-    ),
-    "bria-image-3-2": _image(
-        "Bria Image 3.2", "bria/bria-image-3.2", "General",
-        "Bria's commercial-ready model trained on licensed data. Not live-verified yet.", live_verified=False,
     ),
     "cloudflare-llama-4-scout": _language(
         "Llama 4 Scout 17B", "@cf/meta/llama-4-scout-17b-16e-instruct", "max_tokens",
@@ -590,6 +433,141 @@ MODEL_CATALOG.update({
         "Black Forest Labs FLUX.2 Klein on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
     ),
 })
+
+# Live Replicate check, 22 Dec 2026: every Replicate catalog ID was read
+# with GET /v1/models/<id>. 36 IDs returned 404 and Imagen 4 predictions
+# returned 410 (gone), so those 37 entries were removed. The 32 models
+# below replace them: each endpoint was read live (200) with its input
+# schema checked that day. Prediction smoke tests were blocked by 402
+# (insufficient Replicate credit), so they stay not live-verified until a
+# smoke prediction succeeds. The 11 pre-existing new image models whose
+# endpoints exist (FLUX 3/3.1, FLUX.2 Klein/Dev, Seedream 5 Pro, Nano
+# Banana 3, Imagen 4 Ultra/Fast, Recraft V4.1/SVG) carry the same label.
+MODEL_CATALOG.update({
+    "ideogram-4-5": _image(
+        "Ideogram 4.5", "ideogram-ai/ideogram-4-5", "Typography",
+        "Ideogram's model for graphic design and legible text. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "ideogram-v3-quality": _image(
+        "Ideogram 3.0 Quality", "ideogram-ai/ideogram-v3-quality", "Typography",
+        "Ideogram's quality tier for posters, signage, and graphics. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "gpt-image-2-6-sunburst": _image(
+        "GPT Image 2.6 Sunburst", "openai/gpt-image-2.6-sunburst", "General",
+        "OpenAI's ChatGPT image model for detailed scenes and readable text. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "bria-image-3-2": _image(
+        "Bria Image 3.2", "bria/image-3.2", "General",
+        "Bria's commercial-ready model trained on licensed data. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "bria-fibo": _image(
+        "Bria FIBO", "bria/fibo", "General",
+        "Bria's image model for controlled, structured generation. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "kling-v4-image": _image(
+        "Kling V4 Image", "kwaivgi/kling-v4-image", "Photoreal",
+        "Kuaishou's Kling image model for photographic scenes. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "wan-2-7-image": _image(
+        "Wan 2.7 Image", "wan-video/wan-2.7-image", "General",
+        "Wan's image model for detailed visual briefs. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "wan-2-7-image-pro": _image(
+        "Wan 2.7 Image Pro", "wan-video/wan-2.7-image-pro", "Photoreal",
+        "Wan's higher-quality image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "krea-3": _image(
+        "Krea 3", "krea/krea-3", "Illustration",
+        "Krea's model for expressive styles and illustration. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "lucid-origin": _image(
+        "Lucid Origin", "leonardoai/lucid-origin", "Design",
+        "Leonardo's image model for illustration, design, and text in images. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "hunyuan-image-3": _image(
+        "Hunyuan Image 3", "tencent/hunyuan-image-3", "General",
+        "Tencent's Hunyuan image generation model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "minimax-image-01": _image(
+        "MiniMax Image-01", "minimax/image-01", "General",
+        "MiniMax's image generation model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "seedream-4": _image(
+        "Seedream 4", "bytedance/seedream-4", "Design",
+        "ByteDance's Seedream image model for structured scenes. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "seedream-3": _image(
+        "Seedream 3", "bytedance/seedream-3", "Design",
+        "ByteDance's earlier Seedream image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "qwen-image": _image(
+        "Qwen Image", "qwen/qwen-image", "Typography",
+        "Alibaba's Qwen image model with strong text rendering. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "sana-sprint-1-6b": _image(
+        "SANA Sprint 1.6B", "nvidia/sana-sprint-1.6b", "Fast",
+        "NVIDIA's fast, compact SANA image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "z-image-turbo": _image(
+        "Z-Image Turbo", "prunaai/z-image-turbo", "Fast",
+        "Pruna AI's fast Z-Image model for quick iteration. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "p-image": _image(
+        "P-Image", "prunaai/p-image", "General",
+        "Pruna AI's image generation model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "hidream-l1-fast": _image(
+        "HiDream L1 Fast", "prunaai/hidream-l1-fast", "Fast",
+        "Pruna AI's fast HiDream image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "recraft-v4-pro-svg": _image(
+        "Recraft V4 Pro SVG", "recraft-ai/recraft-v4-pro-svg", "Design",
+        "Recraft's pro model for native editable SVG vector output. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-1-1-pro-ultra": _image(
+        "FLUX 1.1 Pro Ultra", "black-forest-labs/flux-1.1-pro-ultra", "Photoreal",
+        "Black Forest Labs' high-resolution FLUX option. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-dev": _image(
+        "FLUX.1 Dev", "black-forest-labs/flux-dev", "General",
+        "The open FLUX.1 development model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "sdxl": _image(
+        "SDXL", "stability-ai/sdxl", "Open weights",
+        "Stability AI's open SDXL image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "gpt-4o": _language(
+        "GPT-4o", "openai/gpt-4o", "max_completion_tokens",
+        "OpenAI's GPT-4o for writing and structured answers. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "gpt-5-2": _language(
+        "GPT-5.2", "openai/gpt-5.2", "max_completion_tokens",
+        "OpenAI's GPT-5.2 for reasoning, coding, and writing. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "gpt-5-4": _language(
+        "GPT-5.4", "openai/gpt-5.4", "max_completion_tokens",
+        "OpenAI's GPT-5.4 for reasoning, coding, and image questions. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", vision_input="image_input", vision_list=True, live_verified=False,
+    ),
+    "qwen3-235b-a22b-instruct-2507": _language(
+        "Qwen3 235B A22B Instruct", "qwen/qwen3-235b-a22b-instruct-2507", "max_tokens",
+        "Alibaba's large open-weight Qwen3 instruction model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "deepseek-v3-1-replicate": _language(
+        "DeepSeek V3.1", "deepseek-ai/deepseek-v3.1", "max_tokens",
+        "DeepSeek's V3.1 model on Replicate for reasoning and coding. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "deepseek-v3-replicate": _language(
+        "DeepSeek V3", "deepseek-ai/deepseek-v3", "max_tokens",
+        "DeepSeek's V3 model on Replicate for writing and coding. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", live_verified=False,
+    ),
+    "qwen2-vl-7b-instruct": {"name": "Qwen2-VL 7B Instruct", "id": "lucataco/qwen2-vl-7b-instruct", "kind": "vision", "category": "Alibaba Qwen",
+        "description": "Alibaba's Qwen2-VL vision-language model for image questions. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", "vision_input": "media", "live_verified": False},
+    "moondream2": {"name": "Moondream2", "id": "lucataco/moondream2", "kind": "vision", "category": "Moondream",
+        "description": "A compact vision-language model for describing images. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", "vision_input": "image", "live_verified": False},
+    "llava-v1-6-mistral-7b": {"name": "LLaVA v1.6 Mistral 7B", "id": "yorickvp/llava-v1.6-mistral-7b", "kind": "vision", "category": "LLaVA",
+        "description": "The LLaVA vision-language model for image questions. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.", "vision_input": "image", "live_verified": False},
+})
+
 
 def model_supports_mode(model: ModelSpec, mode: str) -> bool:
     return bool(model.get("vision_input")) if mode == "vision" else model.get("kind", "image") == mode
