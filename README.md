@@ -3,7 +3,7 @@
 [![Django 5.1](https://img.shields.io/badge/Django-5.1-111111?logo=django&logoColor=F5C518)](https://www.djangoproject.com/)
 [![Model comparison](https://img.shields.io/badge/model-comparison-F5C518?labelColor=111111)](generator/catalog.py)
 [![Replicate](https://img.shields.io/badge/Replicate-provider-111111?labelColor=F5C518)](https://replicate.com/)
-[![Text-to-image](https://img.shields.io/badge/text--to--image-63_models-F5C518?labelColor=111111)](#what-you-can-compare)
+[![106 models](https://img.shields.io/badge/models-106-F5C518?labelColor=111111)](#what-you-can-compare)
 [![MIT license](https://img.shields.io/badge/license-MIT-111111?labelColor=F5C518)](LICENSE)
 
 Compare 106 image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
