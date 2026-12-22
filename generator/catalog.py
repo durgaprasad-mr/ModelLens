@@ -23,6 +23,7 @@ DEVELOPERS = {
     "moonshotai": "Moonshot AI",
     "minimax": "MiniMax",
     "zai": "Z.ai",
+    "zai-org": "Z.ai",
     "amazon": "Amazon",
     "nvidia": "NVIDIA",
     "mistralai": "Mistral AI",
@@ -409,16 +410,28 @@ MODEL_CATALOG.update({
         "OpenAI's open-weight GPT-OSS on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
     ),
     "cloudflare-deepseek-v4-1-flash": _language(
-        "DeepSeek V4.1 Flash", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "max_tokens",
+        "DeepSeek V4.1 Flash", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "max_tokens",
         "DeepSeek V4.1 Flash on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
     ),
     "cloudflare-granite-4-micro": _language(
         "Granite 4.0 H Micro", "@cf/ibm-granite/granite-4.0-h-micro", "max_tokens",
         "IBM's compact Granite model on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
     ),
-    "cloudflare-llama-3-2-3b": _language(
-        "Llama 3.2 3B Instruct", "@cf/meta/llama-3.2-3b-instruct", "max_tokens",
-        "Meta's compact Llama on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    "cloudflare-glm-5-3": _language(
+        "GLM-5.3", "@cf/zai-org/glm-5.3", "max_tokens",
+        "Z.ai's flagship GLM model on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-gpt-oss-20b": _language(
+        "GPT-OSS 20B", "@cf/openai/gpt-oss-20b", "max_tokens",
+        "OpenAI's smaller open-weight GPT-OSS on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-flux-2-klein-9b": _image(
+        "FLUX.2 Klein 9B", "@cf/black-forest-labs/flux-2-klein-9b", "Fast",
+        "Black Forest Labs FLUX.2 Klein 9B on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-phoenix-1-0": _image(
+        "Phoenix 1.0", "@cf/leonardo/phoenix-1.0", "Design",
+        "Leonardo's Phoenix image model on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.", provider="cloudflare", live_verified=False,
     ),
     "cloudflare-qwen2-5-coder": _language(
         "Qwen2.5-Coder 32B", "@cf/qwen/qwen2.5-coder-32b-instruct", "max_tokens",

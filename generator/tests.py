@@ -146,7 +146,7 @@ class AllModelsComparisonTests(TestCase):
         if "api.deepseek.com" in url:
             return self._response({"id": "ds", "choices": [{"message": {"content": "DeepSeek answer"}}]})
         if "api.cloudflare.com" in url:
-            if "flux" in url or "lucid" in url:
+            if "flux" in url or "lucid" in url or "phoenix" in url:
                 image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK4kAAAAASUVORK5CYII="
                 return self._response({"success": True, "result": {"image": image}})
             return self._response({"success": True, "result": {"response": "Cloudflare answer"}})
@@ -197,7 +197,7 @@ class AllModelsComparisonTests(TestCase):
                         self.assertEqual(payload["model"], model["id"])
                     else:
                         self.assertTrue(url.endswith(f"/ai/run/{model['id']}"))
-        self.assertEqual(checked, 119)  # 61 image + 38 text + 20 vision
+        self.assertEqual(checked, 122)  # 63 image + 39 text + 20 vision
 
     @override_settings(
         REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="test-token",
@@ -355,8 +355,8 @@ class GenerationApiTests(TestCase):
         }
         # 32 endpoint-checked replacements + 11 existing new image models
         # whose smoke tests were blocked by Replicate credit (402) on
-        # 22 Dec 2026 + DeepSeek V4 Pro + 10 Cloudflare entries.
-        self.assertEqual(len(labeled), 54)
+        # 22 Dec 2026 + DeepSeek V4 Pro + 13 Cloudflare entries.
+        self.assertEqual(len(labeled), 57)
         for key in labeled:
             with self.subTest(model=key):
                 self.assertIn("Not live-verified yet.", MODEL_CATALOG[key]["description"])
@@ -364,12 +364,12 @@ class GenerationApiTests(TestCase):
     def test_catalog_has_over_100_models_across_providers(self):
         from .catalog import model_developer, model_supports_mode
 
-        self.assertEqual(len(MODEL_CATALOG), 103)
+        self.assertEqual(len(MODEL_CATALOG), 106)
         developers = {model_developer(model) for model in MODEL_CATALOG.values()}
         for developer in ("OpenAI", "Anthropic", "Google", "DeepSeek", "xAI", "Meta",
                           "Alibaba Qwen", "Mistral AI", "MiniMax", "Tencent", "Wan"):
             self.assertIn(developer, developers)
-        for mode, expected_count in (("image", 61), ("text", 38), ("vision", 20)):
+        for mode, expected_count in (("image", 63), ("text", 39), ("vision", 20)):
             count = sum(model_supports_mode(m, mode) for m in MODEL_CATALOG.values())
             self.assertEqual(count, expected_count, mode)
 

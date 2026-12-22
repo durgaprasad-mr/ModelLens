@@ -3,10 +3,10 @@
 [![Django 5.1](https://img.shields.io/badge/Django-5.1-111111?logo=django&logoColor=F5C518)](https://www.djangoproject.com/)
 [![Model comparison](https://img.shields.io/badge/model-comparison-F5C518?labelColor=111111)](generator/catalog.py)
 [![Replicate](https://img.shields.io/badge/Replicate-provider-111111?labelColor=F5C518)](https://replicate.com/)
-[![Text-to-image](https://img.shields.io/badge/text--to--image-61_models-F5C518?labelColor=111111)](#what-you-can-compare)
+[![Text-to-image](https://img.shields.io/badge/text--to--image-63_models-F5C518?labelColor=111111)](#what-you-can-compare)
 [![MIT license](https://img.shields.io/badge/license-MIT-111111?labelColor=F5C518)](LICENSE)
 
-Compare 103 image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
+Compare 106 image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
 
 **Run it locally** — follow the [quick start](#quick-start-local) below; the app compares bundled sample outputs with no account or API key, and live comparisons use your own provider keys.
 
@@ -16,13 +16,13 @@ Compare 103 image-generation, text, and image-analysis models side by side in a 
 
 Pick a mode, choose up to four models, and send them all the same prompt:
 
-- **Image generation** — 61 models, including Nano Banana 3, GPT Image 2.6 Sunburst, FLUX 3, Seedream 5 Pro, Imagen 4 Ultra/Fast, Ideogram 4.5, Kling V4, Wan 2.7, Recraft, and Qwen Image.
-- **Text** — 38 models, including GPT-5.4 / 5.2, Claude Fable 5.2 and Opus 5.5, Gemini 4 Carbon, DeepSeek V4.1 Flash / V4 Pro / V3.1, Qwen3 235B, Llama, Granite, and GPT-OSS.
+- **Image generation** — 63 models, including Nano Banana 3, GPT Image 2.6 Sunburst, FLUX 3, Seedream 5 Pro, Imagen 4 Ultra/Fast, Ideogram 4.5, Kling V4, Wan 2.7, Recraft, and Qwen Image.
+- **Text** — 39 models, including GPT-5.4 / 5.2, Claude Fable 5.2 and Opus 5.5, Gemini 4 Carbon, DeepSeek V4.1 Flash / V4 Pro / V3.1, Qwen3 235B, Llama, Granite, and GPT-OSS.
 - **Image analysis** — 20 models. Paste a public HTTPS image link and compare how each model answers your question about it.
 
-Latest-model note (live-checked 22 Dec 2026): every Replicate catalog ID was read live with a Replicate key. 36 IDs returned 404 — including GPT-6.3 Astra, Grok 4.6/4.7, Claude Sonnet/Haiku 5.5 and Opus/Sonnet 5.6, Gemini 4 Neon/Hydrogen, Gemini Helium, Qwen4, Kimi K3/K3.1 Pro, Mistral 5/Large 4, GLM-5.3/5.4, MiniMax-M4, Amazon Ergo, and the older GPT-5 Mini/Nano and Stable Diffusion 3.5 Large entries — and Imagen 4 predictions returned 410 (no longer available). Those 37 entries were removed and replaced with 32 models whose Replicate endpoints were read live (200) with input schemas checked the same day, so all 87 Replicate IDs in the catalog now exist on Replicate. DeepSeek runs through DeepSeek's own API (V4.1 Flash and V4 Pro; V4.1 Pro has no release date yet, so it is not listed), and the 14 Cloudflare Workers AI entries still need their own live check.
+Latest-model note (live-checked 22 Dec 2026): every Replicate catalog ID was read live with a Replicate key. 36 IDs returned 404 — including GPT-6.3 Astra, Grok 4.6/4.7, Claude Sonnet/Haiku 5.5 and Opus/Sonnet 5.6, Gemini 4 Neon/Hydrogen, Gemini Helium, Qwen4, Kimi K3/K3.1 Pro, Mistral 5/Large 4, GLM-5.3/5.4, MiniMax-M4, Amazon Ergo, and the older GPT-5 Mini/Nano and Stable Diffusion 3.5 Large entries — and Imagen 4 predictions returned 410 (no longer available). Those 37 entries were removed and replaced with 32 models whose Replicate endpoints were read live (200) with input schemas checked the same day, so all 87 Replicate IDs in the catalog now exist on Replicate. DeepSeek runs through DeepSeek's own API (V4.1 Flash and V4 Pro; V4.1 Pro has no release date yet, so it is not listed), DeepSeek's two API IDs (`deepseek-flash`, `deepseek-v4-pro`) and the Cloudflare Workers AI IDs were checked against provider model catalogs on 22 Dec 2026: 13 of 14 Cloudflare IDs were listed, the retired Llama 3.2 3B entry was replaced with GLM-5.3, DeepSeek on Cloudflare was updated to V4.1 Flash 1214, and GPT-OSS 20B, FLUX.2 Klein 9B, and Phoenix 1.0 were added, for 17 Cloudflare entries and 106 models total.
 
-**Not live-verified yet:** 54 models are labeled "Not live-verified yet" in the catalog. Their endpoints exist (or, for Cloudflare/DeepSeek, are wired from provider docs), but prediction smoke tests on 22 Dec 2026 were blocked by Replicate 402 (insufficient credit), so no model was marked live-verified from that check. Add Replicate credit and rerun the smoke tests to verify them.
+**Not live-verified yet:** 57 models are labeled "Not live-verified yet" in the catalog. Their endpoints exist (or, for Cloudflare/DeepSeek, are wired from provider docs), but prediction smoke tests on 22 Dec 2026 were blocked by Replicate 402 (insufficient credit), so no model was marked live-verified from that check. Add Replicate credit and rerun the smoke tests to verify them.
 
 Open **Browse models** to search the current mode. Some models work in more than one mode. The full allowlist of models and provider IDs lives in the [model catalog](generator/catalog.py).
 
