@@ -1,10 +1,22 @@
 "use strict";
-// Static ModelLens demo: bundled illustrative samples only, no provider calls.
+// Static ModelLens demo: same workspace UI as the Django app, bundled
+// illustrative samples only, no provider calls and no credits.
 const MAX_MODELS = 4;
-const MODE_LABELS = { image: "Image generation", text: "Text", vision: "Image analysis" };
+const MODE_TITLES = {
+  image: "Sample image prompt",
+  text: "Sample text prompt",
+  vision: "Sample image analysis prompt",
+};
+const MODE_BROWSE = { image: "image", text: "text", vision: "vision" };
+// Default pair per mode, matching the app preview screenshots.
+const DEFAULTS = {
+  image: ["sdxl-lightning", "flux-pro"],
+  text: ["claude-haiku", "gpt-4-1-mini"],
+  vision: ["claude-haiku", "gemini-flash"],
+};
 let data = null;
 let mode = "image";
-let selected = new Set();
+let selected = [];
 
 const $ = (id) => document.getElementById(id);
 const byKey = () => new Map(data.models.map((m) => [m.key, m]));
@@ -19,130 +31,155 @@ function modelsForMode() {
   return data.models.filter((m) => m.modes.includes(mode));
 }
 
-function defaultSelection() {
-  // The four models that have a bundled sample for this mode.
-  return new Set(Object.keys(data.samples[mode].outputs));
+function initials(name) {
+  const first = name.replace(/[^A-Za-z]/g, "");
+  return first.slice(0, 2).toUpperCase() || "AI";
 }
 
 function renderPrompt() {
   $("prompt-input").value = data.samples[mode].prompt;
-  $("prompt-title").textContent = `Sample ${MODE_LABELS[mode].toLowerCase()} prompt`;
+  $("prompt-title").textContent = MODE_TITLES[mode];
   const vision = mode === "vision";
-  $("vision-sample").hidden = !vision;
+  $("vision-input").hidden = !vision;
   if (vision) $("vision-sample-image").src = data.samples.vision.source_image;
 }
 
 function renderSelected() {
   const models = byKey();
-  $("selected").innerHTML = [...selected].map((key) => `
-    <li>${esc(models.get(key).name)}
-      <button type="button" data-remove="${esc(key)}" aria-label="Remove ${esc(models.get(key).name)}">×</button>
-    </li>`).join("");
-  $("selection-count").textContent = `${selected.size} of ${MAX_MODELS} selected · ${modelsForMode().length} ${MODE_LABELS[mode].toLowerCase()} models in catalog`;
-  $("run").disabled = selected.size === 0;
+  $("selected-models").innerHTML = selected.map((key, index) => {
+    const model = models.get(key);
+    const sub = mode === "image" ? model.category : model.developer;
+    return `<li>
+      <span class="model-mark" data-palette="${index % 4}" aria-hidden="true">${esc(initials(model.name))}</span>
+      <span class="selected-model-copy"><strong>${esc(model.name)}</strong><span>${esc(sub)}</span></span>
+      <button class="model-remove" type="button" data-remove="${esc(key)}" aria-label="Remove ${esc(model.name)}">×</button>
+    </li>`;
+  }).join("");
+  $("model-selection").textContent = `${selected.length} of ${MAX_MODELS} selected`;
+  $("model-summary-label").textContent =
+    `Browse ${modelsForMode().length} ${MODE_BROWSE[mode]} models`;
+  $("generate-button").disabled = selected.length === 0;
   document.querySelectorAll("[data-remove]").forEach((button) => {
-    button.addEventListener("click", () => { selected.delete(button.dataset.remove); renderAll(false); });
+    button.addEventListener("click", () => {
+      selected = selected.filter((key) => key !== button.dataset.remove);
+      renderAll();
+    });
   });
 }
 
 function renderGrid() {
-  const query = $("search").value.trim().toLowerCase();
+  const query = $("model-search").value.trim().toLowerCase();
   const visible = modelsForMode().filter((m) =>
     !query || [m.name, m.developer, m.provider_name, m.category, m.key]
       .join(" ").toLowerCase().includes(query));
-  $("match-count").textContent = `${visible.length} of ${modelsForMode().length} models shown`;
+  $("model-match-count").textContent = `${visible.length} models`;
   $("model-grid").innerHTML = visible.map((m) => `
-    <label class="model-card">
-      <input type="checkbox" data-model="${esc(m.key)}" ${selected.has(m.key) ? "checked" : ""}
-        ${!selected.has(m.key) && selected.size >= MAX_MODELS ? "disabled" : ""}>
-      <h3>${esc(m.name)}</h3>
-      <p>${esc(m.description)}</p>
-      <div class="badges">
-        <span class="badge">${esc(m.developer)}</span>
-        <span class="badge">${esc(m.provider_name)}</span>
-        ${m.has_sample[mode] ? '<span class="badge sample">Bundled sample</span>' : ""}
-        ${m.live_verified === false ? '<span class="badge unverified">Not live-verified yet</span>' : ""}
-      </div>
+    <label class="model-option">
+      <input type="checkbox" data-model="${esc(m.key)}" ${selected.includes(m.key) ? "checked" : ""}
+        ${!selected.includes(m.key) && selected.length >= MAX_MODELS ? "disabled" : ""}>
+      <span class="model-option-copy">
+        <strong>${esc(m.name)}</strong>
+        <span>${esc(m.developer)} · ${esc(m.description)}${m.live_verified === false ? " Not live-verified yet." : ""}</span>
+      </span>
     </label>`).join("");
   document.querySelectorAll("[data-model]").forEach((box) => {
     box.addEventListener("change", () => {
-      if (box.checked) selected.add(box.dataset.model); else selected.delete(box.dataset.model);
-      renderAll(false);
+      if (box.checked) selected.push(box.dataset.model);
+      else selected = selected.filter((key) => key !== box.dataset.model);
+      renderAll();
     });
   });
 }
 
 function renderResults() {
   const models = byKey();
-  const blind = $("blind").checked;
+  const blind = $("blind-comparison").checked;
   const outputs = data.samples[mode].outputs;
-  const cards = [...selected].map((key, index) => {
+  const cards = selected.map((key, index) => {
     const model = models.get(key);
     const output = outputs[key];
     const title = blind ? `Model ${index + 1}` : model.name;
-    const meta = blind ? "Name hidden" : `${model.developer} · ${model.provider_name}`;
     let body;
     if (!output) {
-      body = `<div class="no-sample">No bundled sample for this model in the demo.
+      body = `<div class="image-placeholder">No bundled sample for this model in the demo.
         It is in the catalog for live runs with your own provider key — the demo does not
         invent an output for it.</div>`;
     } else if (output.images) {
-      body = output.images.map((src) =>
-        `<img src="${esc(src)}" alt="${esc(output.image_description || "Illustrative sample photo")}">`).join("")
-        + `<div class="result-body"><h3>${esc(title)}</h3><p class="meta">${esc(meta)}</p>
-           <p>${esc(output.image_description || "")}</p></div>`;
-      return `<article class="result-card">${body}</article>`;
+      body = `<div class="images">${output.images.map((src) =>
+        `<button class="result-image" type="button" data-view="${esc(src)}"
+           aria-label="View sample image for ${esc(title)}">
+           <img src="${esc(src)}" alt="${esc(output.image_description || "Illustrative sample photo")}">
+         </button>`).join("")}</div>`;
     } else {
-      const words = output.text.trim().split(/\s+/).length;
-      body = `<p>${esc(output.text)}</p><p class="meta">${words} words · illustrative sample answer</p>`;
+      body = `<div class="text-answer">${esc(output.text)}</div>
+        <button class="quiet-button" type="button" data-copy="${esc(key)}">Copy answer</button>`;
     }
-    return `<article class="result-card"><div class="result-body">
-      <h3>${esc(title)}</h3><p class="meta">${esc(meta)}</p>${body}</div></article>`;
+    return `<article class="result-card">
+      <div class="result-card-heading"><h3>${esc(title)}</h3>
+      <span class="status-pill">Sample</span></div>${body}</article>`;
   });
-  $("results").innerHTML = cards.join("");
-  $("results").hidden = cards.length === 0;
-  $("empty").hidden = cards.length > 0;
+  $("result-grid").innerHTML = cards.join("");
+  $("result-grid").hidden = cards.length === 0;
+  $("comparison-empty").hidden = cards.length > 0;
+  $("run-prompt").hidden = cards.length === 0;
+  $("run-prompt").textContent = data.samples[mode].prompt;
+  $("overall-status").hidden = cards.length === 0;
+  $("overall-status").textContent = "Sample results";
   $("sample-note").hidden = cards.length === 0;
-  $("image-credit").hidden = mode === "text";
-  const withSample = [...selected].filter((key) => outputs[key]).length;
-  $("board-status").textContent = cards.length
-    ? `${withSample} bundled sample${withSample === 1 ? "" : "s"} · ${cards.length - withSample} without`
-    : "";
+  $("image-sample-credit").hidden = mode === "text";
+  $("reveal-models").hidden = !blind || cards.length === 0;
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(outputs[button.dataset.copy].text);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy answer"; }, 1500);
+    });
+  });
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const dialog = $("image-viewer");
+      dialog.querySelector("img").src = button.dataset.view;
+      dialog.showModal();
+    });
+  });
 }
 
-function renderAll(run) {
+function renderAll() {
   renderPrompt();
   renderSelected();
   renderGrid();
-  if (run) renderResults();
+  renderResults();
 }
 
 async function init() {
   const response = await fetch("models.json");
   if (!response.ok) throw new Error(`models.json ${response.status}`);
   data = await response.json();
-  const c = data.counts;
-  $("catalog-count").textContent =
-    `${c.total} models (${c.image} image · ${c.text} text · ${c.vision} image analysis)`;
-  $("intro-line").textContent =
-    `Browse all ${c.total} catalog models (${c.image} image, ${c.text} text, ${c.vision} image analysis) and compare bundled sample outputs side by side.`;
-  selected = defaultSelection();
+  selected = [...DEFAULTS[mode]];
   document.querySelectorAll('input[name="kind"]').forEach((radio) => {
     radio.addEventListener("change", () => {
       mode = radio.value;
-      selected = defaultSelection();
-      renderAll(true);
+      selected = [...DEFAULTS[mode]];
+      renderAll();
     });
   });
-  $("search").addEventListener("input", renderGrid);
-  $("run").addEventListener("click", () => {
+  $("model-search").addEventListener("input", renderGrid);
+  $("generation-form").addEventListener("submit", (event) => {
+    event.preventDefault();
     renderResults();
     $("comparison").scrollIntoView({ behavior: "smooth" });
   });
-  $("blind").addEventListener("change", renderResults);
-  renderAll(true);
+  $("blind-comparison").addEventListener("change", renderResults);
+  $("reveal-models").addEventListener("click", () => {
+    $("blind-comparison").checked = false;
+    renderResults();
+  });
+  $("image-viewer").querySelector("[data-close]")
+    .addEventListener("click", () => $("image-viewer").close());
+  renderAll();
 }
 
 init().catch((error) => {
-  $("empty").textContent = `Could not load the demo catalog (${error.message}).`;
+  $("comparison-empty").querySelector("p").textContent =
+    `Could not load the demo catalog (${error.message}).`;
 });

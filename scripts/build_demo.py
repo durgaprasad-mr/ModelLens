@@ -34,8 +34,8 @@ from generator.demo import sample_comparisons  # noqa: E402
 from generator.views import PROVIDER_LABELS  # noqa: E402
 
 
-# Sample photos already live in the repo under static/generator/demo/;
-# the static demo references them there instead of duplicating binaries.
+# Sample photos live in the repo under static/generator/demo/; the static
+# demo references them there instead of duplicating binaries.
 RAW_BASE = "https://raw.githubusercontent.com/durgaprasad-mr/ModelLens/main/static/generator/demo"
 
 

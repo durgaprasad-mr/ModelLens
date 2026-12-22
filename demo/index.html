@@ -3,101 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f6f2">
-  <meta name="description" content="ModelLens live demo: browse all 106 catalog models and compare bundled illustrative sample outputs. No provider calls, no credits used.">
-  <title>ModelLens — Live demo (illustrative samples)</title>
+  <meta name="theme-color" content="#edf0eb">
+  <meta name="description" content="ModelLens live demo: compare image generation, text answers, and image analysis side by side with bundled illustrative samples. No provider calls, no credits used.">
+  <title>ModelLens — Compare AI models</title>
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <div class="frame">
+  <div class="app-frame">
     <header class="topbar">
-      <a class="wordmark" href="./">ModelLens</a>
-      <nav aria-label="Demo">
-        <a href="#workbench">Compare</a>
+      <a class="wordmark" href="./" aria-label="ModelLens home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>ModelLens</span>
+      </a>
+      <nav class="workspace-nav" aria-label="Workspace">
+        <a href="#workbench" class="nav-primary">Workspace</a>
         <a href="#models">Models</a>
         <a href="#comparison">Results</a>
-        <a href="https://github.com/durgaprasad-mr/ModelLens">GitHub</a>
       </nav>
-      <span class="mode-pill">Live demo · samples</span>
+      <div class="header-actions">
+        <a class="quiet-button" href="https://github.com/durgaprasad-mr/ModelLens">GitHub <span class="action-arrow" aria-hidden="true"></span></a>
+      </div>
     </header>
 
-    <main>
-      <section class="intro">
-        <h1>Compare AI models<span>.</span></h1>
-        <p id="intro-line">Browse the full catalog and compare bundled sample outputs side by side.</p>
-        <p class="honest-note">
-          <strong>Illustrative samples only.</strong> This demo makes no provider calls and uses no
-          credits — results are the bundled examples from the repository, shown so you can see the
-          comparison board. Models without a bundled sample say so instead of faking an output.
-          To run your own prompts, clone the repo and add your own provider keys.
-        </p>
+    <main class="dashboard">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Compare AI models<span>.</span></h1>
+          <p>Compare image generation, text answers, and image analysis side by side.</p>
+        </div>
+        <span class="workspace-mode">Public demo</span>
       </section>
 
-      <section id="workbench" class="panel" aria-labelledby="prompt-title">
-        <div class="section-heading">
-          <h2 id="prompt-title">Sample prompt</h2>
-          <fieldset class="modes">
-            <legend class="sr-only">Comparison type</legend>
-            <label><input type="radio" name="kind" value="image" checked><span>Image</span></label>
-            <label><input type="radio" name="kind" value="text"><span>Text</span></label>
-            <label><input type="radio" name="kind" value="vision"><span>Image analysis</span></label>
-          </fieldset>
-        </div>
-        <figure id="vision-sample" class="vision-sample" hidden>
-          <img id="vision-sample-image" alt="Apollo 17 astronaut and rover beside a large boulder.">
-          <figcaption>Sample image for analysis (NASA Apollo archive)</figcaption>
-        </figure>
-        <label class="sr-only" for="prompt-input">Sample prompt</label>
-        <textarea id="prompt-input" readonly rows="3"></textarea>
-        <div class="prompt-footer">
-          <label class="blind-control"><input type="checkbox" id="blind"> Hide model names</label>
-          <button id="run" class="primary" type="button">Run sample comparison</button>
-        </div>
-      </section>
+      <form id="generation-form" class="dashboard-grid">
+        <section id="workbench" class="panel workspace" aria-labelledby="prompt-title">
+          <div class="section-heading composer-heading">
+            <h2 id="prompt-title">Sample image prompt</h2>
+            <fieldset class="comparison-modes">
+              <legend class="sr-only">Comparison type</legend>
+              <label><input type="radio" name="kind" value="image" checked><span>Image</span></label>
+              <label><input type="radio" name="kind" value="text"><span>Text</span></label>
+              <label><input type="radio" name="kind" value="vision"><span>Image analysis</span></label>
+            </fieldset>
+          </div>
 
-      <section id="models" class="panel" aria-labelledby="model-title">
-        <div class="section-heading">
-          <h2 id="model-title">Models</h2>
-          <span id="selection-count" class="count" role="status"></span>
-        </div>
-        <ul id="selected" class="selected" aria-label="Models in the comparison"></ul>
-        <details id="picker" open>
-          <summary>Browse models</summary>
-          <label class="sr-only" for="search">Search models</label>
-          <input id="search" type="search" placeholder="Search models, developers, or providers" autocomplete="off">
-          <p id="match-count" class="count" role="status"></p>
-          <div id="model-grid" class="model-grid"></div>
-        </details>
-      </section>
+          <div id="vision-input" class="vision-input" hidden>
+            <figure class="vision-sample">
+              <img id="vision-sample-image" alt="Apollo 17 astronaut and rover beside a large boulder.">
+              <figcaption>Sample image for analysis</figcaption>
+            </figure>
+          </div>
+          <label id="prompt-label" class="sr-only" for="prompt-input">Sample prompt</label>
+          <textarea id="prompt-input" readonly></textarea>
+          <div class="prompt-footer">
+            <div class="prompt-controls">
+              <label class="blind-control"><input type="checkbox" id="blind-comparison"> Hide model names</label>
+            </div>
+            <button id="generate-button" class="primary-button" type="submit">Run sample comparison <span class="action-arrow" aria-hidden="true"></span></button>
+          </div>
+        </section>
 
-      <section id="comparison" class="panel" aria-labelledby="comparison-title" aria-live="polite">
-        <div class="section-heading">
-          <h2 id="comparison-title">Comparison board</h2>
-          <span id="board-status" class="count"></span>
-        </div>
-        <p id="empty" class="empty">Pick up to four models, then run the sample comparison.</p>
-        <div id="results" class="results" hidden></div>
-        <p id="sample-note" class="sample-note" hidden>
-          Illustrative samples, not live model output.
-          <span id="image-credit">Photos from <a href="https://science.nasa.gov/moon/image-galleries/views-from-the-lunar-surface/">NASA's Apollo archives</a>.</span>
-        </p>
-      </section>
+        <section id="models" class="panel model-section" aria-labelledby="model-title">
+          <div class="section-heading">
+            <h2 id="model-title">Selected models</h2>
+            <span id="model-selection" class="selection-count" role="status"></span>
+          </div>
+          <ul id="selected-models" class="selected-models" aria-label="Models in the comparison"></ul>
+          <details id="model-picker" class="model-picker">
+            <summary id="model-summary"><span id="model-summary-label">Browse models</span></summary>
+            <div class="model-options">
+              <label class="sr-only" for="model-search">Search models</label>
+              <input id="model-search" class="model-search" type="search" placeholder="Search models or providers" autocomplete="off">
+              <p id="model-match-count" class="model-match-count" role="status"></p>
+              <div id="model-grid" class="model-list" role="group" aria-labelledby="model-title"></div>
+            </div>
+          </details>
+        </section>
+      </form>
 
-      <section class="panel live-card">
-        <h2>Run your own prompts</h2>
-        <p>The full Django app compares live results with your own Replicate, DeepSeek, or
-           Cloudflare Workers AI keys, keeps account history, and analyzes text answers.
-           Live runs may charge your provider account; this demo never does.</p>
-        <a class="dark-button" href="https://github.com/durgaprasad-mr/ModelLens#quick-start-local">Quick start on GitHub</a>
-      </section>
+      <div class="dashboard-grid">
+        <section id="comparison" class="panel comparison" aria-labelledby="comparison-title" aria-live="polite">
+          <div class="section-heading result-heading">
+            <h2 id="comparison-title">Comparison board</h2>
+            <div class="result-controls">
+              <button id="reveal-models" class="quiet-button" type="button" hidden>Reveal model names</button>
+              <span id="overall-status" class="status-pill" hidden></span>
+            </div>
+          </div>
+          <div id="comparison-empty" class="comparison-empty">
+            <span class="comparison-mark" aria-hidden="true"></span>
+            <p>Your results will appear here after you run a comparison.</p>
+          </div>
+          <p id="run-prompt" class="run-prompt" hidden></p>
+          <div id="result-grid" class="result-grid" hidden></div>
+          <p id="sample-note" class="sample-note" hidden>
+            Illustrative samples.
+            <span id="image-sample-credit">Photos from <a class="settings-link" href="https://science.nasa.gov/moon/image-galleries/views-from-the-lunar-surface/">NASA’s Apollo archives</a>.</span>
+          </p>
+        </section>
+
+        <aside class="panel live-card" aria-labelledby="live-title">
+          <h2 id="live-title">Run your own prompts</h2>
+          <p>Create an account and connect a provider key to run live comparisons.</p>
+          <a class="dark-button" href="https://github.com/durgaprasad-mr/ModelLens#quick-start-local">Quick start on GitHub <span class="action-arrow" aria-hidden="true"></span></a>
+        </aside>
+      </div>
+      <p class="disclaimer">Illustrative samples only — this demo makes no provider calls and uses no credits. Models without a bundled sample say so instead of faking an output.</p>
     </main>
-
-    <footer>
-      <p>ModelLens · MIT · <span id="catalog-count"></span> · Demo data generated from
-         <a href="https://github.com/durgaprasad-mr/ModelLens/blob/main/generator/catalog.py">generator/catalog.py</a>
-         and <a href="https://github.com/durgaprasad-mr/ModelLens/blob/main/generator/demo.py">generator/demo.py</a></p>
+    <footer class="site-footer">
+      <nav aria-label="Project information">
+        <a href="https://github.com/durgaprasad-mr">GitHub profile</a>
+        <a href="https://github.com/durgaprasad-mr/ModelLens">Source code</a>
+        <a href="https://github.com/durgaprasad-mr/ModelLens/issues">Contact via GitHub</a>
+        <a href="https://github.com/durgaprasad-mr/ModelLens">Terms and Conditions</a>
+      </nav>
     </footer>
   </div>
   <script src="app.js" defer></script>
+  <dialog id="image-viewer" class="lightbox" aria-label="Comparison image viewer">
+    <img alt="">
+    <div class="lightbox-controls">
+      <span aria-live="polite"></span>
+      <button class="quiet-button" type="button" data-close autofocus>Close</button>
+    </div>
+  </dialog>
 </body>
 </html>

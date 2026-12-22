@@ -13,8 +13,10 @@ keep that label here.
 python scripts/build_demo.py
 ```
 
-Sample photos are referenced from `static/generator/demo/` in this
-repository (raw GitHub URLs) rather than duplicated here.
+The demo UI mirrors the Django app workspace exactly (same `app.css`,
+valley backdrop, two-column comparison board, selected-models panel).
+Sample photos and the valley backdrop are referenced from
+`static/generator/` in this repository (raw GitHub URLs).
 
 Deploy this folder as a static site (for example, a Vercel project with root
 directory `demo`). For live comparisons with your own prompts and provider
