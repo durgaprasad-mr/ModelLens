@@ -123,6 +123,142 @@ class ReplicateProviderTests(TestCase):
         self.assertEqual(result["output_urls"], ["https://images.example/output.png"])
 
 
+class AllModelsComparisonTests(TestCase):
+    """Every catalog model, in every mode it claims, through mock providers.
+
+    Regression guard for comparison failures: a newly added model must
+    route to the right provider endpoint with the right prompt/vision
+    fields and produce a usable result, in provider calls and end to end
+    through the comparison API queue.
+    """
+
+    def setUp(self):
+        cache.clear()
+
+    @staticmethod
+    def _response(payload):
+        response = Response()
+        response.status_code = 200
+        response._content = json.dumps(payload).encode()
+        return response
+
+    def _mock_post(self, url, **kwargs):
+        if "api.deepseek.com" in url:
+            return self._response({"id": "ds", "choices": [{"message": {"content": "DeepSeek answer"}}]})
+        if "api.cloudflare.com" in url:
+            if "flux" in url or "lucid" in url:
+                image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK4kAAAAASUVORK5CYII="
+                return self._response({"success": True, "result": {"image": image}})
+            return self._response({"success": True, "result": {"response": "Cloudflare answer"}})
+        inputs = kwargs["json"]["input"]
+        is_language = any(field in inputs for field in ("max_tokens", "max_completion_tokens", "max_output_tokens"))
+        output = ["An ", "answer"] if is_language else ["https://images.example/result.png"]
+        return self._response({"id": "pred", "status": "succeeded", "output": output})
+
+    @patch("generator.providers.requests.post")
+    def test_every_model_routes_correctly_in_every_supported_mode(self, post):
+        from .catalog import MODES, model_supports_mode
+
+        post.side_effect = self._mock_post
+        providers = {
+            "replicate": ReplicateProvider(token="test-token"),
+            "deepseek": DeepSeekProvider(token="test-token"),
+            "cloudflare": CloudflareProvider("a" * 32 + ":token"),
+        }
+        checked = 0
+        for key, model in MODEL_CATALOG.items():
+            for mode in MODES:
+                if not model_supports_mode(model, mode):
+                    continue
+                checked += 1
+                with self.subTest(model=key, mode=mode):
+                    image_url = "https://images.example/photo.jpg" if mode == "vision" else ""
+                    result = providers[model.get("provider", "replicate")].create_prediction(
+                        key, "Describe the scene", image_url=image_url,
+                    )
+                    self.assertEqual(result["status"], "succeeded")
+                    if mode == "image":
+                        self.assertTrue(result["output_urls"] or result.get("image_bytes"))
+                    else:
+                        self.assertTrue(result["output_text"])
+                    url, payload = post.call_args.args[0], post.call_args.kwargs["json"]
+                    if model.get("provider", "replicate") == "replicate":
+                        if "version" in model:
+                            self.assertEqual(payload["version"], model["version"])
+                        else:
+                            self.assertIn(f"/models/{model['id']}/predictions", url)
+                        inputs = payload["input"]
+                        self.assertEqual(inputs[model.get("prompt_field", "prompt")], "Describe the scene")
+                        if mode == "vision":
+                            field = model["vision_input"]
+                            expected = [image_url] if model.get("vision_list") else image_url
+                            self.assertEqual(inputs[field], expected)
+                    elif model.get("provider") == "deepseek":
+                        self.assertEqual(payload["model"], model["id"])
+                    else:
+                        self.assertTrue(url.endswith(f"/ai/run/{model['id']}"))
+        self.assertEqual(checked, 86)  # 26 image + 34 text + 26 vision
+
+    @override_settings(
+        REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="test-token",
+        CLOUDFLARE_ACCOUNT_ID="a" * 32, CLOUDFLARE_API_TOKEN="token", RATE_LIMIT_PER_HOUR=1000,
+    )
+    @patch("generator.providers.requests.post")
+    def test_every_model_completes_through_comparison_api(self, post):
+        from .catalog import MODES, model_supports_mode
+
+        post.side_effect = self._mock_post
+        slot_keys = [f"modellens:{name}-start-slot" for name in ("replicate", "deepseek", "cloudflare")]
+        for mode in MODES:
+            keys = [key for key, model in MODEL_CATALOG.items() if model_supports_mode(model, mode)]
+            for start in range(0, len(keys), 4):
+                batch = keys[start:start + 4]
+                with self.subTest(mode=mode, models=batch):
+                    cache.clear()
+                    payload = {"kind": mode, "prompt": "Describe the scene in detail", "models": batch}
+                    if mode == "vision":
+                        payload["image_url"] = "https://images.example/photo.jpg"
+                    created = self.client.post(
+                        reverse("create_generation"), payload, content_type="application/json",
+                    )
+                    self.assertEqual(created.status_code, 201, created.content)
+                    job = created.json()
+                    status_url = reverse("generation_status", args=[job["id"]])
+                    for _ in range(12):
+                        if job["status"] in ("succeeded", "failed"):
+                            break
+                        cache.delete_many(slot_keys)
+                        job = self.client.get(status_url).json()
+                    self.assertEqual(job["status"], "succeeded", job)
+                    for item in job["models"]:
+                        self.assertEqual(item["status"], "succeeded", item)
+                        self.assertTrue(item["images"] if mode == "image" else item["text"], item)
+
+    def test_normalize_handles_dict_and_nested_outputs(self):
+        cases = (
+            ({"output": {"url": "https://images.example/a.png"}}, "image", ["https://images.example/a.png"], ""),
+            ({"output": {"images": ["https://images.example/b.png"]}}, "image", ["https://images.example/b.png"], ""),
+            ({"output": [{"url": "https://images.example/c.png"}]}, "image", ["https://images.example/c.png"], ""),
+            ({"output": {"text": "Hello"}}, "text", [], "Hello"),
+            ({"output": "Plain answer"}, "vision", [], "Plain answer"),
+        )
+        for payload, kind, urls, text in cases:
+            with self.subTest(payload=payload):
+                result = ReplicateProvider._normalize({"id": "p", "status": "succeeded", **payload}, kind)
+                self.assertEqual(result["status"], "succeeded")
+                self.assertEqual(result["output_urls"], urls)
+                self.assertEqual(result["output_text"], text)
+
+    @patch("generator.providers.requests.post")
+    def test_validation_error_surfaces_provider_detail(self, post):
+        response = Response()
+        response.status_code = 422
+        response._content = b'{"detail": "input.max_tokens is not a valid field"}'
+        post.return_value = response
+        with self.assertRaisesRegex(ProviderRequestRejected, "max_tokens is not a valid field"):
+            ReplicateProvider(token="test-token").create_prediction("claude-haiku", "Explain snow")
+
+
 class GenerationApiTests(TestCase):
     def setUp(self):
         cache.clear()

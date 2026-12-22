@@ -117,7 +117,24 @@ class ReplicateProvider:
             raise ProviderRequestRejected(REPLICATE_BILLING_MESSAGE)
         if response.status_code in (404, 410):
             raise ProviderRequestRejected("Replicate could not find this model or prediction. Try another model or retry this run.")
-        raise ProviderError(f"Replicate could not process this request (HTTP {response.status_code}).")
+        # Surface the provider's validation detail (e.g. an input a model
+        # schema rejects) instead of a bare HTTP code, so a comparison
+        # failure is diagnosable. Truncated and never echoes credentials.
+        detail = ""
+        try:
+            data = response.json()
+        except ValueError:
+            data = None
+        if isinstance(data, dict):
+            raw = data.get("detail") or data.get("title") or ""
+            if isinstance(raw, str):
+                detail = " ".join(raw.split())[:240]
+        if response.status_code in (400, 422) and detail:
+            raise ProviderRequestRejected(f"Replicate rejected this model's inputs: {detail}")
+        raise ProviderError(
+            f"Replicate could not process this request (HTTP {response.status_code})"
+            + (f": {detail}" if detail else ".")
+        )
 
     @staticmethod
     def _retry_delay(response: requests.Response) -> int:
@@ -147,10 +164,30 @@ class ReplicateProvider:
         return max(header_delay or 0, body_delay or 0, detail_delay or 0) or 30
 
     @staticmethod
+    def _output_strings(raw_output: Any) -> list[str]:
+        """Flatten the output shapes Replicate models actually return.
+
+        Plain string, list of strings, and dict/nested forms such as
+        {"url": ...}, {"image": ...}, {"images": [...]}, {"text": ...}
+        or [{"url": ...}] all occur across the catalog; dropping the
+        dict forms made succeeded predictions look like empty failures.
+        """
+        if isinstance(raw_output, str):
+            return [raw_output]
+        if isinstance(raw_output, list):
+            strings: list[str] = []
+            for item in raw_output:
+                strings.extend(ReplicateProvider._output_strings(item))
+            return strings
+        if isinstance(raw_output, dict):
+            for field in ("url", "image", "images", "output", "text", "content"):
+                if field in raw_output:
+                    return ReplicateProvider._output_strings(raw_output[field])
+        return []
+
+    @staticmethod
     def _normalize(payload: dict[str, Any], kind: str = "image") -> dict[str, Any]:
-        raw_output = payload.get("output")
-        candidates = raw_output if isinstance(raw_output, list) else ([raw_output] if raw_output else [])
-        strings = [value for value in candidates if isinstance(value, str)]
+        strings = ReplicateProvider._output_strings(payload.get("output"))
         urls = []
         output_text = ""
         if kind in ("text", "vision"):
@@ -164,7 +201,13 @@ class ReplicateProvider:
                 if parsed.scheme == "https" and parsed.netloc:
                     urls.append(candidate)
         status = payload.get("status", "processing")
-        error = "Replicate reported that this model failed." if status == "failed" else ""
+        if status not in ("starting", "processing", "succeeded", "failed", "canceled"):
+            status = "processing"
+        error = ""
+        if status in ("failed", "canceled"):
+            raw_error = payload.get("error")
+            detail = " ".join(raw_error.split())[:240] if isinstance(raw_error, str) else ""
+            error = detail or f"Replicate reported that this model {'failed' if status == 'failed' else 'was canceled'}."
         if status == "succeeded" and not (urls or output_text):
             status, error = "failed", "The model returned no usable output."
         return {
@@ -218,6 +261,10 @@ class DeepSeekProvider:
             content = payload["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise ProviderError("DeepSeek returned an invalid response.") from exc
+        if isinstance(content, list):  # OpenAI-style content parts
+            content = "".join(
+                part.get("text", "") for part in content if isinstance(part, dict)
+            )
         if not isinstance(content, str) or not content.strip():
             raise ProviderError("DeepSeek returned no usable answer.")
         return {
@@ -235,7 +282,9 @@ class CloudflareProvider:
     def __init__(self, token: str):
         self.account_id, _, self.api_token = token.partition(":")
 
-    def create_prediction(self, model_key: str, prompt: str) -> dict[str, Any]:
+    def create_prediction(self, model_key: str, prompt: str, *, image_url: str = "") -> dict[str, Any]:
+        if image_url:
+            raise ProviderRequestRejected("Cloudflare models in ModelLens do not accept an image for analysis.")
         if not re.fullmatch(r"[a-fA-F0-9]{32}", self.account_id) or not self.api_token:
             raise ProviderRequestRejected("Add your Cloudflare Account ID and Workers AI token in Provider settings.")
         model = _catalog_model(model_key)
@@ -274,6 +323,8 @@ class CloudflareProvider:
                 answer = result["choices"][0]["message"]["content"]
             except (TypeError, KeyError, IndexError):
                 answer = None
+        if isinstance(answer, list):
+            answer = "".join(part.get("text", "") for part in answer if isinstance(part, dict))
         if not isinstance(answer, str) or not answer.strip():
             raise ProviderError("Cloudflare returned no usable text.")
         return {**prediction, "output_text": answer.strip()}
