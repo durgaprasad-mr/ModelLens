@@ -324,6 +324,27 @@ class GenerationApiTests(TestCase):
         self.assertFalse(model_supports_mode(MODEL_CATALOG["deepseek-v4-pro"], "vision"))
         self.assertTrue(model_supports_mode(MODEL_CATALOG["gpt-6-3-astra"], "vision"))
 
+    def test_new_models_are_labeled_not_live_verified(self):
+        new_keys = {
+            "gpt-6-3-astra",
+            "claude-sonnet-5-5",
+            "claude-haiku-5-5",
+            "gemini-4-neon",
+            "gemini-4-hydrogen",
+            "gemini-helium",
+            "grok-4-6",
+            "grok-4-7",
+            "deepseek-v4-pro",
+        }
+        labeled = {
+            key for key, model in MODEL_CATALOG.items()
+            if model.get("live_verified") is False
+        }
+        self.assertEqual(labeled, new_keys)
+        for key in new_keys:
+            with self.subTest(model=key):
+                self.assertIn("Not live-verified yet.", MODEL_CATALOG[key]["description"])
+
     def test_legacy_form_models_exist_in_the_catalog(self):
         from .catalog import model_supports_mode
         from .forms import MODEL_CHOICES

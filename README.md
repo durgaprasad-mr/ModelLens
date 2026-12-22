@@ -22,6 +22,8 @@ Pick a mode, choose up to four models, and send them all the same prompt:
 
 Latest-model note (checked 22 Dec 2026): GPT-6.3 Astra, the Claude 5.5/Fable 5.2 line, Gemini 4 Neon/Hydrogen and Gemini Helium, and Grok 4.6/4.7 are available through their providers' APIs; in ModelLens they run through Replicate's official model endpoints, so a live run still needs Replicate access/credits for that model. DeepSeek runs through DeepSeek's own API (V4.1 Flash and V4 Pro; V4.1 Pro has no release date yet, so it is not listed).
 
+**Not live-verified yet:** the 9 models added on 22 Dec 2026 — GPT-6.3 Astra, Claude Sonnet 5.5, Claude Haiku 5.5, Gemini 4 Neon, Gemini 4 Hydrogen, Gemini Helium, Grok 4.6, Grok 4.7, and DeepSeek V4 Pro — are labeled "Not live-verified yet" in the catalog. Their comparison routing is covered by mocked tests only; no live provider key has been used to confirm that each endpoint accepts ModelLens requests, so a live comparison may still fail until that check is done.
+
 Open **Browse models** to search the current mode. Some models work in more than one mode. The full allowlist of models and provider IDs lives in the [model catalog](generator/catalog.py).
 
 ## How it works
