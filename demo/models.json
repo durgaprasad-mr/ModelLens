@@ -56,7 +56,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -74,7 +74,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -92,7 +92,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -110,7 +110,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -128,7 +128,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -146,7 +146,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -223,8 +223,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -260,7 +260,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -278,7 +278,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -296,7 +296,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -331,7 +331,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -349,7 +349,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -367,7 +367,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -403,7 +403,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -421,7 +421,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -439,7 +439,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -457,7 +457,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -475,7 +475,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -493,7 +493,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -511,7 +511,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -529,7 +529,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -547,7 +547,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -565,7 +565,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -585,8 +585,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -604,8 +604,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -623,8 +623,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -642,8 +642,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -661,8 +661,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -680,8 +680,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -699,8 +699,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -718,8 +718,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -737,8 +737,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -756,8 +756,8 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -774,7 +774,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -792,7 +792,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -810,7 +810,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -828,7 +828,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -847,7 +847,7 @@
    "has_sample": {
     "image": false,
     "text": false,
-    "vision": false
+    "vision": true
    }
   },
   {
@@ -863,7 +863,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -881,7 +881,7 @@
    ],
    "live_verified": null,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -900,7 +900,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -918,7 +918,7 @@
    "live_verified": null,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -935,7 +935,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -953,7 +953,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -971,7 +971,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -989,7 +989,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1007,7 +1007,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1025,7 +1025,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1043,7 +1043,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1061,7 +1061,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1079,7 +1079,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1097,7 +1097,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1115,7 +1115,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1134,7 +1134,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1152,7 +1152,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1170,7 +1170,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1188,7 +1188,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1206,7 +1206,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1224,7 +1224,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1242,7 +1242,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1260,7 +1260,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1277,7 +1277,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1295,7 +1295,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1314,7 +1314,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1331,7 +1331,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1349,7 +1349,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1367,7 +1367,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1385,7 +1385,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1403,7 +1403,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1421,7 +1421,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1439,7 +1439,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1457,7 +1457,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1475,7 +1475,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1493,7 +1493,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1511,7 +1511,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1529,7 +1529,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1547,7 +1547,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1565,7 +1565,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1583,7 +1583,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1601,7 +1601,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1619,7 +1619,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1637,7 +1637,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1655,7 +1655,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1673,7 +1673,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1691,7 +1691,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1709,7 +1709,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1727,7 +1727,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1745,7 +1745,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1763,7 +1763,7 @@
    ],
    "live_verified": false,
    "has_sample": {
-    "image": false,
+    "image": true,
     "text": false,
     "vision": false
    }
@@ -1782,7 +1782,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1800,7 +1800,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1819,8 +1819,8 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
-    "vision": false
+    "text": true,
+    "vision": true
    }
   },
   {
@@ -1837,7 +1837,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1855,7 +1855,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1873,7 +1873,7 @@
    "live_verified": false,
    "has_sample": {
     "image": false,
-    "text": false,
+    "text": true,
     "vision": false
    }
   },
@@ -1892,7 +1892,7 @@
    "has_sample": {
     "image": false,
     "text": false,
-    "vision": false
+    "vision": true
    }
   },
   {
@@ -1910,7 +1910,7 @@
    "has_sample": {
     "image": false,
     "text": false,
-    "vision": false
+    "vision": true
    }
   },
   {
@@ -1928,7 +1928,7 @@
    "has_sample": {
     "image": false,
     "text": false,
-    "vision": false
+    "vision": true
    }
   }
  ],

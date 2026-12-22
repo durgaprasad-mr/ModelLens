@@ -2,8 +2,9 @@
 """Regenerate demo/models.json from the Django catalog and bundled samples.
 
 The static demo in demo/ makes no provider calls. It lists every catalog
-model and shows the illustrative sample outputs from generator/demo.py for
-the models that have one. Run after changing the catalog or samples:
+model and shows an illustrative sample card for each one (bundled samples
+from generator/demo.py, rotated in demo/app.js for models without their
+own). Run after changing the catalog or samples:
 
     python scripts/build_demo.py
 """
@@ -67,7 +68,8 @@ def build() -> dict:
             # False = explicitly labeled not live-verified in the catalog.
             # None = no label either way; the demo never claims verification.
             "live_verified": model.get("live_verified"),
-            "has_sample": {mode: key in samples[mode]["outputs"] for mode in MODES},
+            # Every supported mode gets an illustrative sample card in the demo.
+            "has_sample": {mode: model_supports_mode(model, mode) for mode in MODES},
         })
 
     return {

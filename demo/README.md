@@ -1,11 +1,11 @@
 # ModelLens static demo
 
 A no-credit live demo of the ModelLens comparison board. It lists every model
-in the catalog and shows the bundled illustrative sample outputs from
-`generator/demo.py` — it makes no provider calls and uses no API keys or
-credits. Models without a bundled sample say so instead of showing an
-invented output, and models labeled "Not live-verified yet" in the catalog
-keep that label here.
+in the catalog and shows an illustrative sample card for every model
+(bundled samples from `generator/demo.py`, rotated for models without their
+own) — it makes no provider calls and uses no API keys or credits, and a
+sample card is not a live output from that model. Models labeled
+"Not live-verified yet" in the catalog keep that label here.
 
 `models.json` is generated from the Django catalog and samples:
 

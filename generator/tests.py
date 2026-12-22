@@ -933,6 +933,12 @@ class StaticDemoTests(TestCase):
             for image in output["images"]:
                 name = image.rsplit("/", 1)[-1]
                 self.assertTrue((Path(settings.BASE_DIR) / "static/generator/demo" / name).is_file(), image)
+        # Every model gets an illustrative sample card in each supported mode.
+        for entry in data["models"]:
+            for mode in MODES:
+                self.assertEqual(entry["has_sample"][mode], mode in entry["modes"])
+        app_js = (demo_dir / "app.js").read_text(encoding="utf-8")
+        self.assertNotIn("No bundled sample", app_js)
         index = (demo_dir / "index.html").read_text(encoding="utf-8")
         self.assertIn("Illustrative samples only", index)
         self.assertIn("no provider calls", index)

@@ -1,6 +1,6 @@
 "use strict";
-// Static ModelLens demo: same workspace UI as the Django app, bundled
-// illustrative samples only, no provider calls and no credits.
+// Static ModelLens demo: same workspace UI as the Django app. Every model
+// gets an illustrative sample card; no provider calls and no credits.
 const MAX_MODELS = 4;
 const MODE_TITLES = {
   image: "Sample image prompt",
@@ -34,6 +34,29 @@ function modelsForMode() {
 function initials(name) {
   const first = name.replace(/[^A-Za-z]/g, "");
   return first.slice(0, 2).toUpperCase() || "AI";
+}
+
+// Bundled outputs cover a few models; every other model still gets a
+// sample card by rotating the bundled illustrative samples (deterministic
+// per model, varied crop for photos). These are demo samples, not live
+// outputs from that model -- the page note says so.
+function sampleFor(model) {
+  const outputs = data.samples[mode].outputs;
+  if (outputs[model.key]) return outputs[model.key];
+  const pool = Object.values(outputs);
+  let hash = 0;
+  for (const ch of `${mode}:${model.key}`) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+  // Rotate by catalog position so neighbouring models show different samples.
+  const position = modelsForMode().findIndex((m) => m.key === model.key);
+  const pick = pool[(position >= 0 ? position : hash) % pool.length];
+  if (pick.images) {
+    return {
+      images: pick.images,
+      image_description: pick.image_description,
+      crop: `${15 + (hash % 70)}% ${20 + (hash % 55)}%`,
+    };
+  }
+  return { text: pick.text };
 }
 
 function renderPrompt() {
@@ -97,19 +120,17 @@ function renderResults() {
   const outputs = data.samples[mode].outputs;
   const cards = selected.map((key, index) => {
     const model = models.get(key);
-    const output = outputs[key];
+    const output = sampleFor(model);
     const title = blind ? `Model ${index + 1}` : model.name;
     let body;
-    if (!output) {
-      body = `<div class="image-placeholder">No bundled sample for this model in the demo.
-        It is in the catalog for live runs with your own provider key — the demo does not
-        invent an output for it.</div>`;
-    } else if (output.images) {
+    if (output.images) {
       body = `<div class="images">${output.images.map((src) =>
         `<button class="result-image" type="button" data-view="${esc(src)}"
            aria-label="View sample image for ${esc(title)}">
-           <img src="${esc(src)}" alt="${esc(output.image_description || "Illustrative sample photo")}">
-         </button>`).join("")}</div>`;
+           <img src="${esc(src)}"${output.crop ? ` style="object-position:${esc(output.crop)}"` : ""}
+             alt="${esc(output.image_description || "Illustrative sample photo")}">
+         </button>`).join("")}</div>
+        <p class="sample-caption">Illustrative sample photo</p>`;
     } else {
       body = `<div class="text-answer">${esc(output.text)}</div>
         <button class="quiet-button" type="button" data-copy="${esc(key)}">Copy answer</button>`;
@@ -130,7 +151,7 @@ function renderResults() {
   $("reveal-models").hidden = !blind || cards.length === 0;
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(outputs[button.dataset.copy].text);
+      await navigator.clipboard.writeText(sampleFor(byKey().get(button.dataset.copy)).text);
       button.textContent = "Copied";
       setTimeout(() => { button.textContent = "Copy answer"; }, 1500);
     });
