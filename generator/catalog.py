@@ -19,6 +19,15 @@ DEVELOPERS = {
     "sourceful": "Sourceful",
     "stability-ai": "Stability AI",
     "xai": "xAI",
+    "qwen": "Alibaba Qwen",
+    "moonshotai": "Moonshot AI",
+    "minimax": "MiniMax",
+    "zai": "Z.ai",
+    "amazon": "Amazon",
+    "nvidia": "NVIDIA",
+    "mistralai": "Mistral AI",
+    "deepseek-ai": "DeepSeek",
+    "bria": "Bria",
 }
 
 
@@ -389,6 +398,198 @@ MODEL_CATALOG.update({
     ),
 })
 
+# Added 22 Dec 2026: latest models across providers. Every entry below is
+# labeled not live-verified; routing is covered by mocked tests only.
+MODEL_CATALOG.update({
+    "claude-opus-5-6": _language(
+        "Claude Opus 5.6", "anthropic/claude-opus-5.6", "max_tokens",
+        "Anthropic's latest Opus for coding, vision, and agent tasks. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "claude-sonnet-5-6": _language(
+        "Claude Sonnet 5.6", "anthropic/claude-sonnet-5.6", "max_tokens",
+        "Anthropic's latest Sonnet for coding and everyday work. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "gpt-6-2-sol": _language(
+        "GPT-6.2 Sol", "openai/gpt-6.2-sol", "max_completion_tokens",
+        "OpenAI's fast ChatGPT model for everyday coding and agents. Not live-verified yet.", vision_input="image_input", vision_list=True, live_verified=False,
+    ),
+    "muse-glimmer-1-5": _language(
+        "Muse Glimmer 1.5", "meta/muse-glimmer-1.5", "max_tokens",
+        "Meta's open-weight multimodal model for local agents and coding. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "mistral-5-flash": _language(
+        "Mistral 5 Flash", "mistralai/mistral-5-flash", "max_tokens",
+        "Mistral's fast open-weight model with image input. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "mistral-5-nano": _language(
+        "Mistral 5 Nano", "mistralai/mistral-5-nano", "max_tokens",
+        "Mistral's smaller open-weight model for quick tasks. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "mistral-large-4": _language(
+        "Mistral Large 4", "mistralai/mistral-large-4", "max_tokens",
+        "Mistral's flagship open-weight model for reasoning and coding. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "qwen4-max": _language(
+        "Qwen4-Max", "qwen/qwen4-max", "max_tokens",
+        "Alibaba's Qwen4 flagship with native vision. Not live-verified yet.", vision_input="images", vision_list=True, live_verified=False,
+    ),
+    "qwen4-35b-a3b": _language(
+        "Qwen4 35B-A3B", "qwen/qwen4-35b-a3b", "max_tokens",
+        "Alibaba's open-weight Qwen4 mixture-of-experts model. Not live-verified yet.", vision_input="images", vision_list=True, live_verified=False,
+    ),
+    "qwen3-8-flash-next": _language(
+        "Qwen3.8 Flash Next", "qwen/qwen3.8-flash-next", "max_tokens",
+        "Alibaba's fast Qwen model with image and video input. Not live-verified yet.", vision_input="images", vision_list=True, live_verified=False,
+    ),
+    "kimi-k3-1-pro": _language(
+        "Kimi K3.1 Pro", "moonshotai/kimi-k3.1-pro", "max_tokens",
+        "Moonshot's flagship Kimi for coding, agents, and research. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "kimi-k3": _language(
+        "Kimi K3", "moonshotai/kimi-k3", "max_tokens",
+        "Moonshot's Kimi model for long-context coding and analysis. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "kimi-k2-7-code": _language(
+        "Kimi K2.7 Code", "moonshotai/kimi-k2.7-code", "max_tokens",
+        "Moonshot's coding-focused Kimi model. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "minimax-m4": _language(
+        "MiniMax-M4", "minimax/minimax-m4", "max_tokens",
+        "MiniMax's natively multimodal flagship model. Not live-verified yet.", vision_input="image", live_verified=False,
+    ),
+    "glm-5-4": _language(
+        "GLM-5.4", "zai/glm-5.4", "max_tokens",
+        "Z.ai's GLM flagship for reasoning and coding. Not live-verified yet.", live_verified=False,
+    ),
+    "glm-5-3": _language(
+        "GLM-5.3", "zai/glm-5.3", "max_tokens",
+        "Z.ai's open-weight GLM model for reasoning and coding. Not live-verified yet.", live_verified=False,
+    ),
+    "glm-5-3-flash": _language(
+        "GLM-5.3-Flash", "zai/glm-5.3-flash", "max_tokens",
+        "Z.ai's fast open-weight GLM model. Not live-verified yet.", live_verified=False,
+    ),
+    "amazon-ergo": _language(
+        "Amazon Ergo", "amazon/ergo", "max_tokens",
+        "Amazon's open-weight model for software engineering and agents. Text only. Not live-verified yet.", live_verified=False,
+    ),
+    "nemotron-cascade-3": _language(
+        "Nemotron Cascade 3 30B-A3B", "nvidia/nemotron-cascade-3-30b-a3b", "max_tokens",
+        "NVIDIA's open-weight Nemotron model for reasoning. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-3-image": _image(
+        "FLUX 3 Image", "black-forest-labs/flux-3-image", "Photoreal",
+        "Black Forest Labs' FLUX 3 text-to-image and editing model. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-3-1-image": _image(
+        "FLUX 3.1 Image", "black-forest-labs/flux-3.1-image", "Fast",
+        "Black Forest Labs' fast FLUX 3.1 image model. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-2-klein-9b": _image(
+        "FLUX.2 Klein 9B", "black-forest-labs/flux-2-klein-9b", "Fast",
+        "A compact FLUX.2 model for generation and editing. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-2-klein-4b": _image(
+        "FLUX.2 Klein 4B", "black-forest-labs/flux-2-klein-4b", "Fast",
+        "A very fast FLUX.2 model for quick iteration. Not live-verified yet.", live_verified=False,
+    ),
+    "flux-2-dev": _image(
+        "FLUX.2 Dev", "black-forest-labs/flux-2-dev", "General",
+        "The open FLUX.2 development model. Not live-verified yet.", live_verified=False,
+    ),
+    "seedream-5-pro": _image(
+        "Seedream 5 Pro", "bytedance/seedream-5-pro", "Design",
+        "ByteDance's flagship Seedream 5 image model. Not live-verified yet.", live_verified=False,
+    ),
+    "seedream-5": _image(
+        "Seedream 5", "bytedance/seedream-5", "Photoreal",
+        "ByteDance's cinematic Seedream 5 image model. Not live-verified yet.", live_verified=False,
+    ),
+    "nano-banana-3": _image(
+        "Nano Banana 3", "google/nano-banana-3", "General",
+        "Google's latest Gemini image model. Not live-verified yet.", live_verified=False,
+    ),
+    "imagen-4-ultra": _image(
+        "Imagen 4 Ultra", "google/imagen-4-ultra", "Photoreal",
+        "Google's highest-detail Imagen model. Not live-verified yet.", live_verified=False,
+    ),
+    "imagen-4": _image(
+        "Imagen 4", "google/imagen-4", "General",
+        "Google's Imagen 4 image generation model. Not live-verified yet.", live_verified=False,
+    ),
+    "imagen-4-fast": _image(
+        "Imagen 4 Fast", "google/imagen-4-fast", "Fast",
+        "Google's fast Imagen model for quick iteration. Not live-verified yet.", live_verified=False,
+    ),
+    "gpt-image-1-5": _image(
+        "GPT Image 1.5", "openai/gpt-image-1.5", "General",
+        "OpenAI's ChatGPT image model for complex prompts and readable text. Not live-verified yet.", live_verified=False,
+    ),
+    "ideogram-4-6": _image(
+        "Ideogram 4.6", "ideogram-ai/ideogram-4.6", "Typography",
+        "Ideogram's latest model for graphic design and legible text. Not live-verified yet.", live_verified=False,
+    ),
+    "recraft-v4-1": _image(
+        "Recraft V4.1", "recraft-ai/recraft-v4.1", "Design",
+        "Recraft's design-first model with integrated text rendering. Not live-verified yet.", live_verified=False,
+    ),
+    "recraft-v4-svg": _image(
+        "Recraft V4 SVG", "recraft-ai/recraft-v4-svg", "Design",
+        "Recraft's model for native editable SVG vector output. Not live-verified yet.", live_verified=False,
+    ),
+    "qwen-image-3": _image(
+        "Qwen Image 3", "qwen/qwen-image-3", "Typography",
+        "Alibaba's Qwen image model with strong text rendering. Not live-verified yet.", live_verified=False,
+    ),
+    "qwen-image-3-pro": _image(
+        "Qwen Image 3 Pro", "qwen/qwen-image-3-pro", "Design",
+        "Alibaba's higher-quality Qwen image model. Not live-verified yet.", live_verified=False,
+    ),
+    "bria-image-3-2": _image(
+        "Bria Image 3.2", "bria/bria-image-3.2", "General",
+        "Bria's commercial-ready model trained on licensed data. Not live-verified yet.", live_verified=False,
+    ),
+    "cloudflare-llama-4-scout": _language(
+        "Llama 4 Scout 17B", "@cf/meta/llama-4-scout-17b-16e-instruct", "max_tokens",
+        "Meta's Llama 4 Scout on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-qwen3-8-27b": _language(
+        "Qwen3.8 27B", "@cf/qwen/qwen3.8-27b", "max_tokens",
+        "Alibaba's Qwen3.8 on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-mistral-small-3-1": _language(
+        "Mistral Small 3.1 24B", "@cf/mistralai/mistral-small-3.1-24b-instruct", "max_tokens",
+        "Mistral Small on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-gpt-oss-120b": _language(
+        "GPT-OSS 120B", "@cf/openai/gpt-oss-120b", "max_tokens",
+        "OpenAI's open-weight GPT-OSS on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-deepseek-v4-1-flash": _language(
+        "DeepSeek V4.1 Flash", "@cf/deepseek-ai/deepseek-v4.1-flash-1017", "max_tokens",
+        "DeepSeek V4.1 Flash on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-granite-4-micro": _language(
+        "Granite 4.0 H Micro", "@cf/ibm-granite/granite-4.0-h-micro", "max_tokens",
+        "IBM's compact Granite model on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-llama-3-2-3b": _language(
+        "Llama 3.2 3B Instruct", "@cf/meta/llama-3.2-3b-instruct", "max_tokens",
+        "Meta's compact Llama on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-qwen2-5-coder": _language(
+        "Qwen2.5-Coder 32B", "@cf/qwen/qwen2.5-coder-32b-instruct", "max_tokens",
+        "Alibaba's coding model on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-flux-2-dev": _image(
+        "FLUX.2 Dev", "@cf/black-forest-labs/flux-2-dev", "General",
+        "Black Forest Labs FLUX.2 Dev on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+    "cloudflare-flux-2-klein": _image(
+        "FLUX.2 Klein", "@cf/black-forest-labs/flux-2-klein-4b", "Fast",
+        "Black Forest Labs FLUX.2 Klein on Cloudflare Workers AI. Not live-verified yet.", provider="cloudflare", live_verified=False,
+    ),
+})
 
 def model_supports_mode(model: ModelSpec, mode: str) -> bool:
     return bool(model.get("vision_input")) if mode == "vision" else model.get("kind", "image") == mode

@@ -197,7 +197,7 @@ class AllModelsComparisonTests(TestCase):
                         self.assertEqual(payload["model"], model["id"])
                     else:
                         self.assertTrue(url.endswith(f"/ai/run/{model['id']}"))
-        self.assertEqual(checked, 86)  # 26 image + 34 text + 26 vision
+        self.assertEqual(checked, 147)  # 46 image + 61 text + 40 vision
 
     @override_settings(
         REPLICATE_API_TOKEN="test-token", DEEPSEEK_API_TOKEN="test-token",
@@ -314,6 +314,12 @@ class GenerationApiTests(TestCase):
             "deepseek-v4-pro": ("DeepSeek V4 Pro", "DeepSeek"),
             "grok-4-6": ("Grok 4.6", "xAI"),
             "grok-4-7": ("Grok 4.7", "xAI"),
+            "claude-opus-5-6": ("Claude Opus 5.6", "Anthropic"),
+            "qwen4-max": ("Qwen4-Max", "Alibaba Qwen"),
+            "kimi-k3-1-pro": ("Kimi K3.1 Pro", "Moonshot AI"),
+            "mistral-large-4": ("Mistral Large 4", "Mistral AI"),
+            "glm-5-4": ("GLM-5.4", "Z.ai"),
+            "minimax-m4": ("MiniMax-M4", "MiniMax"),
         }
         for key, (name, developer) in expected.items():
             with self.subTest(model=key):
@@ -325,25 +331,27 @@ class GenerationApiTests(TestCase):
         self.assertTrue(model_supports_mode(MODEL_CATALOG["gpt-6-3-astra"], "vision"))
 
     def test_new_models_are_labeled_not_live_verified(self):
-        new_keys = {
-            "gpt-6-3-astra",
-            "claude-sonnet-5-5",
-            "claude-haiku-5-5",
-            "gemini-4-neon",
-            "gemini-4-hydrogen",
-            "gemini-helium",
-            "grok-4-6",
-            "grok-4-7",
-            "deepseek-v4-pro",
-        }
         labeled = {
             key for key, model in MODEL_CATALOG.items()
             if model.get("live_verified") is False
         }
-        self.assertEqual(labeled, new_keys)
-        for key in new_keys:
+        # 9 added earlier on 22 Dec 2026 + 47 in the 100+ expansion.
+        self.assertEqual(len(labeled), 56)
+        for key in labeled:
             with self.subTest(model=key):
                 self.assertIn("Not live-verified yet.", MODEL_CATALOG[key]["description"])
+
+    def test_catalog_has_over_100_models_across_providers(self):
+        from .catalog import model_developer, model_supports_mode
+
+        self.assertGreater(len(MODEL_CATALOG), 100)
+        developers = {model_developer(model) for model in MODEL_CATALOG.values()}
+        for developer in ("OpenAI", "Anthropic", "Google", "DeepSeek", "xAI", "Meta",
+                          "Alibaba Qwen", "Moonshot AI", "Mistral AI", "Z.ai", "MiniMax"):
+            self.assertIn(developer, developers)
+        for mode, minimum in (("image", 40), ("text", 60), ("vision", 40)):
+            count = sum(model_supports_mode(m, mode) for m in MODEL_CATALOG.values())
+            self.assertGreaterEqual(count, minimum, mode)
 
     def test_legacy_form_models_exist_in_the_catalog(self):
         from .catalog import model_supports_mode
