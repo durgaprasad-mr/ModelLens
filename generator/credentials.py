@@ -17,6 +17,26 @@ def _cipher(provider):
     return Fernet(base64.urlsafe_b64encode(key))
 
 
+_PROVIDER_ENV_VARS = {
+    "replicate": "REPLICATE_API_TOKEN",
+    "deepseek": "DEEPSEEK_API_TOKEN",
+    "cloudflare": "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN",
+}
+_PROVIDER_NAMES = {"replicate": "Replicate", "deepseek": "DeepSeek", "cloudflare": "Cloudflare Workers AI"}
+
+
+def missing_key_message(provider):
+    """Tell the user where a missing provider key actually goes.
+
+    The hosted app has a Provider settings page; the local single-user
+    configuration has no account routes, so keys come from the environment.
+    """
+    name = _PROVIDER_NAMES[provider]
+    if settings.MODELLENS_PUBLIC_ACCESS:
+        return f"Add a {name} API key in Provider settings."
+    return f"Set {_PROVIDER_ENV_VARS[provider]} in your environment to run {name} models."
+
+
 def account_scope(user):
     if not settings.MODELLENS_PUBLIC_ACCESS:
         return None

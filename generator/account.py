@@ -126,6 +126,20 @@ def setup_owner(request):
     if user_model.objects.filter(username="owner").exists():
         return redirect("login")
     form = OwnerSetupForm(user_model(username="owner"), request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        # The setup code is a bearer secret until the owner exists; slow down guessing.
+        key = "modellens:owner-setup:" + request.META.get("REMOTE_ADDR", "unknown")
+        cache.add(key, 0, timeout=600)
+        try:
+            attempts = cache.incr(key)
+        except ValueError:
+            cache.add(key, 1, timeout=600)
+            attempts = 1
+        if attempts > 10:
+            form.add_error(None, "Too many setup attempts. Please try again in a few minutes.")
+            return render(request, "generator/account.html", {
+                "title": "Set up ModelLens", "button": "Set password", "form": form,
+            }, status=429)
     if request.method == "POST" and form.is_valid():
         user = form.save(commit=False)
         try:

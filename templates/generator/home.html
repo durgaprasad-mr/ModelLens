@@ -143,6 +143,12 @@
             {% endif %}
           </aside>
           <div id="result-grid" class="result-grid" hidden></div>
+          <aside id="analysis-panel" class="analysis-panel" aria-labelledby="analysis-title" hidden>
+            <h3 id="analysis-title">How much the answers agree</h3>
+            <p id="analysis-summary" class="hint"></p>
+            <ul id="analysis-models" class="analysis-models"></ul>
+            <p class="hint">Wording similarity only — a consensus pick is not a correctness ranking.</p>
+          </aside>
           {% if demo_examples %}
             <p id="sample-note" class="sample-note" hidden>
               Illustrative samples.

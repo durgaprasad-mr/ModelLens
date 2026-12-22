@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 import requests
 
 from .catalog import MODEL_CATALOG
-from .credentials import get_provider_token, get_replicate_token
+from .credentials import get_provider_token, get_replicate_token, missing_key_message
 
 REPLICATE_BILLING_MESSAGE = "Replicate requires credits or billing to run this model. Check your Replicate account."
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
@@ -49,7 +49,7 @@ class ReplicateProvider:
 
     def _headers(self) -> dict[str, str]:
         if not self.token:
-            raise ProviderRequestRejected("Add a Replicate API key in Provider settings to run comparisons.")
+            raise ProviderRequestRejected(missing_key_message("replicate"))
         return {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}
 
     def create_prediction(self, model_key: str, prompt: str, *, image_url: str = "") -> dict[str, Any]:
@@ -112,7 +112,7 @@ class ReplicateProvider:
         if response.status_code == 429:
             raise ProviderRateLimited(cls._retry_delay(response))
         if response.status_code in (401, 403):
-            raise ProviderRequestRejected("Replicate rejected the API key or its permissions. Check the key in Provider settings.")
+            raise ProviderRequestRejected("Replicate rejected the API key or its permissions. Check the key and try again.")
         if response.status_code == 402:
             raise ProviderRequestRejected(REPLICATE_BILLING_MESSAGE)
         if response.status_code in (404, 410):
@@ -227,7 +227,7 @@ class DeepSeekProvider:
 
     def create_prediction(self, model_key: str, prompt: str, *, image_url: str = "") -> dict[str, Any]:
         if not self.token:
-            raise ProviderError("Add a DeepSeek API key in Provider settings to run this model.")
+            raise ProviderError(missing_key_message("deepseek"))
         content: str | list[dict[str, Any]] = prompt
         if image_url:
             content = [
@@ -286,7 +286,7 @@ class CloudflareProvider:
         if image_url:
             raise ProviderRequestRejected("Cloudflare models in ModelLens do not accept an image for analysis.")
         if not re.fullmatch(r"[a-fA-F0-9]{32}", self.account_id) or not self.api_token:
-            raise ProviderRequestRejected("Add your Cloudflare Account ID and Workers AI token in Provider settings.")
+            raise ProviderRequestRejected(missing_key_message("cloudflare"))
         model = _catalog_model(model_key)
         inputs = {**model.get("input_defaults", {}), "prompt": prompt}
         if "token_limit" in model:
@@ -340,7 +340,7 @@ class CloudflareProvider:
         if "5016" in codes:
             raise ProviderRequestRejected("Cloudflare requires you to accept this model’s terms in your account.")
         if response.status_code in (401, 403):
-            raise ProviderRequestRejected("Cloudflare rejected the account or token. Check the Workers AI permissions in Provider settings.")
+            raise ProviderRequestRejected("Cloudflare rejected the account or token. Check the Workers AI permissions on the token.")
         if response.status_code == 429:
             raise ProviderRateLimited(ReplicateProvider._retry_delay(response), provider="Cloudflare")
         raise ProviderError(f"Cloudflare could not run this model (HTTP {response.status_code}).")

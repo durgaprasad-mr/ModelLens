@@ -1,6 +1,6 @@
 # ModelLens
 
-[![Django 5.1](https://img.shields.io/badge/Django-5.1-111111?logo=django&logoColor=F5C518)](https://www.djangoproject.com/)
+[![Django 5.2](https://img.shields.io/badge/Django-5.2-111111?logo=django&logoColor=F5C518)](https://www.djangoproject.com/)
 [![106 models](https://img.shields.io/badge/models-106-F5C518?labelColor=111111)](#what-you-can-compare)
 [![Live demo](https://img.shields.io/badge/demo-live-111111?labelColor=F5C518)](https://modellens-demo.vercel.app/)
 [![MIT license](https://img.shields.io/badge/license-MIT-111111?labelColor=F5C518)](LICENSE)
@@ -30,7 +30,7 @@ That is **106 unique models** in total — some work in more than one mode, so t
 
 For text and image-analysis runs, ModelLens also scores how much the answers agree (wording similarity and a consensus pick) — useful for spotting disagreement, not a correctness ranking. Details in [BENCHMARKS.md](BENCHMARKS.md).
 
-Provider keys you add are stored encrypted on the server, and history is private to your account.
+On the hosted site, provider keys you add are stored encrypted on the server and history is private to your account. Locally, keys stay in your environment and history is stored in your local database.
 
 ## Quick start
 
@@ -44,15 +44,24 @@ source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps
 pip install -r requirements.txt
 
 export DJANGO_DEBUG=1
+# Add keys for the providers you want to call (or put them in a .env file):
+export REPLICATE_API_TOKEN=your-replicate-key
+export DEEPSEEK_API_TOKEN=your-deepseek-key
+export CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
+export CLOUDFLARE_API_TOKEN=your-cloudflare-token
 python manage.py migrate
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`, create an account, and add your keys under **Provider settings**:
+Open `http://127.0.0.1:8000/`. The local run is single-user: no account
+to create, and keys come from the environment variables above —
 
 - **Replicate** — image generation and most text / image-analysis models
 - **Cloudflare Workers AI** — image and text within the daily free allowance
 - **DeepSeek** — its own key for DeepSeek models
+
+Accounts and the **Provider settings** page are part of the hosted
+configuration; see the [deployment guide](DEPLOYMENT.md).
 
 No keys yet? The app still runs — live comparisons will ask for a key instead of calling a provider. Providers may charge per request on your own account.
 

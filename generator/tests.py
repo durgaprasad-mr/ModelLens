@@ -691,7 +691,7 @@ class GenerationApiTests(TestCase):
         url = reverse("generation_status", args=[record.public_id])
         result = self.client.get(url).json()
         self.assertEqual(result["status"], "failed")
-        self.assertIn("Check the key in Provider settings.", result["models"][0]["error"])
+        self.assertIn("Check the key and try again.", result["models"][0]["error"])
         self.assertTrue(result["models"][0]["can_retry"])
         self.client.get(url)
         get.assert_called_once()
@@ -911,6 +911,56 @@ class HostedAccessTests(TestCase):
                 self.assertNotContains(self.client.get(provider), deepseek_token)
                 self.client.post(reverse("logout"))
                 self.assertEqual(self.client.get(provider).status_code, 302)
+
+
+@override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+class AuditFixTests(TestCase):
+    @override_settings(REPLICATE_API_TOKEN="", MODELLENS_PUBLIC_ACCESS=False)
+    def test_missing_key_message_names_the_environment_variable_locally(self):
+        response = self.client.post(
+            reverse("create_generation"),
+            {"prompt": "A quiet mountain lake", "models": ["flux-pro"]},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("REPLICATE_API_TOKEN", response.json()["error"])
+        self.assertNotIn("Provider settings", response.json()["error"])
+
+    @override_settings(MODELLENS_PUBLIC_ACCESS=True)
+    def test_missing_key_message_points_to_provider_settings_when_hosted(self):
+        from .credentials import missing_key_message
+
+        self.assertIn("Provider settings", missing_key_message("replicate"))
+        with override_settings(MODELLENS_PUBLIC_ACCESS=False):
+            self.assertIn("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN", missing_key_message("cloudflare"))
+
+    def test_home_page_has_analysis_panel_and_renderer(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'id="analysis-panel"')
+        app_js = (Path(settings.BASE_DIR) / "static/generator/app.js").read_text(encoding="utf-8")
+        self.assertIn("renderAnalysis", app_js)
+        self.assertIn("analysis.mean_pairwise_cosine", app_js)
+
+
+@override_settings(
+    ROOT_URLCONF="model_lens_project.hosted_urls",
+    MODELLENS_PUBLIC_ACCESS=True,
+    MODELLENS_OWNER_SETUP_HASH=sha256(b"one-time-test-code").hexdigest(),
+    STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}},
+)
+class OwnerSetupRateLimitTests(TestCase):
+    def test_owner_setup_attempts_are_rate_limited(self):
+        cache.clear()
+        setup = reverse("setup_owner")
+        credentials = {"new_password1": "tree-candle-fog-fence-12", "new_password2": "tree-candle-fog-fence-12"}
+        for _ in range(10):
+            self.assertEqual(
+                self.client.post(setup, {**credentials, "setup_code": "wrong"}).status_code, 200,
+            )
+        self.assertEqual(
+            self.client.post(setup, {**credentials, "setup_code": "one-time-test-code"}).status_code, 429,
+        )
+        cache.clear()
 
 
 class StaticDemoTests(TestCase):

@@ -118,6 +118,7 @@
   const runPrompt = document.getElementById('run-prompt');
   const replicateBilling = document.getElementById('replicate-billing');
   const resultGrid = document.getElementById('result-grid');
+  const analysisPanel = document.getElementById('analysis-panel');
   const historyList = document.getElementById('history-list');
   const modelOrder = new Map();
   const revealed = new Set();
@@ -273,6 +274,37 @@
     element.className = `status-pill ${partial ? 'partial' : comparison.status}`;
   }
 
+  function renderAnalysis(data, ordered, blind) {
+    // The API scores wording agreement for text/vision runs; show it instead
+    // of leaving it in the JSON. Blind mode keeps the Model A/B labels.
+    const analysis = data.analysis;
+    if (!analysisPanel || !analysis || !analysis.models?.length) {
+      if (analysisPanel) analysisPanel.hidden = true;
+      return;
+    }
+    const labelFor = key => {
+      const index = ordered.findIndex(model => model.key === key);
+      if (blind && index >= 0) return `Model ${String.fromCharCode(65 + index)}`;
+      return analysis.models.find(model => model.key === key)?.name || key;
+    };
+    const percent = value => `${Math.round(value * 100)}%`;
+    document.getElementById('analysis-summary').textContent =
+      `Average wording similarity ${percent(analysis.mean_pairwise_cosine)}. ` +
+      `Closest to the others: ${labelFor(analysis.most_consensus)}. ` +
+      `Most different: ${labelFor(analysis.most_divergent)}.`;
+    document.getElementById('analysis-models').replaceChildren(
+      ...analysis.models.map(model => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = labelFor(model.key);
+        const detail = document.createElement('span');
+        detail.textContent = `${percent(model.consensus_score)} agreement · ${model.words} words`;
+        item.append(name, detail);
+        return item;
+      }));
+    analysisPanel.hidden = false;
+  }
+
   function renderResults(data) {
     activeComparison = data;
     const blind = blindComparison.checked && !revealed.has(data.id);
@@ -292,7 +324,9 @@
       renderStatus(overallStatus, data);
     }
     runPrompt.textContent = data.prompt;
-    resultGrid.replaceChildren(...orderModels(data, blind).map((model, index) => {
+    const ordered = orderModels(data, blind);
+    renderAnalysis(data, ordered, blind);
+    resultGrid.replaceChildren(...ordered.map((model, index) => {
       const modelLabel = blind ? `Model ${String.fromCharCode(65 + index)}` : model.name;
       const card = document.createElement('article');
       card.className = 'result-card';

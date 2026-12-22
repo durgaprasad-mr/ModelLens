@@ -34,7 +34,13 @@ Run these commands on your development computer with Python 3.12 or newer.
    export REPLICATE_API_TOKEN="your-replicate-token"
    # Include this when you want to run DeepSeek
    export DEEPSEEK_API_TOKEN="your-deepseek-token"
+   # Include these when you want to run Cloudflare Workers AI
+   export CLOUDFLARE_ACCOUNT_ID="your-cloudflare-account-id"
+   export CLOUDFLARE_API_TOKEN="your-cloudflare-token"
    ```
+
+   The same variables can go in a `.env` file beside `manage.py` instead;
+   real environment variables take precedence over the file.
 
    In PowerShell, use `$env:DJANGO_DEBUG="1"` and the same `$env:` syntax for the provider keys.
 

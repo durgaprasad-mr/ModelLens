@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from .catalog import MODEL_CATALOG, MODES, model_developer, model_supports_mode
-from .credentials import account_scope, get_provider_token
+from .credentials import account_scope, get_provider_token, missing_key_message
 from .demo import sample_comparisons
 from .forms import GenerationForm
 from .models import GeneratedImage, GenerationRequest, ModelGeneration
@@ -100,7 +100,7 @@ def _missing_provider(models: list[str], account_id: int | None) -> str | None:
     providers = dict.fromkeys(MODEL_CATALOG[key].get("provider", "replicate") for key in models)
     for provider in providers:
         if not get_provider_token(provider, account_id):
-            return PROVIDER_LABELS[provider]
+            return missing_key_message(provider)
     return None
 
 
@@ -168,7 +168,7 @@ def create_generation(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Enter a public HTTPS link to an image for analysis."}, status=400)
     missing_provider = _missing_provider(selected_models, account_id)
     if missing_provider:
-        return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
+        return JsonResponse({"error": missing_provider}, status=503)
 
     if not _consume_generation_slot(request, account_id):
         limit = rate_limit_per_hour()
@@ -202,7 +202,7 @@ def retry_model(request: HttpRequest, public_id: UUID, model_key: str) -> JsonRe
         return JsonResponse({"error": "Only a failed or canceled model in a finished comparison can be retried."}, status=409)
     missing_provider = _missing_provider([model_key], account_id)
     if missing_provider:
-        return JsonResponse({"error": f"Add a {missing_provider} API key in Provider settings."}, status=503)
+        return JsonResponse({"error": missing_provider}, status=503)
     if not _consume_generation_slot(request, account_id):
         limit = rate_limit_per_hour()
         return JsonResponse({"error": f"Rate limit reached ({limit} generations per hour). Try again later."}, status=429)
@@ -277,7 +277,7 @@ def generate(request: HttpRequest) -> HttpResponse:
     selected_models = form.cleaned_data["selected_models"] or ["sdxl-lightning", "flux-pro"]
     image_count = form.cleaned_data["image_count"]
     if not get_provider_token("replicate", account_id):
-        return HttpResponse("Add a Replicate API key in Provider settings.", status=503)
+        return HttpResponse(missing_key_message("replicate"), status=503)
     if not _consume_generation_slot(request, account_id):
         return HttpResponse("Rate limit reached. Try again later.", status=429)
 
