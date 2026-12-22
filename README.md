@@ -8,7 +8,7 @@
 
 Compare image-generation, text, and image-analysis models side by side in a Django app with account history and encrypted provider keys.
 
-**Run it locally** — follow the [quickstart](#quickstart-local) below; the app compares bundled sample outputs with no account or API key, and live comparisons use your own provider keys.
+**Run it locally** — follow the [quick start](#quick-start-local) below; the app compares bundled sample outputs with no account or API key, and live comparisons use your own provider keys.
 
 ![How ModelLens works: swipe through model cards, pick up to four, and compare their results side by side](docs/how-it-works.gif)
 
@@ -40,7 +40,7 @@ counts, lexical diversity, Flesch reading ease, pairwise term-frequency
 cosine and Jaccard similarity, and a consensus score (mean similarity to
 the other answers) naming the most consensus and most divergent answers.
 
-Honest limits: this is **lexical** similarity — it measures whether models
+Limits: this is **lexical** similarity — it measures whether models
 used similar wording, not whether any answer is correct. Two models can
 agree on a wrong answer and score high; a correct answer phrased
 differently scores low. Use it to spot disagreement worth reading, not as
@@ -53,7 +53,7 @@ analysis, dominates a live run.
 
 ## Run your own prompts
 
-Run the app locally (see [quickstart](#quickstart-local)), create an account, and connect your keys in **Provider settings**:
+Run the app locally (see [quick start](#quick-start-local)), create an account, and connect your keys in **Provider settings**:
 
 - **Cloudflare Workers AI** can run image and text comparisons within the daily Workers Free allowance. Add your Account ID and Workers AI token in **Provider settings**, then choose **Cloudflare only** in the model picker. [Cloudflare setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
 - **Replicate** powers image generation and most text and image-analysis models.
@@ -61,7 +61,7 @@ Run the app locally (see [quickstart](#quickstart-local)), create an account, an
 
 Providers may charge for live requests according to the plan on your account.
 
-## Quickstart (local)
+## Quick start (local)
 
 Requires Python 3.12 or newer.
 
