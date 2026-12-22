@@ -911,3 +911,28 @@ class HostedAccessTests(TestCase):
                 self.assertNotContains(self.client.get(provider), deepseek_token)
                 self.client.post(reverse("logout"))
                 self.assertEqual(self.client.get(provider).status_code, 302)
+
+
+class StaticDemoTests(TestCase):
+    @override_settings(STORAGES={"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+    def test_demo_models_json_matches_catalog_and_samples(self):
+        from .catalog import MODES, model_supports_mode
+        from .demo import sample_comparisons
+
+        demo_dir = Path(settings.BASE_DIR) / "demo"
+        data = json.loads((demo_dir / "models.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["counts"]["total"], len(MODEL_CATALOG))
+        self.assertEqual({m["key"] for m in data["models"]}, set(MODEL_CATALOG))
+        for mode in MODES:
+            expected = sum(model_supports_mode(m, mode) for m in MODEL_CATALOG.values())
+            self.assertEqual(data["counts"][mode], expected)
+            self.assertEqual(set(data["samples"][mode]["outputs"]), set(sample_comparisons()[mode]["outputs"]))
+        for entry in data["models"]:
+            self.assertEqual(entry["live_verified"], MODEL_CATALOG[entry["key"]].get("live_verified"))
+        for output in data["samples"]["image"]["outputs"].values():
+            for image in output["images"]:
+                name = image.rsplit("/", 1)[-1]
+                self.assertTrue((Path(settings.BASE_DIR) / "static/generator/demo" / name).is_file(), image)
+        index = (demo_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Illustrative samples only", index)
+        self.assertIn("no provider calls", index)

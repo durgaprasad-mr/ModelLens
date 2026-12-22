@@ -1,0 +1,2001 @@
+{
+ "note": "Illustrative samples only. This demo makes no provider calls and uses no credits.",
+ "counts": {
+  "total": 106,
+  "image": 63,
+  "text": 39,
+  "vision": 20
+ },
+ "models": [
+  {
+   "key": "sdxl-lightning",
+   "name": "SDXL Lightning 4-Step",
+   "description": "Fast SDXL image generation for rapid prompt comparisons.",
+   "category": "Fast",
+   "developer": "ByteDance",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": true,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-pro",
+   "name": "FLUX 1.1 Pro",
+   "description": "High-fidelity generation with strong prompt comprehension.",
+   "category": "Photoreal",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": true,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "recraft-v3",
+   "name": "Recraft V3",
+   "description": "Versatile image generation, including graphic and text-heavy styles.",
+   "category": "Design",
+   "developer": "Recraft",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-schnell",
+   "name": "FLUX.1 Schnell",
+   "description": "A fast FLUX model for testing early compositions and prompt variations.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-2-pro",
+   "name": "FLUX.2 Pro",
+   "description": "Detailed scenes with multiple subjects and precise color instructions.",
+   "category": "Photoreal",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "ideogram-v3-turbo",
+   "name": "Ideogram 3.0 Turbo",
+   "description": "Compare lettering, posters, and layouts that depend on legible text.",
+   "category": "Typography",
+   "developer": "Ideogram",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "seedream-4-5",
+   "name": "Seedream 4.5",
+   "description": "Compare structured scenes, editorial images, and detailed visual briefs.",
+   "category": "Design",
+   "developer": "ByteDance",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "nano-banana",
+   "name": "Nano Banana",
+   "description": "Explore how Google's Gemini image model interprets layered instructions and visual concepts.",
+   "category": "General",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "claude-haiku",
+   "name": "Claude Haiku 4.5",
+   "description": "A fast Claude model for summaries and explanations.",
+   "category": "Anthropic",
+   "developer": "Anthropic",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": true,
+    "vision": true
+   }
+  },
+  {
+   "key": "gemini-flash",
+   "name": "Gemini 3 Flash",
+   "description": "Compare how Gemini follows detailed instructions and explains decisions.",
+   "category": "Google",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": true,
+    "vision": true
+   }
+  },
+  {
+   "key": "deepseek-flash",
+   "name": "DeepSeek V4.1 Flash",
+   "description": "Compare DeepSeek on writing and structured answers.",
+   "category": "DeepSeek",
+   "developer": "DeepSeek",
+   "provider": "deepseek",
+   "provider_name": "DeepSeek",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": true,
+    "vision": true
+   }
+  },
+  {
+   "key": "claude-sonnet",
+   "name": "Claude Sonnet 4.6",
+   "description": "Try longer writing, code explanations, and multi-step instructions.",
+   "category": "Anthropic",
+   "developer": "Anthropic",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-4-1-mini",
+   "name": "GPT-4.1 mini",
+   "description": "A smaller ChatGPT-family model for concise and structured writing.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": true,
+    "vision": true
+   }
+  },
+  {
+   "key": "llama-3",
+   "name": "Llama 3 8B Instruct",
+   "description": "An open-weight baseline for short writing and instruction following.",
+   "category": "Meta",
+   "developer": "Meta",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "granite-3-3",
+   "name": "Granite 3.3 8B Instruct",
+   "description": "Compare IBM's open-weight model on structured answers and summaries.",
+   "category": "IBM",
+   "developer": "IBM",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-oss-20b",
+   "name": "GPT-OSS 20B",
+   "description": "An OpenAI open-weight option for reasoning and instruction following.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "nano-banana-2-1",
+   "name": "Nano Banana 2.1",
+   "description": "Google's Gemini image model for precise instructions and sharp text rendering.",
+   "category": "General",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": true,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "nano-banana-2",
+   "name": "Nano Banana 2",
+   "description": "A Gemini image model for quick composition and character studies.",
+   "category": "Fast",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "nano-banana-pro",
+   "name": "Nano Banana Pro",
+   "description": "Google's Gemini image model for layouts, diagrams, and complex visual directions.",
+   "category": "Design",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-image-flare",
+   "name": "GPT Image 2.6 Flare",
+   "description": "OpenAI's ChatGPT image family for fast generation and clear visual instructions.",
+   "category": "Fast",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-image-2",
+   "name": "GPT Image 2",
+   "description": "An OpenAI ChatGPT image model for exact layouts, text, and detailed scenes.",
+   "category": "General",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": true,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "recraft-v4",
+   "name": "Recraft V4",
+   "description": "Compare editorial illustrations, brand concepts, and graphic compositions.",
+   "category": "Design",
+   "developer": "Recraft",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "recraft-v4-pro",
+   "name": "Recraft V4 Pro",
+   "description": "A higher-resolution Recraft option for material textures and fine graphic detail.",
+   "category": "Design",
+   "developer": "Recraft",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "grok-imagine",
+   "name": "Grok Imagine",
+   "description": "xAI's image model for photographic and stylized scenes.",
+   "category": "General",
+   "developer": "xAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-2-flex",
+   "name": "FLUX.2 Flex",
+   "description": "Compare detailed scenes, lettering, and intricate patterns.",
+   "category": "Typography",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-2-max",
+   "name": "FLUX.2 Max",
+   "description": "A higher-fidelity FLUX option for complex scenes and material studies.",
+   "category": "Photoreal",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "seedream-5-lite",
+   "name": "Seedream 5 Lite",
+   "description": "ByteDance's reasoning-assisted image model for structured prompts.",
+   "category": "Design",
+   "developer": "ByteDance",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "krea-2-medium",
+   "name": "Krea 2 Medium",
+   "description": "Compare painterly textures, illustration, and expressive art directions.",
+   "category": "Illustration",
+   "developer": "Krea",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "krea-2-large",
+   "name": "Krea 2 Large",
+   "description": "An option for photorealism and expressive artistic styles.",
+   "category": "Photoreal",
+   "developer": "Krea",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "ideogram-v3-balanced",
+   "name": "Ideogram 3.0 Balanced",
+   "description": "Compare a second Ideogram tier on posters, signage, and graphics.",
+   "category": "Typography",
+   "developer": "Ideogram",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "riverflow-2-pro",
+   "name": "Riverflow 2.0 Pro",
+   "description": "Sourceful's model for precise typography and design briefs.",
+   "category": "Design",
+   "developer": "Sourceful",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "claude-sonnet-5",
+   "name": "Claude Sonnet 5",
+   "description": "Anthropic's Sonnet model for coding, writing, and visual reasoning.",
+   "category": "Anthropic",
+   "developer": "Anthropic",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "claude-opus-5-5",
+   "name": "Claude Opus 5.5",
+   "description": "An Anthropic model for complex analysis and longer instructions.",
+   "category": "Anthropic",
+   "developer": "Anthropic",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "claude-fable-5-2",
+   "name": "Claude Fable 5.2",
+   "description": "An Anthropic option for demanding reasoning and detailed visual tasks.",
+   "category": "Anthropic",
+   "developer": "Anthropic",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gemini-3-pro",
+   "name": "Gemini 3 Pro",
+   "description": "Compare Google's Gemini Pro on complex prompts and image questions.",
+   "category": "Google",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gemini-4-carbon",
+   "name": "Gemini 4 Carbon",
+   "description": "Google's reasoning model for complex coding, science, and image questions.",
+   "category": "Google",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-4-1",
+   "name": "GPT-4.1",
+   "description": "Compare an OpenAI ChatGPT-family model on instruction following and image questions.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-4o-mini",
+   "name": "GPT-4o mini",
+   "description": "A compact ChatGPT-family option for short answers and visual analysis.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-5-6-luna",
+   "name": "GPT-5.6 Luna",
+   "description": "OpenAI's ChatGPT family for quick answers and high-volume tasks.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-5-6-terra",
+   "name": "GPT-5.6 Terra",
+   "description": "A balanced ChatGPT-family model for everyday text and vision tasks.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-5-6-sol",
+   "name": "GPT-5.6 Sol",
+   "description": "An OpenAI ChatGPT-family option for complex reasoning and code.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-oss-120b",
+   "name": "GPT-OSS 120B",
+   "description": "A larger open-weight OpenAI model for reasoning and instruction following.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "llama-3-70b",
+   "name": "Llama 3 70B Instruct",
+   "description": "A larger Meta Llama baseline for explanations and longer answers.",
+   "category": "Meta",
+   "developer": "Meta",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "granite-4-1",
+   "name": "Granite 4.1 8B",
+   "description": "An IBM open-weight option for writing and structured outputs.",
+   "category": "IBM",
+   "developer": "IBM",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "deepseek-v4-pro",
+   "name": "DeepSeek V4 Pro",
+   "description": "DeepSeek's frontier Pro model for hard reasoning and coding. Text only; V4.1 Pro is not released yet. Not live-verified yet.",
+   "category": "DeepSeek",
+   "developer": "DeepSeek",
+   "provider": "deepseek",
+   "provider_name": "DeepSeek",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "granite-vision-4-1",
+   "name": "Granite Vision 4.1",
+   "description": "IBM's vision model for extracting information from charts, tables, and documents.",
+   "category": "IBM",
+   "developer": "IBM",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "vision"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-flux-schnell",
+   "name": "FLUX.1 Schnell",
+   "description": "Black Forest Labs image generation using Cloudflare Workers AI.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-lucid-origin",
+   "name": "Lucid Origin",
+   "description": "Leonardo's image model for illustration, design, and text in images.",
+   "category": "Design",
+   "developer": "Leonardo",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "image"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-gemma-4",
+   "name": "Gemma 4 26B",
+   "description": "Google's open-weight model for text responses and explanations.",
+   "category": "Google",
+   "developer": "Google",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-llama-3-3",
+   "name": "Llama 3.3 70B",
+   "description": "Meta's model for text answers, writing, and instruction following.",
+   "category": "Meta",
+   "developer": "Meta",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": null,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-3-image",
+   "name": "FLUX 3 Image",
+   "description": "Black Forest Labs' FLUX 3 text-to-image and editing model. Not live-verified yet.",
+   "category": "Photoreal",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-3-1-image",
+   "name": "FLUX 3.1 Image",
+   "description": "Black Forest Labs' fast FLUX 3.1 image model. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-2-klein-9b",
+   "name": "FLUX.2 Klein 9B",
+   "description": "A compact FLUX.2 model for generation and editing. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-2-klein-4b",
+   "name": "FLUX.2 Klein 4B",
+   "description": "A very fast FLUX.2 model for quick iteration. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-2-dev",
+   "name": "FLUX.2 Dev",
+   "description": "The open FLUX.2 development model. Not live-verified yet.",
+   "category": "General",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "seedream-5-pro",
+   "name": "Seedream 5 Pro",
+   "description": "ByteDance's flagship Seedream 5 image model. Not live-verified yet.",
+   "category": "Design",
+   "developer": "ByteDance",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "nano-banana-3",
+   "name": "Nano Banana 3",
+   "description": "Google's latest Gemini image model. Not live-verified yet.",
+   "category": "General",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "imagen-4-ultra",
+   "name": "Imagen 4 Ultra",
+   "description": "Google's highest-detail Imagen model. Not live-verified yet.",
+   "category": "Photoreal",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "imagen-4-fast",
+   "name": "Imagen 4 Fast",
+   "description": "Google's fast Imagen model for quick iteration. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Google",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "recraft-v4-1",
+   "name": "Recraft V4.1",
+   "description": "Recraft's design-first model with integrated text rendering. Not live-verified yet.",
+   "category": "Design",
+   "developer": "Recraft",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "recraft-v4-svg",
+   "name": "Recraft V4 SVG",
+   "description": "Recraft's model for native editable SVG vector output. Not live-verified yet.",
+   "category": "Design",
+   "developer": "Recraft",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-llama-4-scout",
+   "name": "Llama 4 Scout 17B",
+   "description": "Meta's Llama 4 Scout on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "Meta",
+   "developer": "Meta",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-qwen3-8-27b",
+   "name": "Qwen3.8 27B",
+   "description": "Alibaba's Qwen3.8 on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "Alibaba Qwen",
+   "developer": "Alibaba Qwen",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-mistral-small-3-1",
+   "name": "Mistral Small 3.1 24B",
+   "description": "Mistral Small on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "Mistral AI",
+   "developer": "Mistral AI",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-gpt-oss-120b",
+   "name": "GPT-OSS 120B",
+   "description": "OpenAI's open-weight GPT-OSS on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-deepseek-v4-1-flash",
+   "name": "DeepSeek V4.1 Flash",
+   "description": "DeepSeek V4.1 Flash on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "DeepSeek",
+   "developer": "DeepSeek",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-granite-4-micro",
+   "name": "Granite 4.0 H Micro",
+   "description": "IBM's compact Granite model on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "IBM",
+   "developer": "IBM",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-glm-5-3",
+   "name": "GLM-5.3",
+   "description": "Z.ai's flagship GLM model on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.",
+   "category": "Z.ai",
+   "developer": "Z.ai",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-gpt-oss-20b",
+   "name": "GPT-OSS 20B",
+   "description": "OpenAI's smaller open-weight GPT-OSS on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-flux-2-klein-9b",
+   "name": "FLUX.2 Klein 9B",
+   "description": "Black Forest Labs FLUX.2 Klein 9B on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-phoenix-1-0",
+   "name": "Phoenix 1.0",
+   "description": "Leonardo's Phoenix image model on Cloudflare Workers AI. Endpoint listed in Cloudflare's official model catalog (checked 22 Dec 2026). Not live-verified yet.",
+   "category": "Design",
+   "developer": "Leonardo",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-qwen2-5-coder",
+   "name": "Qwen2.5-Coder 32B",
+   "description": "Alibaba's coding model on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "Alibaba Qwen",
+   "developer": "Alibaba Qwen",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-flux-2-dev",
+   "name": "FLUX.2 Dev",
+   "description": "Black Forest Labs FLUX.2 Dev on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "General",
+   "developer": "Black Forest Labs",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "cloudflare-flux-2-klein",
+   "name": "FLUX.2 Klein",
+   "description": "Black Forest Labs FLUX.2 Klein on Cloudflare Workers AI. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Black Forest Labs",
+   "provider": "cloudflare",
+   "provider_name": "Cloudflare Workers AI",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "ideogram-4-5",
+   "name": "Ideogram 4.5",
+   "description": "Ideogram's model for graphic design and legible text. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Typography",
+   "developer": "Ideogram",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "ideogram-v3-quality",
+   "name": "Ideogram 3.0 Quality",
+   "description": "Ideogram's quality tier for posters, signage, and graphics. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Typography",
+   "developer": "Ideogram",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-image-2-6-sunburst",
+   "name": "GPT Image 2.6 Sunburst",
+   "description": "OpenAI's ChatGPT image model for detailed scenes and readable text. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "bria-image-3-2",
+   "name": "Bria Image 3.2",
+   "description": "Bria's commercial-ready model trained on licensed data. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "Bria",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "bria-fibo",
+   "name": "Bria FIBO",
+   "description": "Bria's image model for controlled, structured generation. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "Bria",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "kling-v4-image",
+   "name": "Kling V4 Image",
+   "description": "Kuaishou's Kling image model for photographic scenes. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Photoreal",
+   "developer": "Kuaishou Kling",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "wan-2-7-image",
+   "name": "Wan 2.7 Image",
+   "description": "Wan's image model for detailed visual briefs. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "Wan",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "wan-2-7-image-pro",
+   "name": "Wan 2.7 Image Pro",
+   "description": "Wan's higher-quality image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Photoreal",
+   "developer": "Wan",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "krea-3",
+   "name": "Krea 3",
+   "description": "Krea's model for expressive styles and illustration. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Illustration",
+   "developer": "Krea",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "lucid-origin",
+   "name": "Lucid Origin",
+   "description": "Leonardo's image model for illustration, design, and text in images. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Design",
+   "developer": "Leonardo",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "hunyuan-image-3",
+   "name": "Hunyuan Image 3",
+   "description": "Tencent's Hunyuan image generation model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "Tencent",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "minimax-image-01",
+   "name": "MiniMax Image-01",
+   "description": "MiniMax's image generation model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "MiniMax",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "seedream-4",
+   "name": "Seedream 4",
+   "description": "ByteDance's Seedream image model for structured scenes. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Design",
+   "developer": "ByteDance",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "seedream-3",
+   "name": "Seedream 3",
+   "description": "ByteDance's earlier Seedream image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Design",
+   "developer": "ByteDance",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "qwen-image",
+   "name": "Qwen Image",
+   "description": "Alibaba's Qwen image model with strong text rendering. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Typography",
+   "developer": "Alibaba Qwen",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "sana-sprint-1-6b",
+   "name": "SANA Sprint 1.6B",
+   "description": "NVIDIA's fast, compact SANA image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "NVIDIA",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "z-image-turbo",
+   "name": "Z-Image Turbo",
+   "description": "Pruna AI's fast Z-Image model for quick iteration. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Pruna AI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "p-image",
+   "name": "P-Image",
+   "description": "Pruna AI's image generation model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "Pruna AI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "hidream-l1-fast",
+   "name": "HiDream L1 Fast",
+   "description": "Pruna AI's fast HiDream image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Fast",
+   "developer": "Pruna AI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "recraft-v4-pro-svg",
+   "name": "Recraft V4 Pro SVG",
+   "description": "Recraft's pro model for native editable SVG vector output. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Design",
+   "developer": "Recraft",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-1-1-pro-ultra",
+   "name": "FLUX 1.1 Pro Ultra",
+   "description": "Black Forest Labs' high-resolution FLUX option. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Photoreal",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "flux-dev",
+   "name": "FLUX.1 Dev",
+   "description": "The open FLUX.1 development model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "General",
+   "developer": "Black Forest Labs",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "sdxl",
+   "name": "SDXL",
+   "description": "Stability AI's open SDXL image model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Open weights",
+   "developer": "Stability AI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "image"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-4o",
+   "name": "GPT-4o",
+   "description": "OpenAI's GPT-4o for writing and structured answers. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-5-2",
+   "name": "GPT-5.2",
+   "description": "OpenAI's GPT-5.2 for reasoning, coding, and writing. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "gpt-5-4",
+   "name": "GPT-5.4",
+   "description": "OpenAI's GPT-5.4 for reasoning, coding, and image questions. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "OpenAI",
+   "developer": "OpenAI",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text",
+    "vision"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "qwen3-235b-a22b-instruct-2507",
+   "name": "Qwen3 235B A22B Instruct",
+   "description": "Alibaba's large open-weight Qwen3 instruction model. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Alibaba Qwen",
+   "developer": "Alibaba Qwen",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "deepseek-v3-1-replicate",
+   "name": "DeepSeek V3.1",
+   "description": "DeepSeek's V3.1 model on Replicate for reasoning and coding. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "DeepSeek",
+   "developer": "DeepSeek",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "deepseek-v3-replicate",
+   "name": "DeepSeek V3",
+   "description": "DeepSeek's V3 model on Replicate for writing and coding. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "DeepSeek",
+   "developer": "DeepSeek",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "text"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "qwen2-vl-7b-instruct",
+   "name": "Qwen2-VL 7B Instruct",
+   "description": "Alibaba's Qwen2-VL vision-language model for image questions. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Alibaba Qwen",
+   "developer": "Alibaba Qwen",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "vision"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "moondream2",
+   "name": "Moondream2",
+   "description": "A compact vision-language model for describing images. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "Moondream",
+   "developer": "Moondream",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "vision"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  },
+  {
+   "key": "llava-v1-6-mistral-7b",
+   "name": "LLaVA v1.6 Mistral 7B",
+   "description": "The LLaVA vision-language model for image questions. Endpoint exists on Replicate (checked 22 Dec 2026); prediction smoke test blocked by insufficient credit. Not live-verified yet.",
+   "category": "LLaVA",
+   "developer": "LLaVA",
+   "provider": "replicate",
+   "provider_name": "Replicate",
+   "modes": [
+    "vision"
+   ],
+   "live_verified": false,
+   "has_sample": {
+    "image": false,
+    "text": false,
+    "vision": false
+   }
+  }
+ ],
+ "samples": {
+  "image": {
+   "prompt": "An astronaut and a lunar rover on the Moon's rocky surface.",
+   "outputs": {
+    "sdxl-lightning": {
+     "images": [
+      "https://raw.githubusercontent.com/durgaprasad-mr/ModelLens/main/static/generator/demo/apollo-17-boulder.webp"
+     ],
+     "image_description": "Apollo 17 astronaut and rover beside a large boulder."
+    },
+    "flux-pro": {
+     "images": [
+      "https://raw.githubusercontent.com/durgaprasad-mr/ModelLens/main/static/generator/demo/apollo-17-rover.webp"
+     ],
+     "image_description": "An Apollo 17 astronaut driving the lunar rover."
+    },
+    "nano-banana-2-1": {
+     "images": [
+      "https://raw.githubusercontent.com/durgaprasad-mr/ModelLens/main/static/generator/demo/apollo-17-shorty.webp"
+     ],
+     "image_description": "Apollo 17 astronaut Harrison Schmitt beside the rover near Shorty Crater."
+    },
+    "gpt-image-2": {
+     "images": [
+      "https://raw.githubusercontent.com/durgaprasad-mr/ModelLens/main/static/generator/demo/apollo-15-rover.webp"
+     ],
+     "image_description": "Apollo 15 astronaut David Scott in the lunar rover."
+    }
+   }
+  },
+  "text": {
+   "prompt": "Explain why the Moon shines and changes shape over a month. Answer in two sentences.",
+   "outputs": {
+    "gpt-4-1-mini": {
+     "text": "The Moon shines because its surface reflects sunlight. As it orbits Earth, we see different fractions of its sunlit side, which creates the phases."
+    },
+    "claude-haiku": {
+     "text": "Think of the Moon as a ball lit by a lamp on one side. The Sun is the lamp, and as the Moon moves around Earth, our view of that bright half changes."
+    },
+    "gemini-flash": {
+     "text": "Sunlight bounces off the Moon, giving it its glow. The Moon appears to change shape because we see its lit side from a changing angle as it travels around Earth."
+    },
+    "deepseek-flash": {
+     "text": "The Moon reflects light from the Sun. Over roughly a month, its movement around Earth changes how much of the illuminated half is visible to us."
+    }
+   }
+  },
+  "vision": {
+   "prompt": "Describe the objects in this photo and how the lighting affects the scene.",
+   "source_image": "https://raw.githubusercontent.com/durgaprasad-mr/ModelLens/main/static/generator/demo/apollo-17-boulder.webp",
+   "outputs": {
+    "claude-haiku": {
+     "text": "A lunar rover sits in the foreground. An astronaut stands beside a much larger boulder. The bright ground, black sky, and hard-edged shadows make the sunlight look direct."
+    },
+    "gemini-flash": {
+     "text": "The rover and astronaut give a sense of scale to the tall boulder. Sunlit rocks stand out sharply against deep shadows and a nearly black sky."
+    },
+    "gpt-4-1-mini": {
+     "text": "The foreground includes a rover with a dish and wire wheels. Behind it are an astronaut and a large boulder. Strong directional light reveals texture in the gray surface."
+    },
+    "deepseek-flash": {
+     "text": "The photo shows a rover, a person in a spacesuit, and a split boulder. Bright surfaces and dark shadows create high contrast across the rocky terrain."
+    }
+   }
+  }
+ }
+}
