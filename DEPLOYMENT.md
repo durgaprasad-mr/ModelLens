@@ -1,17 +1,8 @@
 # ModelLens deployment
 
-## Hosted site on Railway
+## Hosted demo
 
-The hosted app serves a public sample demo and signed-in live comparisons. Open [ModelLens on Railway](https://modellens-production.up.railway.app/).
-
-Railway builds [Dockerfile.railway](Dockerfile.railway) and runs the [startup script](deploy/railway.sh). The script loads the hosted settings, applies migrations, and starts Gunicorn. The attached volume holds the SQLite database and the original owner's encrypted key files. Visitor accounts, encrypted provider keys, and comparison history are stored in the database.
-
-For an equivalent Railway deployment:
-
-- Attach a data volume before starting the service.
-- Set a strong `DJANGO_SECRET_KEY` and keep it stable so stored provider credentials can be decrypted.
-- Use `/health/` as the health-check path.
-- For additional domains, configure Django's allowed hosts and trusted CSRF origins.
+The public demo at [modellens-demo.vercel.app](https://modellens-demo.vercel.app/) shows sample results for the catalog — it makes no provider calls and uses no credits. Live comparisons run locally or self-hosted with your own provider keys (below).
 
 ## Run locally
 
@@ -51,7 +42,7 @@ Run these commands on your development computer with Python 3.12 or newer.
    python manage.py runserver
    ```
 
-   On the computer running Django, enter `http://127.0.0.1:8000/` in the browser. To use the hosted app from a phone, open [ModelLens on Railway](https://modellens-production.up.railway.app/).
+   On the computer running Django, enter `http://127.0.0.1:8000/` in the browser. To browse the catalog from a phone, open the [sample demo](https://modellens-demo.vercel.app/).
 
 ## Self-host with Docker Compose
 
@@ -68,11 +59,11 @@ Set `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, and `REDIS_PASSWORD` in `.env`. Fo
 
 ## Environment settings
 
-- `REPLICATE_API_TOKEN` and `DEEPSEEK_API_TOKEN` are blank in the example file. Add a key for each provider you want to use when self-hosting. On the hosted site, users add keys under **Provider settings**.
-- `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` enable Cloudflare Workers AI when self-hosting. On the hosted site, users can enter both under **Provider settings**. [Cloudflare REST API setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
+- `REPLICATE_API_TOKEN` and `DEEPSEEK_API_TOKEN` are blank in the example file. Add a key for each provider you want to use when self-hosting. On a self-hosted site, users add keys under **Provider settings**.
+- `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` enable Cloudflare Workers AI when self-hosting. On a self-hosted site, users can enter both under **Provider settings**. [Cloudflare REST API setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
 - `DJANGO_SECRET_KEY` is required with debug mode off. With `DJANGO_DEBUG=1`, local development can use the built-in development value.
 - `DJANGO_ALLOWED_HOSTS` defaults to localhost addresses. Set your service's hostnames when self-hosting.
-- `RATE_LIMIT_PER_HOUR` defaults to 10 run starts or retries. It applies per account for visitors on the hosted site and per IP for the local configuration and original owner.
+- `RATE_LIMIT_PER_HOUR` defaults to 10 run starts or retries. It applies per account for visitors on a self-hosted site and per IP for the local configuration and original owner.
 - `REDIS_URL` configures a shared cache for multi-worker deployments. A single worker can use Django's in-process cache.
 
 ## Code and tests
