@@ -71,7 +71,7 @@ Run the tests (provider calls are mocked — no keys or network needed):
 DJANGO_DEBUG=1 python manage.py test
 ```
 
-Docker, Railway, and all environment settings: [deployment guide](DEPLOYMENT.md).
+Docker and all environment settings: [deployment guide](DEPLOYMENT.md).
 
 ## Good to know
 
