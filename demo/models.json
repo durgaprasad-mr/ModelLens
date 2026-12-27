@@ -1,5 +1,5 @@
 {
- "note": "Illustrative samples only. This demo makes no provider calls and uses no credits.",
+ "note": "Sample cards are illustrative. Live runs use the visitor's own Replicate token (BYOK) and credits.",
  "counts": {
   "total": 106,
   "image": 63,
@@ -23,7 +23,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bytedance/sdxl-lightning-4step",
+   "version": "5f24084160c9089501c1b3545d9be3c27883ae2239b6f412990e82d4a6210f8f",
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-pro",
@@ -41,7 +49,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-1.1-pro",
+   "version": "609793a667ed94b210242837d3c3c9fc9a64ae93685f15d75002ba0ed9a97f2b",
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "recraft-v3",
@@ -59,7 +75,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "recraft-ai/recraft-v3",
+   "version": "9507e61ddace8b3a238371b17a61be203747c5081ea6070fecd3c40d27318922",
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-schnell",
@@ -77,7 +101,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-schnell",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-2-pro",
@@ -95,7 +127,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-2-pro",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "ideogram-v3-turbo",
@@ -113,7 +153,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "ideogram-ai/ideogram-v3-turbo",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "seedream-4-5",
@@ -131,7 +179,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bytedance/seedream-4.5",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "nano-banana",
@@ -149,7 +205,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/nano-banana",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "claude-haiku",
@@ -168,7 +232,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "anthropic/claude-4.5-haiku",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": "image",
+   "vision_list": false
   },
   {
    "key": "gemini-flash",
@@ -187,7 +259,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "google/gemini-3-flash",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_output_tokens",
+   "input_defaults": {},
+   "vision_input": "images",
+   "vision_list": true
   },
   {
    "key": "deepseek-flash",
@@ -206,7 +286,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": "image_url",
+   "vision_list": false
   },
   {
    "key": "claude-sonnet",
@@ -225,7 +313,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "anthropic/claude-sonnet-4.6",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": "image",
+   "vision_list": false
   },
   {
    "key": "gpt-4-1-mini",
@@ -244,7 +340,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-4.1-mini",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "llama-3",
@@ -262,7 +366,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "meta/meta-llama-3-8b-instruct",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "granite-3-3",
@@ -280,7 +392,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "ibm-granite/granite-3.3-8b-instruct",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-oss-20b",
@@ -298,7 +418,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-oss-20b",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "nano-banana-2-1",
@@ -316,7 +444,17 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/nano-banana-2.1",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "aspect_ratio": "1:1"
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "nano-banana-2",
@@ -334,7 +472,17 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/nano-banana-2",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "aspect_ratio": "1:1"
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "nano-banana-pro",
@@ -352,7 +500,17 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/nano-banana-pro",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "aspect_ratio": "1:1"
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-image-flare",
@@ -370,7 +528,17 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-image-2.6-flare",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "number_of_images": 1
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-image-2",
@@ -388,7 +556,17 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-image-2",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "number_of_images": 1
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "recraft-v4",
@@ -406,7 +584,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "recraft-ai/recraft-v4",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "recraft-v4-pro",
@@ -424,7 +610,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "recraft-ai/recraft-v4-pro",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "grok-imagine",
@@ -442,7 +636,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "xai/grok-imagine-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-2-flex",
@@ -460,7 +662,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-2-flex",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-2-max",
@@ -478,7 +688,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-2-max",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "seedream-5-lite",
@@ -496,7 +714,18 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bytedance/seedream-5-lite",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "max_images": 1,
+    "sequential_image_generation": "disabled"
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "krea-2-medium",
@@ -514,7 +743,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "krea/krea-2-medium",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "krea-2-large",
@@ -532,7 +769,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "krea/krea-2-large",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "ideogram-v3-balanced",
@@ -550,7 +795,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "ideogram-ai/ideogram-v3-balanced",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "riverflow-2-pro",
@@ -568,7 +821,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "sourceful/riverflow-2.0-pro",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "instruction",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "claude-sonnet-5",
@@ -587,7 +848,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "anthropic/claude-sonnet-5",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": "image",
+   "vision_list": false
   },
   {
    "key": "claude-opus-5-5",
@@ -606,7 +875,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "anthropic/claude-opus-5.5",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": "image",
+   "vision_list": false
   },
   {
    "key": "claude-fable-5-2",
@@ -625,7 +902,17 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "anthropic/claude-fable-5.2",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {
+    "effort": "low"
+   },
+   "vision_input": "image",
+   "vision_list": false
   },
   {
    "key": "gemini-3-pro",
@@ -644,7 +931,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "google/gemini-3-pro",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_output_tokens",
+   "input_defaults": {},
+   "vision_input": "images",
+   "vision_list": true
   },
   {
    "key": "gemini-4-carbon",
@@ -663,7 +958,17 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "google/gemini-4-carbon",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_output_tokens",
+   "input_defaults": {
+    "thinking_level": "low"
+   },
+   "vision_input": "images",
+   "vision_list": true
   },
   {
    "key": "gpt-4-1",
@@ -682,7 +987,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-4.1",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "gpt-4o-mini",
@@ -701,7 +1014,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-4o-mini",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "gpt-5-6-luna",
@@ -720,7 +1041,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-5.6-luna",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "gpt-5-6-terra",
@@ -739,7 +1068,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-5.6-terra",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "gpt-5-6-sol",
@@ -758,7 +1095,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-5.6-sol",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "gpt-oss-120b",
@@ -776,7 +1121,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-oss-120b",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "llama-3-70b",
@@ -794,7 +1147,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "meta/meta-llama-3-70b-instruct",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "granite-4-1",
@@ -812,7 +1173,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "ibm-granite/granite-4.1-8b",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "deepseek-v4-pro",
@@ -830,7 +1199,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "granite-vision-4-1",
@@ -848,7 +1225,15 @@
     "image": false,
     "text": false,
     "vision": true
-   }
+   },
+   "replicate_id": "ibm-granite/granite-vision-4.1-4b",
+   "version": null,
+   "kind": "vision",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": "images",
+   "vision_list": true
   },
   {
    "key": "cloudflare-flux-schnell",
@@ -866,7 +1251,17 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "steps": 4
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-lucid-origin",
@@ -884,7 +1279,19 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {
+    "width": 512,
+    "height": 512,
+    "num_steps": 12
+   },
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-gemma-4",
@@ -902,7 +1309,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-llama-3-3",
@@ -920,7 +1335,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-3-image",
@@ -938,7 +1361,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-3-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-3-1-image",
@@ -956,7 +1387,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-3.1-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-2-klein-9b",
@@ -974,7 +1413,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-2-klein-9b",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-2-klein-4b",
@@ -992,7 +1439,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-2-klein-4b",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-2-dev",
@@ -1010,7 +1465,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-2-dev",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "seedream-5-pro",
@@ -1028,7 +1491,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bytedance/seedream-5-pro",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "nano-banana-3",
@@ -1046,7 +1517,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/nano-banana-3",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "imagen-4-ultra",
@@ -1064,7 +1543,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/imagen-4-ultra",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "imagen-4-fast",
@@ -1082,7 +1569,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "google/imagen-4-fast",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "recraft-v4-1",
@@ -1100,7 +1595,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "recraft-ai/recraft-v4.1",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "recraft-v4-svg",
@@ -1118,7 +1621,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "recraft-ai/recraft-v4-svg",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-llama-4-scout",
@@ -1136,7 +1647,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-qwen3-8-27b",
@@ -1154,7 +1673,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-mistral-small-3-1",
@@ -1172,7 +1699,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-gpt-oss-120b",
@@ -1190,7 +1725,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-deepseek-v4-1-flash",
@@ -1208,7 +1751,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-granite-4-micro",
@@ -1226,7 +1777,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-glm-5-3",
@@ -1244,7 +1803,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-gpt-oss-20b",
@@ -1262,7 +1829,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-flux-2-klein-9b",
@@ -1280,7 +1855,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-phoenix-1-0",
@@ -1298,7 +1881,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-qwen2-5-coder",
@@ -1316,7 +1907,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-flux-2-dev",
@@ -1334,7 +1933,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "cloudflare-flux-2-klein",
@@ -1352,7 +1959,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": null,
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "ideogram-4-5",
@@ -1370,7 +1985,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "ideogram-ai/ideogram-4-5",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "ideogram-v3-quality",
@@ -1388,7 +2011,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "ideogram-ai/ideogram-v3-quality",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-image-2-6-sunburst",
@@ -1406,7 +2037,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-image-2.6-sunburst",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "bria-image-3-2",
@@ -1424,7 +2063,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bria/image-3.2",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "bria-fibo",
@@ -1442,7 +2089,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bria/fibo",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "kling-v4-image",
@@ -1460,7 +2115,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "kwaivgi/kling-v4-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "wan-2-7-image",
@@ -1478,7 +2141,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "wan-video/wan-2.7-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "wan-2-7-image-pro",
@@ -1496,7 +2167,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "wan-video/wan-2.7-image-pro",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "krea-3",
@@ -1514,7 +2193,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "krea/krea-3",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "lucid-origin",
@@ -1532,7 +2219,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "leonardoai/lucid-origin",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "hunyuan-image-3",
@@ -1550,7 +2245,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "tencent/hunyuan-image-3",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "minimax-image-01",
@@ -1568,7 +2271,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "minimax/image-01",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "seedream-4",
@@ -1586,7 +2297,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bytedance/seedream-4",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "seedream-3",
@@ -1604,7 +2323,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "bytedance/seedream-3",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "qwen-image",
@@ -1622,7 +2349,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "qwen/qwen-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "sana-sprint-1-6b",
@@ -1640,7 +2375,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "nvidia/sana-sprint-1.6b",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "z-image-turbo",
@@ -1658,7 +2401,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "prunaai/z-image-turbo",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "p-image",
@@ -1676,7 +2427,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "prunaai/p-image",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "hidream-l1-fast",
@@ -1694,7 +2453,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "prunaai/hidream-l1-fast",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "recraft-v4-pro-svg",
@@ -1712,7 +2479,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "recraft-ai/recraft-v4-pro-svg",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-1-1-pro-ultra",
@@ -1730,7 +2505,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-1.1-pro-ultra",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "flux-dev",
@@ -1748,7 +2531,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "black-forest-labs/flux-dev",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "sdxl",
@@ -1766,7 +2557,15 @@
     "image": true,
     "text": false,
     "vision": false
-   }
+   },
+   "replicate_id": "stability-ai/sdxl",
+   "version": null,
+   "kind": "image",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-4o",
@@ -1784,7 +2583,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-4o",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-5-2",
@@ -1802,7 +2609,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "openai/gpt-5.2",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "gpt-5-4",
@@ -1821,7 +2636,15 @@
     "image": false,
     "text": true,
     "vision": true
-   }
+   },
+   "replicate_id": "openai/gpt-5.4",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_completion_tokens",
+   "input_defaults": {},
+   "vision_input": "image_input",
+   "vision_list": true
   },
   {
    "key": "qwen3-235b-a22b-instruct-2507",
@@ -1839,7 +2662,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "qwen/qwen3-235b-a22b-instruct-2507",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "deepseek-v3-1-replicate",
@@ -1857,7 +2688,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "deepseek-ai/deepseek-v3.1",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "deepseek-v3-replicate",
@@ -1875,7 +2714,15 @@
     "image": false,
     "text": true,
     "vision": false
-   }
+   },
+   "replicate_id": "deepseek-ai/deepseek-v3",
+   "version": null,
+   "kind": "text",
+   "prompt_field": "prompt",
+   "token_limit": "max_tokens",
+   "input_defaults": {},
+   "vision_input": null,
+   "vision_list": false
   },
   {
    "key": "qwen2-vl-7b-instruct",
@@ -1893,7 +2740,15 @@
     "image": false,
     "text": false,
     "vision": true
-   }
+   },
+   "replicate_id": "lucataco/qwen2-vl-7b-instruct",
+   "version": null,
+   "kind": "vision",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": "media",
+   "vision_list": false
   },
   {
    "key": "moondream2",
@@ -1911,7 +2766,15 @@
     "image": false,
     "text": false,
     "vision": true
-   }
+   },
+   "replicate_id": "lucataco/moondream2",
+   "version": null,
+   "kind": "vision",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": "image",
+   "vision_list": false
   },
   {
    "key": "llava-v1-6-mistral-7b",
@@ -1929,7 +2792,15 @@
     "image": false,
     "text": false,
     "vision": true
-   }
+   },
+   "replicate_id": "yorickvp/llava-v1.6-mistral-7b",
+   "version": null,
+   "kind": "vision",
+   "prompt_field": "prompt",
+   "token_limit": null,
+   "input_defaults": {},
+   "vision_input": "image",
+   "vision_list": false
   }
  ],
  "samples": {

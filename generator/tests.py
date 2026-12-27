@@ -990,5 +990,11 @@ class StaticDemoTests(TestCase):
         app_js = (demo_dir / "app.js").read_text(encoding="utf-8")
         self.assertNotIn("No bundled sample", app_js)
         index = (demo_dir / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Illustrative samples only", index)
-        self.assertIn("no provider calls", index)
+        self.assertIn("Cards marked Live are real outputs", index)
+        self.assertIn("Cards marked Sample are illustrative", index)
+        self.assertIn("never stored, logged, or included in share links", index)
+        # BYOK live runs: replicate models carry their provider call shape.
+        replicate_entries = [e for e in data["models"] if e["provider"] == "replicate"]
+        self.assertTrue(replicate_entries)
+        self.assertTrue(all(e["replicate_id"] for e in replicate_entries))
+        self.assertTrue((demo_dir / "api" / "run.js").exists())

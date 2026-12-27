@@ -1,11 +1,22 @@
-# ModelLens static demo
+# ModelLens demo
 
-A no-credit live demo of the ModelLens comparison board. It lists every model
-in the catalog and shows an illustrative sample card for every model
-(bundled samples from `generator/demo.py`, rotated for models without their
-own) — it makes no provider calls and uses no API keys or credits, and a
-sample card is not a live output from that model. Models labeled
-"Not live-verified yet" in the catalog keep that label here.
+Comparison board for the full ModelLens catalog (106 models), with two
+honest modes:
+
+- **Live (BYOK):** paste your own Replicate token and Run executes the
+  selected Replicate models (87 of 106) for real, side by side, on your
+  credits. Cards show Live/Failed plus latency. The token is kept in page
+  memory only, forwarded by `api/run.js` to Replicate for that one run,
+  and never stored, logged, or included in history/share links.
+  Cloudflare/DeepSeek catalog models show labelled samples here.
+- **Sample:** without a token, Run shows illustrative sample cards
+  (bundled samples from `generator/demo.py`, rotated for models without
+  their own), clearly marked Sample — not live outputs.
+
+Extra features: editable prompts, blind comparison, run history saved in
+the browser (localStorage, no token), and share links encoding the
+prompt, models, and result summary. Models labelled "Not live-verified
+yet" keep that label until a real run succeeds for that exact model.
 
 `models.json` is generated from the Django catalog and samples:
 
@@ -13,11 +24,5 @@ sample card is not a live output from that model. Models labeled
 python scripts/build_demo.py
 ```
 
-The demo UI mirrors the Django app workspace exactly (same `app.css`,
-valley backdrop, two-column comparison board, selected-models panel).
-Sample photos and the valley backdrop are referenced from
-`static/generator/` in this repository (raw GitHub URLs).
-
-Deploy this folder as a static site (for example, a Vercel project with root
-directory `demo`). For live comparisons with your own prompts and provider
-keys, run the Django app — see the quick start in the repository README.
+Deploy this folder on Vercel (root directory `demo`); `api/run.js` is a
+serverless function. Tests: `node --test demo/tests/run.test.mjs`.

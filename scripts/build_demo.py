@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Regenerate demo/models.json from the Django catalog and bundled samples.
 
-The static demo in demo/ makes no provider calls. It lists every catalog
-model and shows an illustrative sample card for each one (bundled samples
-from generator/demo.py, rotated in demo/app.js for models without their
-own). Run after changing the catalog or samples:
+The demo in demo/ shows an illustrative sample card for each catalog model
+(bundled samples from generator/demo.py, rotated in demo/app.js for models
+without their own) and can run live Replicate comparisons with a visitor's
+own token (BYOK, via demo/api/run.js). Run after changing the catalog or
+samples:
 
     python scripts/build_demo.py
 """
@@ -70,10 +71,20 @@ def build() -> dict:
             "live_verified": model.get("live_verified"),
             # Every supported mode gets an illustrative sample card in the demo.
             "has_sample": {mode: model_supports_mode(model, mode) for mode in MODES},
+            # Provider call shape for BYOK live runs (demo/api/run.js).
+            # Only Replicate models can run live in the demo today.
+            "replicate_id": model["id"] if provider == "replicate" else None,
+            "version": model.get("version"),
+            "kind": model.get("kind", "image"),
+            "prompt_field": model.get("prompt_field", "prompt"),
+            "token_limit": model.get("token_limit"),
+            "input_defaults": model.get("input_defaults", {}),
+            "vision_input": model.get("vision_input"),
+            "vision_list": bool(model.get("vision_list")),
         })
 
     return {
-        "note": "Illustrative samples only. This demo makes no provider calls and uses no credits.",
+        "note": "Sample cards are illustrative. Live runs use the visitor's own Replicate token (BYOK) and credits.",
         "counts": {
             "total": len(models),
             **{mode: sum(mode in m["modes"] for m in models) for mode in MODES},
