@@ -20,7 +20,7 @@ test("normalize image urls and text", () => {
 
 test("provider errors are honest and specific", () => {
   assert.match(providerError(402, {}), /credits or billing/);
-  assert.match(providerError(401, {}), /rejected the token/);
+  assert.match(providerError(401, {}), /Invalid Replicate token/);
   assert.match(providerError(422, { detail: "prompt is required" }), /prompt is required/);
 });
 
@@ -51,4 +51,43 @@ test("handler rejects missing token and non-replicate models", async () => {
     res,
   );
   assert.equal(calls[0], 400);
+});
+
+test("live runs recognize token errors without masking other provider failures", async (t) => {
+  const token = "r8_test_secret";
+  const model = require("../models.json").models.find(m => m.replicate_id);
+  const req = { method: "POST", headers: { authorization: `Bearer ${token}` },
+    body: { key: model.key, prompt: "hi" } };
+  const res = {
+    status(code) { this.code = code; return this; },
+    json(body) { this.body = body; },
+  };
+  const invalid = "Invalid Replicate token. Check the token and try again.";
+  const responses = [];
+  t.mock.method(globalThis, "fetch", async () => responses.shift());
+  for (const [status, body, expected, message] of [
+    [500, { detail: `Invalid API token: ${token}` }, 401, invalid],
+    [500, { title: "Unauthenticated", status: 401 }, 401, invalid],
+    [401, null, 401, invalid],
+    [403, {}, 403, /permissions/],
+    [402, {}, 402, /credits/],
+    [404, {}, 404, /find this model/],
+    [429, {}, 429, /rate limiting/],
+    [422, { detail: "Invalid token limit" }, 422, /inputs/],
+    [500, { detail: `Failed processing ${token}` }, 500, /HTTP 500/],
+  ]) {
+    responses.push({ ok: false, status, json: async () => body });
+    await handler(req, res);
+    assert.equal(res.code, expected);
+    assert.ok(!res.body.error.includes(token));
+    if (typeof message === "string") assert.equal(res.body.error, message);
+    else assert.match(res.body.error, message);
+  }
+  responses.push(
+    { ok: true, json: async () => ({ id: "prediction", status: "starting" }) },
+    { ok: false, status: 500, json: async () => ({ error: "Unauthorized" }) },
+  );
+  await handler(req, res);
+  assert.equal(res.code, 401);
+  assert.equal(res.body.error, invalid);
 });

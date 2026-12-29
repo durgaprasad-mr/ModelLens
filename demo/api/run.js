@@ -50,7 +50,8 @@ function normalize(payload, kind) {
 }
 
 function providerError(status, body) {
-  if (status === 401 || status === 403) {
+  if (status === 401) return "Invalid Replicate token. Check the token and try again.";
+  if (status === 403) {
     return "Replicate rejected the token or its permissions. Check the token and try again.";
   }
   if (status === 402) {
@@ -66,6 +67,21 @@ function providerError(status, body) {
     return `Replicate rejected this model's inputs: ${detail}`;
   }
   return `Replicate could not process this request (HTTP ${status})${detail ? `: ${detail}` : "."}`;
+}
+
+function providerFailure(status, body, token) {
+  // A provider 500 alone is not evidence of an invalid visitor token.
+  if (status === 500 && body) {
+    const authError = /^(?:unauthorized|unauthenticated|invalid (?:(?:replicate|api|access|auth) )?token|incorrect authentication token provided)(?:[.:\s]*$|:)/i;
+    const messages = [body.title, body.detail, body.error, body.message];
+    if (body.status === 401 || messages.some(m => typeof m === "string" && authError.test(m.trim()))) {
+      status = 401;
+    }
+  }
+  // Avoid reflecting credentials or internal diagnostics from upstream errors.
+  const safeBody = status >= 500 || (typeof body?.detail === "string" && body.detail.includes(token))
+    ? null : body;
+  return { httpStatus: status, body: { error: providerError(status, safeBody) } };
 }
 
 function buildInput(model, prompt, imageUrl) {
@@ -110,7 +126,7 @@ async function runPrediction(model, prompt, imageUrl, token) {
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    return { httpStatus: response.status, body: { error: providerError(response.status, body) } };
+    return providerFailure(response.status, body, token);
   }
   let result = normalize(body, model.kind || "image");
   while ((result.status === "starting" || result.status === "processing")
@@ -118,7 +134,7 @@ async function runPrediction(model, prompt, imageUrl, token) {
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
     ({ response, body } = await replicateFetch(`${API_ROOT}/predictions/${body.id}`, token));
     if (!response.ok) {
-      return { httpStatus: response.status, body: { error: providerError(response.status, body) } };
+      return providerFailure(response.status, body, token);
     }
     result = normalize(body, model.kind || "image");
   }
