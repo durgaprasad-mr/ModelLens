@@ -21,6 +21,7 @@ const DEFAULTS = {
 let data = null;
 let mode = "image";
 let selected = [];
+let liveRunPending = false;
 let currentRun = null; // {prompt, mode, live, at, results:{key:{...}}}
 
 const $ = (id) => document.getElementById(id);
@@ -85,7 +86,7 @@ function renderSelected() {
   $("model-selection").textContent = `${selected.length} of ${MAX_MODELS} selected`;
   $("model-summary-label").textContent =
     `Browse ${modelsForMode().length} ${MODE_BROWSE[mode]} models`;
-  $("generate-button").disabled = selected.length === 0;
+  $("generate-button").disabled = liveRunPending || selected.length === 0;
   document.querySelectorAll("[data-remove]").forEach((button) => {
     button.addEventListener("click", () => {
       selected = selected.filter((key) => key !== button.dataset.remove);
@@ -284,6 +285,7 @@ async function runLiveModel(model, prompt, token) {
 
 async function runComparison(event) {
   event.preventDefault();
+  if (liveRunPending) return;
   const prompt = $("prompt-input").value.trim();
   if (!prompt || selected.length === 0) return;
   const token = $("token-input").value.trim();
@@ -311,17 +313,22 @@ async function runComparison(event) {
   renderResults();
   $("comparison").scrollIntoView({ behavior: "smooth" });
   $("generate-button").disabled = true;
-  await Promise.all(run.keys
-    .filter((key) => models.get(key).replicate_id)
-    .map(async (key) => {
-      try {
-        run.results[key] = await runLiveModel(models.get(key), prompt, token);
-      } catch {
-        run.results[key] = { state: "error", error: "Could not reach the live-run service. Try again." };
-      }
-      renderResults();
-    }));
-  $("generate-button").disabled = selected.length === 0;
+  liveRunPending = true;
+  try {
+    await Promise.all(run.keys
+      .filter((key) => models.get(key).replicate_id)
+      .map(async (key) => {
+        try {
+          run.results[key] = await runLiveModel(models.get(key), prompt, token);
+        } catch {
+          run.results[key] = { state: "error", error: "Could not reach the live-run service. Try again." };
+        }
+        renderResults();
+      }));
+  } finally {
+    liveRunPending = false;
+    $("generate-button").disabled = selected.length === 0;
+  }
   saveToHistory(run);
 }
 
